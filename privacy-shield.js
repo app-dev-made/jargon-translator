@@ -47,7 +47,7 @@
         if (at !== named.start) found.push({ type: "person", value: named.value, start: at, end: at + named.value.length, selected: true });
         at += named.value.length;
       }
-    }
+    });
     found.sort(function (a,b) { return a.start - b.start || b.end - a.end; });
     return found.filter(function (item, i, all) {
       return !all.slice(0, i).some(function (prior) { return item.start < prior.end && item.end > prior.start; });
