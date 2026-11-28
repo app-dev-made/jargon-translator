@@ -1,0 +1,126 @@
+/* Privacy Shield client flow */
+(function () {
+  const originalOpen = window.openPasteModal;
+  const originalImage = window.processImageFile;
+  let sourceText = "";
+  let detections = [];
+  let imageFile = null;
+  const types = { email: "Email address", phone: "Phone number", ssn: "Social Security number", person: "Person name", address: "Street address" };
+
+  function scan(text) {
+    const found = [];
+    const patterns = [
+      ["email", /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi],
+      ["ssn", /\b\d{3}[- ]\d{2}[- ]\d{4}\b/g],
+      ["phone", /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/g],
+      ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
+      ["person", /\b(?:my name is|I am|I'm|name:)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})/g]
+    ];
+    patterns.forEach(function (pair) {
+      let m;
+      while ((m = pair[1].exec(text)) !== null) {
+        const value = m[1] || m[0];
+        const start = m[1] ? m.index + m[0].lastIndexOf(value) : m.index;
+        found.push({ type: pair[0], value: value, start: start, end: start + value.length, selected: true });
+      }
+    });
+    found.sort(function (a,b) { return a.start - b.start || b.end - a.end; });
+    return found.filter(function (item, i, all) {
+      return !all.slice(0, i).some(function (prior) { return item.start < prior.end && item.end > prior.start; });
+    });
+  }
+
+  function redact(text) {
+    const counts = {};
+    const names = {};
+    let out = text;
+    detections.filter(function (d) { return d.selected; }).slice().sort(function (a,b) { return b.start - a.start; }).forEach(function (d) {
+      const key = d.type + ":" + d.value.toLowerCase();
+      if (!names[key]) {
+        counts[d.type] = (counts[d.type] || 0) + 1;
+        names[key] = "[" + types[d.type].toUpperCase().replace(/[^A-Z]+/g, "_") + " " + counts[d.type] + "]";
+      }
+      out = out.slice(0, d.start) + names[key] + out.slice(d.end);
+    });
+    return out;
+  }
+
+  function showReview() {
+    const list = document.getElementById("privacy-detections");
+    list.replaceChildren();
+    detections.forEach(function (d, i) {
+      const label = document.createElement("label");
+      label.className = "privacy-detection";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = true;
+      cb.addEventListener("change", function () { detections[i].selected = cb.checked; document.getElementById("privacy-redacted-preview").value = redact(sourceText); });
+      const text = document.createElement("span");
+      text.className = "privacy-detection-value";
+      text.textContent = types[d.type] + ": " + d.value;
+      label.append(cb, text);
+      list.append(label);
+    });
+    document.getElementById("privacy-scan-summary").textContent = detections.length + " possible item(s) detected. Review carefully; detection is not guaranteed.";
+    document.getElementById("privacy-redacted-preview").value = redact(sourceText);
+    document.getElementById("privacy-review-modal").classList.add("open");
+  }
+
+  window.updateWordCount = function (el) {
+    const n = el.value.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById("word-count").textContent = n + " words";
+  };
+  window.openPasteModal = function () {
+    try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
+    originalOpen();
+  };
+  window.analyzeText = function () {
+    const text = document.getElementById("paste-text").value.trim();
+    if (text.split(/\s+/).filter(Boolean).length < 5) { showToast("Please enter at least 5 words."); return; }
+    sourceText = text;
+    detections = scan(text);
+    document.getElementById("paste-modal").classList.remove("open");
+    showReview();
+  };
+  document.getElementById("privacy-cancel").addEventListener("click", function () {
+    document.getElementById("privacy-review-modal").classList.remove("open");
+    originalOpen();
+    document.getElementById("paste-text").value = sourceText;
+  });
+  document.getElementById("privacy-approve").addEventListener("click", function () {
+    const reviewed = document.getElementById("privacy-redacted-preview").value.trim();
+    if (!reviewed) return;
+    if (/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(reviewed) || /\b\d{3}[- ]\d{2}[- ]\d{4}\b/.test(reviewed) || /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(reviewed)) {
+      showToast("An email, phone number, or SSN remains. Please redact it first."); return;
+    }
+    document.getElementById("privacy-review-modal").classList.remove("open");
+    try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
+    runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "..." });
+    sourceText = ""; detections = [];
+  });
+
+  window.callGeminiText = async function (text) {
+    const res = await fetch("https://easyenglish-api.vercel.app/api/translate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: buildPrompt(text), privacyShieldApproved: true })
+    });
+    if (!res.ok) throw new Error("API " + res.status + ": " + (await res.text()).slice(0, 120));
+    const data = await res.json();
+    const raw = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+    if (!raw) throw new Error("Empty response");
+    return JSON.parse(raw.replace(/^\x60\x60\x60json\s*/, "").replace(/\s*\x60\x60\x60$/, "").trim());
+  };
+
+  window.processImageFile = function (file) {
+    imageFile = file;
+    document.getElementById("privacy-image-modal").classList.add("open");
+  };
+  document.getElementById("privacy-image-cancel").addEventListener("click", function () {
+    imageFile = null; document.getElementById("privacy-image-modal").classList.remove("open");
+  });
+  document.getElementById("privacy-image-continue").addEventListener("click", function () {
+    const file = imageFile; imageFile = null;
+    document.getElementById("privacy-image-modal").classList.remove("open");
+    if (file) originalImage(file);
+  });
+})();
