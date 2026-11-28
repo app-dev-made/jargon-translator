@@ -16,7 +16,7 @@
       ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
-      ["person", /\b(?:my name is|I am|I'm|name:)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})/g]
+      ["person", /\b(?:my name is|I am|I'm|name:)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})/gi]
     ];
     patterns.forEach(function (pair) {
       let m;
