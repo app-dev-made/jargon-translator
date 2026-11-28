@@ -17,6 +17,7 @@
   <meta property="og:description" content="Decode legal and business jargon in seconds."/>
   <meta property="og:type" content="website"/>
   <title>EasyEnglish – Plain English Translator</title>
+  <link rel="stylesheet" href="privacy-shield.css"/>
   <link rel="manifest" href="manifest.json"/>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png"/>
@@ -611,6 +612,39 @@ body.dark-mode {
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closePasteModal()">Cancel</button>
       <button class="btn btn-primary" onclick="analyzeText(); haptic.tap();">🔍 Decode It!</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- PRIVACY SHIELD REVIEW -->
+<div class="modal-overlay privacy-overlay" id="privacy-review-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-review-title">
+  <div class="modal-sheet privacy-sheet">
+    <div class="modal-handle"></div>
+    <div class="privacy-kicker">🛡️ EASYENGLISH PRIVACY SHIELD</div>
+    <h2 class="modal-title" id="privacy-review-title">Review before analysis</h2>
+    <p class="privacy-intro">We scan text in this browser for common personal identifiers. Review the suggestions, then check the redacted version before anything is sent to Google's AI.</p>
+    <div id="privacy-scan-summary" class="privacy-summary" aria-live="polite"></div>
+    <div id="privacy-detections" class="privacy-detections"></div>
+    <label class="privacy-label" for="privacy-redacted-preview">Text that will be sent</label>
+    <textarea id="privacy-redacted-preview" class="paste-textarea privacy-preview" spellcheck="false"></textarea>
+    <p class="privacy-caveat">Redaction can miss sensitive details or leave identifying context. Do not submit confidential, medical, legal, financial, immigration, or client records. This feature is a safeguard, not a privacy guarantee.</p>
+    <div class="modal-actions privacy-actions">
+      <button class="btn btn-ghost" id="privacy-cancel">Go back</button>
+      <button class="btn btn-primary" id="privacy-approve">Send redacted text</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay privacy-overlay" id="privacy-image-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-image-title">
+  <div class="modal-sheet privacy-sheet">
+    <div class="modal-handle"></div>
+    <div class="privacy-kicker">⚠️ IMAGE NOT PROTECTED</div>
+    <h2 class="modal-title" id="privacy-image-title">Privacy Shield cannot redact images yet</h2>
+    <p class="privacy-intro">This image will be sent to Google's AI without sensitive-information redaction. Text inside the image is not protected by Privacy Shield.</p>
+    <p class="privacy-caveat">Only continue if the image contains no personal, confidential, medical, legal, financial, immigration, or client information. Otherwise, cancel and use the text workflow with a non-sensitive excerpt.</p>
+    <div class="modal-actions privacy-actions">
+      <button class="btn btn-ghost" id="privacy-image-cancel">Cancel</button>
+      <button class="btn btn-primary" id="privacy-image-continue">Continue without protection</button>
     </div>
   </div>
 </div>
@@ -2212,5 +2246,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
+  <script src="privacy-shield.js"></script>
 </body>
 </html>
