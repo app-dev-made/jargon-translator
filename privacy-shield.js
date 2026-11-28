@@ -5,7 +5,7 @@
   let sourceText = "";
   let detections = [];
   let imageFile = null;
-  const types = { email: "Email address", phone: "Phone number", ssn: "Social Security number", person: "Person name", address: "Street address" };
+  const types = { email: "Email address", phone: "Phone number", ssn: "Social Security number", payment: "Payment card number", person: "Person name", address: "Street address", dob: "Date of birth", account: "Account or routing number" };
 
   function scan(text) {
     const found = [];
@@ -14,6 +14,8 @@
       ["ssn", /\b\d{3}[- ]\d{2}[- ]\d{4}\b/g],
       ["phone", /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/g],
       ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
+      ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
+      ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
       ["person", /\b(?:my name is|I am|I'm|name:)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})/g]
     ];
     patterns.forEach(function (pair) {
@@ -24,6 +26,28 @@
         found.push({ type: pair[0], value: value, start: start, end: start + value.length, selected: true });
       }
     });
+    const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
+    let cardMatch;
+    while ((cardMatch = cardPattern.exec(text)) !== null) {
+      const digits = cardMatch[0].replace(/\D/g, "");
+      let sum = 0, doubleDigit = false;
+      for (let i = digits.length - 1; i >= 0; i--) {
+        let n = Number(digits[i]);
+        if (doubleDigit) { n *= 2; if (n > 9) n -= 9; }
+        sum += n; doubleDigit = !doubleDigit;
+      }
+      if (digits.length >= 13 && digits.length <= 19 && sum % 10 === 0) {
+        found.push({ type: "payment", value: cardMatch[0], start: cardMatch.index, end: cardMatch.index + cardMatch[0].length, selected: true });
+      }
+    }
+    const namedMatches = found.filter(function (m) { return m.type === "person"; }).slice();
+    namedMatches.forEach(function (named) {
+      let at = 0;
+      while ((at = text.indexOf(named.value, at)) !== -1) {
+        if (at !== named.start) found.push({ type: "person", value: named.value, start: at, end: at + named.value.length, selected: true });
+        at += named.value.length;
+      }
+    }
     found.sort(function (a,b) { return a.start - b.start || b.end - a.end; });
     return found.filter(function (item, i, all) {
       return !all.slice(0, i).some(function (prior) { return item.start < prior.end && item.end > prior.start; });
