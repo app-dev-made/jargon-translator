@@ -12,13 +12,13 @@
   function scan(text) {
     const found = [];
     const patterns = [
-      ["email", /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi],
-      ["ssn", /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/g],
-      ["phone", /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/g],
-      ["address", /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/gi],
-      ["dob", /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/gi],
-      ["account", /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/gi],
-      ["person", /\\b(?:my name is|I am|I'm|name:)\\s+([A-Z][a-z]+(?:\\s+[A-Z][a-z]+){1,2})/gi]
+      ["email", /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi],
+      ["ssn", /\b\d{3}[- ]\d{2}[- ]\d{4}\b/g],
+      ["phone", /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/g],
+      ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
+      ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
+      ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
+      ["person", /\b(?:my name is|I am|I'm|name:)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})/gi]
     ];
     patterns.forEach(function (pair) {
       let m;
@@ -28,10 +28,10 @@
         found.push({ type: pair[0], value, start, end: start + value.length, selected: true });
       }
     });
-    const cardPattern = /\\b(?:\\d[ -]?){13,19}\\b/g;
+    const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
     let cardMatch;
     while ((cardMatch = cardPattern.exec(text)) !== null) {
-      const digits = cardMatch[0].replace(/\\D/g, "");
+      const digits = cardMatch[0].replace(/\D/g, "");
       let sum = 0, doubleDigit = false;
       for (let i = digits.length - 1; i >= 0; i--) {
         let n = Number(digits[i]);
@@ -95,7 +95,7 @@
   }
 
   window.updateWordCount = function (el) {
-    const n = el.value.trim().split(/\\s+/).filter(Boolean).length;
+    const n = el.value.trim().split(/\s+/).filter(Boolean).length;
     document.getElementById("word-count").textContent = n + " words";
   };
   window.openPasteModal = function () {
@@ -104,7 +104,7 @@
   };
   window.analyzeText = function () {
     const text = document.getElementById("paste-text").value.trim();
-    if (text.split(/\\s+/).filter(Boolean).length < 5) {
+    if (text.split(/\s+/).filter(Boolean).length < 5) {
       showToast("Please enter at least 5 words."); return;
     }
     sourceText = text;
@@ -121,12 +121,12 @@
     const reviewed = document.getElementById("privacy-redacted-preview").value.trim();
     if (!reviewed) return;
     const remaining = [
-      /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i,
-      /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/,
-      /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/,
-      /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i,
-      /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/i,
-      /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/i
+      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+      /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
+      /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/,
+      /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i,
+      /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
+      /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i
     ];
     if (remaining.some(pattern => pattern.test(reviewed))) {
       showToast("A possible identifier remains. Please review and redact it first."); return;
@@ -148,7 +148,7 @@
       data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
       data.candidates[0].content.parts[0].text;
     if (!raw) throw new Error("Empty response");
-    return JSON.parse(raw.replace(/^\\x60\\x60\\x60json\\s*/, "").replace(/\\s*\\x60\\x60\\x60$/, "").trim());
+    return JSON.parse(raw.replace(/^\x60\x60\x60json\s*/, "").replace(/\s*\x60\x60\x60$/, "").trim());
   };
 
   // Image OCR and irreversible image redaction are not implemented yet.
