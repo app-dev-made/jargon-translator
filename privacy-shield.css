@@ -20,3 +20,8 @@
   .privacy-actions { flex-direction: column-reverse; }
   .privacy-actions .btn { width: 100%; }
 }
+/* Clear, accessible warning styling */
+.privacy-caveat { color: #c62828; }
+.privacy-override { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0; padding: 11px 12px; border: 1px solid #d84a4a; border-radius: 10px; color: #b42318; background: rgba(220, 38, 38, .07); font-size: .82rem; line-height: 1.45; }
+.privacy-override[hidden] { display: none; }
+.privacy-override input { flex: 0 0 auto; margin-top: 3px; accent-color: #c62828; }
