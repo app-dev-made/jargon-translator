@@ -1630,10 +1630,11 @@ async function runAnalysis(input) {
   const t0 = performance.now();
 
   try {
-    if (input.privacyShield && !apiKey) {
-      throw new Error('The AI service is unavailable. Your text was not analyzed.');
-    }
-    if (apiKey && input.type === 'text') {
+    if (input.privacyShield && input.type === 'text') {
+      // Privacy Shield requests use the backend's server-side Gemini key.
+      // A personal key stored in the browser is not required.
+      result = await callGeminiText(input.text, apiKey);
+    } else if (apiKey && input.type === 'text') {
       result = await callGeminiText(input.text, apiKey);
     } else if (apiKey && input.type === 'image') {
       result = await callGeminiImage(input.base64, input.mimeType, apiKey);
