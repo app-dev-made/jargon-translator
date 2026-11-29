@@ -1631,6 +1631,9 @@ async function runAnalysis(input) {
   const t0 = performance.now();
 
   try {
+    if (input.privacyShield && !apiKey) {
+      throw new Error('The AI service is unavailable. Your text was not analyzed.');
+    }
     if (apiKey && input.type === 'text') {
       result = await callGeminiText(input.text, apiKey);
     } else if (apiKey && input.type === 'image') {
@@ -1641,6 +1644,13 @@ async function runAnalysis(input) {
     }
   } catch(e) {
     EE_CORE.error('ANALYSIS', 'Analysis failed', e.message);
+    if (input.privacyShield) {
+      showToast('⚠️ Analysis failed. No sample result was substituted; please try again later.');
+      showScreen('capture');
+      document.getElementById('nav-result')?.classList.remove('active');
+      document.getElementById('nav-scan')?.classList.add('active');
+      return;
+    }
     result = getDemoResult(input.label);
     showToast('⚠️ AI failed — showing sample result');
   }
