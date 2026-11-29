@@ -133,7 +133,7 @@
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
-    runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "..." });
+    runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "...", privacyShield: true });
     sourceText = ""; detections = [];
   });
 
