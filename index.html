@@ -868,7 +868,7 @@ async function ensureTranslations(code) {
   for (let s = 0; s < missing.length; s += 40) {
     const chunk = missing.slice(s, s + 40);
     try {
-      const res = await fetch('https://easyenglish-api.vercel.app/api/translate', {
+      const res = await fetch('https://easyenglish-api-git-privacy-shield-dev-app-dev-made-s-projects.vercel.app/api/translate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uiTranslation: true, language: LANGUAGES[code].name, strings: chunk })
@@ -1678,7 +1678,7 @@ function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 // ── GEMINI API CALLS ──
 // ═══════════════════════════════════════════════════════════
 async function callGeminiText(text, apiKey) {
-  const res = await fetch('https://easyenglish-api.vercel.app/api/translate', {
+  const res = await fetch('https://easyenglish-api-git-privacy-shield-dev-app-dev-made-s-projects.vercel.app/api/translate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt: buildPrompt(text) })
@@ -1692,7 +1692,7 @@ async function callGeminiText(text, apiKey) {
 }
 
 async function callGeminiImage(base64, mimeType, apiKey) {
-  const res = await fetch('https://easyenglish-api.vercel.app/api/translate', {
+  const res = await fetch('https://easyenglish-api-git-privacy-shield-dev-app-dev-made-s-projects.vercel.app/api/translate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt: buildPrompt('[Image document — extract and translate all visible text]'), imageData: base64, mimeType })
