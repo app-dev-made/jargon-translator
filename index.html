@@ -1634,7 +1634,7 @@ async function runAnalysis(input) {
     if (input.privacyShield && input.type === 'text') {
       // Privacy Shield requests use the backend's server-side Gemini key.
       // A personal key stored in the browser is not required.
-      result = await callGeminiText(input.text, apiKey);
+      result = await window.callGeminiText(input.text, apiKey);
     } else if (apiKey && input.type === 'text') {
       result = await callGeminiText(input.text, apiKey);
     } else if (apiKey && input.type === 'image') {
@@ -1646,7 +1646,7 @@ async function runAnalysis(input) {
   } catch(e) {
     EE_CORE.error('ANALYSIS', 'Analysis failed', e.message);
     if (input.privacyShield) {
-      showToast('⚠️ Analysis failed. No sample result was substituted; please try again later.');
+      showToast('⚠️ Analysis failed: ' + String(e.message || 'Unknown error').slice(0, 110), 6500);
       showScreen('capture');
       document.getElementById('nav-result')?.classList.remove('active');
       document.getElementById('nav-scan')?.classList.add('active');
