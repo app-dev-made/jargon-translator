@@ -80,6 +80,9 @@
       cb.checked = true;
       cb.addEventListener("change", function () {
         detections[i].selected = cb.checked;
+        const override = document.getElementById("privacy-false-positive-confirm");
+        override.checked = false;
+        override.closest(".privacy-override").hidden = !detections.some(item => !item.selected);
         document.getElementById("privacy-redacted-preview").value = redact(sourceText);
       });
       const text = document.createElement("span");
@@ -90,6 +93,9 @@
     });
     document.getElementById("privacy-scan-summary").textContent =
       detections.length + " possible item(s) detected. Review carefully; detection is not guaranteed.";
+    const override = document.getElementById("privacy-false-positive-confirm");
+    override.checked = false;
+    override.closest(".privacy-override").hidden = !detections.some(d => !d.selected);
     document.getElementById("privacy-redacted-preview").value = redact(sourceText);
     document.getElementById("privacy-review-modal").classList.add("open");
   }
@@ -120,6 +126,15 @@
   document.getElementById("privacy-approve").addEventListener("click", function () {
     const reviewed = document.getElementById("privacy-redacted-preview").value.trim();
     if (!reviewed) return;
+    const uncheckedValues = detections.filter(d => !d.selected).map(d => d.value);
+    let textForResidualScan = reviewed;
+    uncheckedValues.forEach(value => {
+      textForResidualScan = textForResidualScan.replace(new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\    const remaining = [
+      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,"), "gi"), "[USER-REVIEWED-FALSE-POSITIVE]");
+    });
+    if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
+      showToast("Confirm that every unchecked suggestion is a false positive."); return;
+    }
     const remaining = [
       /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
       /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
@@ -130,7 +145,7 @@
       /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
       /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i
     ];
-    if (remaining.some(pattern => pattern.test(reviewed))) {
+    if (remaining.some(pattern => pattern.test(textForResidualScan))) {
       showToast("A possible identifier remains. Please review and redact it first."); return;
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
