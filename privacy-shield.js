@@ -153,7 +153,10 @@
 
   // Image OCR and irreversible image redaction are not implemented yet.
   // Fail closed: never send an original image through this prototype.
+  document.getElementById("privacy-image-dismiss").addEventListener("click", function () {
+    document.getElementById("privacy-image-modal").classList.remove("open");
+  });
   window.processImageFile = function () {
-    showToast("Image analysis is temporarily disabled while Privacy Shield image redaction is being developed. Please use pasted text with non-sensitive sample content.");
+    document.getElementById("privacy-image-modal").classList.add("open");
   };
 })();
