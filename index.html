@@ -872,7 +872,7 @@ async function ensureTranslations(code) {
       const res = await fetch('https://easyenglish-api.vercel.app/api/translate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: `Translate these app interface strings into simple, natural ${LANGUAGES[code].name}. Return ONLY a raw JSON array of exactly ${chunk.length} strings in the same order (no markdown, no code fences). Keep emoji, numbers, and the names EasyEnglish, Gemini and PDF unchanged.\n\n${JSON.stringify(chunk)}` })
+        body: JSON.stringify({ uiTranslation: true, language: LANGUAGES[code].name, strings: chunk })
       });
       if (!res.ok) throw new Error('API ' + res.status);
       const data = await res.json();
