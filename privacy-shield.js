@@ -154,7 +154,7 @@
   });
 
   window.callGeminiText = async function (text) {
-    const res = await fetch("https://easyenglish-api-git-privacy-shield-dev-app-dev-made-projects.vercel.app/api/translate", {
+    const res = await fetch("https://easyenglish-api-git-privacy-shield-dev-app-dev-made-s-projects.vercel.app/api/translate", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: buildPrompt(text), privacyShieldApproved: true })
     });
