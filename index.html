@@ -626,6 +626,7 @@ body.dark-mode {
     <p class="privacy-intro">We scan text in this browser for common personal identifiers. Review the suggestions, then check the redacted version before anything is sent to Google's AI.</p>
     <div id="privacy-scan-summary" class="privacy-summary" aria-live="polite"></div>
     <div id="privacy-detections" class="privacy-detections"></div>
+    <label class="privacy-override" hidden><input type="checkbox" id="privacy-false-positive-confirm"> I reviewed every unchecked suggestion and confirm it is not a personal identifier. Unchecked text will remain in the message sent for analysis.</label>
     <label class="privacy-label" for="privacy-redacted-preview">Text that will be sent</label>
     <textarea id="privacy-redacted-preview" class="paste-textarea privacy-preview" spellcheck="false"></textarea>
     <p class="privacy-caveat">Redaction can miss sensitive details or leave identifying context. Do not submit confidential, medical, legal, financial, immigration, or client records. This feature is a safeguard, not a privacy guarantee.</p>
