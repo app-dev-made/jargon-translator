@@ -638,13 +638,12 @@ body.dark-mode {
 <div class="modal-overlay privacy-overlay" id="privacy-image-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-image-title">
   <div class="modal-sheet privacy-sheet">
     <div class="modal-handle"></div>
-    <div class="privacy-kicker">⚠️ IMAGE NOT PROTECTED</div>
-    <h2 class="modal-title" id="privacy-image-title">Privacy Shield cannot redact images yet</h2>
-    <p class="privacy-intro">This image will be sent to Google's AI without sensitive-information redaction. Text inside the image is not protected by Privacy Shield.</p>
-    <p class="privacy-caveat">Only continue if the image contains no personal, confidential, medical, legal, financial, immigration, or client information. Otherwise, cancel and use the text workflow with a non-sensitive excerpt.</p>
+    <div class="privacy-kicker">🛡️ IMAGE ANALYSIS PAUSED</div>
+    <h2 class="modal-title" id="privacy-image-title">Image redaction isn't ready yet</h2>
+    <p class="privacy-intro">EasyEnglish will not upload or analyze this image. Privacy Shield cannot yet reliably detect and remove personal information inside images.</p>
+    <p class="privacy-caveat">For now, use pasted text from a fictional or non-sensitive example. Do not paste confidential or personal records.</p>
     <div class="modal-actions privacy-actions">
-      <button class="btn btn-ghost" id="privacy-image-cancel">Cancel</button>
-      <button class="btn btn-primary" id="privacy-image-continue">Continue without protection</button>
+      <button class="btn btn-primary" id="privacy-image-dismiss">Got it</button>
     </div>
   </div>
 </div>
