@@ -129,8 +129,7 @@
     const uncheckedValues = detections.filter(d => !d.selected).map(d => d.value);
     let textForResidualScan = reviewed;
     uncheckedValues.forEach(value => {
-      textForResidualScan = textForResidualScan.replace(new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\    const remaining = [
-      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,"), "gi"), "[USER-REVIEWED-FALSE-POSITIVE]");
+      textForResidualScan = textForResidualScan.split(value).join("[USER-REVIEWED-FALSE-POSITIVE]");
     });
     if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
