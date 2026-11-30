@@ -190,6 +190,11 @@
       cb.checked = true;
       cb.addEventListener("change", function () {
         detections[i].selected = cb.checked;
+        readyToSend = false;
+        const approveButton = document.getElementById("privacy-approve");
+        if (approveButton) approveButton.textContent = "Check & send";
+        clearInlineReviewError();
+        setReviewStatus("Your review selections changed. Review the full text, then select Check & send to run the final scan.", false);
         const override = document.getElementById("privacy-false-positive-confirm");
         override.checked = false;
         override.closest(".privacy-override").hidden = !detections.some(item => !item.selected);
