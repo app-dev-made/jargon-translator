@@ -162,6 +162,24 @@ test("April in an explicit relationship phrase is detected and replaced when sel
   assert.ok(preview.value.includes("[NAME_1]"));
 });
 
+test("custom phrase redaction replaces every case-insensitive occurrence", () => {
+  const result = redactCustomPhrase("Taylor will attend. Please contact TAYLOR after the meeting.", "Taylor");
+  assert.equal(result.count, 2);
+  assert.equal(result.text, "[CUSTOM_1] will attend. Please contact [CUSTOM_1] after the meeting.");
+});
+
+test("custom phrase redaction treats regex characters as literal text", () => {
+  const result = redactCustomPhrase("Use A+B, not A-B. A+B is required.", "A+B");
+  assert.equal(result.count, 2);
+  assert.equal(result.text, "Use [CUSTOM_1], not A-B. [CUSTOM_1] is required.");
+});
+
+test("custom phrase redaction leaves text unchanged when phrase is absent", () => {
+  const result = redactCustomPhrase("Nothing to replace here.", "Jordan Lee");
+  assert.equal(result.count, 0);
+  assert.equal(result.text, "Nothing to replace here.");
+});
+
 test("clean text returns no residual detections", () => {
   assert.equal(getResidualMatches("The meeting is Monday. We will review the policy next week.", []).length, 0);
 });
