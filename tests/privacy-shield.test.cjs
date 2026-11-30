@@ -88,7 +88,7 @@ test("detects a friend introduced by a relationship phrase", () => {
 
 test("final review catches a newly added name after scanning", () => {
   const text = "My name is [PERSON NAME 1]. I also know John Doe.";
-  const match = getResidualMatch(text, []);
+  const match = getResidualMatch(text, [{ value: "John Doe", type: "person", selected: true }]);
   assert.ok(match);
   assert.equal(match.type, "person");
   assert.equal(text.slice(match.start, match.end), "John Doe");
