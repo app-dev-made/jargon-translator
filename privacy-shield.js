@@ -67,14 +67,13 @@
   function redactCustomPhrase(text, phrase) {
     const target = String(phrase || "").trim();
     if (!target) return { text, count: 0, placeholder: "" };
-    const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\  function maskUncheckedSuggestions(text, values) {");
+    const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(escaped, "gi");
     const matches = text.match(regex);
     if (!matches) return { text, count: 0, placeholder: "" };
     const placeholder = placeholderForType("custom", text);
     return { text: text.replace(regex, placeholder), count: matches.length, placeholder };
   }
-
   function maskUncheckedSuggestions(text, values) {
     let result = text;
     values.forEach(function (value) {
@@ -135,7 +134,7 @@
   function placeholderForType(type, text) {
     const labels = {
       person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS",
-      ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT"
+      ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", custom: "CUSTOM"
     };
     const label = labels[type] || "PERSONAL_INFO";
     const pattern = new RegExp("\\[" + label + "_(\\d+)\\]", "gi");
@@ -301,6 +300,25 @@
     updatePastePrivacyStatus(sourceText);
   });
   const previewField = document.getElementById("privacy-redacted-preview");
+  document.getElementById("privacy-custom-add").addEventListener("click", function () {
+    const input = document.getElementById("privacy-custom-phrase");
+    const status = document.getElementById("privacy-custom-status");
+    const phrase = input.value.trim();
+    if (!phrase) { status.hidden = false; status.textContent = "Enter a word or phrase first."; return; }
+    const result = redactCustomPhrase(previewField.value, phrase);
+    status.hidden = false;
+    if (!result.count) { status.textContent = "That exact word or phrase was not found. Nothing was changed."; return; }
+    previewField.value = result.text;
+    input.value = "";
+    detections = scan(previewField.value);
+    renderDetectionChecklist();
+    readyToSend = false;
+    const approveButton = document.getElementById("privacy-approve");
+    if (approveButton) approveButton.textContent = "Check & send";
+    clearInlineReviewError();
+    status.textContent = "Replaced " + result.count + " occurrence(s) with " + result.placeholder + ". Review the updated text.";
+    setReviewStatus("Your requested phrase was redacted. The checklist now reflects the updated text. Review the full passage, then select Check & send.", false);
+  });
   previewField.addEventListener("input", function () {
     const previousUnchecked = detections.filter(item => item.selected === false);
     const current = scan(previewField.value);
