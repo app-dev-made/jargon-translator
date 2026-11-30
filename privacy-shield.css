@@ -59,3 +59,21 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+
+
+/* Clear pass state after a fresh final scan */
+.privacy-review-status {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  background: var(--card);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.privacy-review-status.is-ready {
+  border-color: #27834a;
+  color: #176b38;
+  background: rgba(39, 131, 74, .09);
+}
