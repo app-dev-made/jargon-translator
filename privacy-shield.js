@@ -116,9 +116,22 @@
       panel.setAttribute("aria-live", "assertive");
       preview.parentNode.insertBefore(panel, preview);
     }
-    panel.textContent = "We found information that may identify someone. Replace the highlighted text with a placeholder (for example, [NAME_1] or [EMAIL_1]), then select Submit again. If this is a false positive, go back to the detection list and review that item.";
-    preview.focus();
+    panel.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "privacy-inline-error-message";
+    message.textContent = "Some personal information is still in your text. Find the text below in the text box. Replace it with a label like [NAME_1] or [EMAIL_1]. Then tap Submit again.";
+    panel.appendChild(message);
     if (match && Number.isInteger(match.start)) {
+      const label = document.createElement("div");
+      label.className = "privacy-inline-error-label";
+      label.textContent = "FIND THIS TEXT";
+      const value = document.createElement("div");
+      value.className = "privacy-inline-error-match";
+      value.textContent = preview.value.slice(match.start, match.end) || "Look for the remaining personal information in your text.";
+      panel.append(label, value);
+    }
+    if (match && Number.isInteger(match.start)) {
+      preview.focus();
       preview.setSelectionRange(match.start, match.end);
       preview.scrollIntoView({ behavior: "smooth", block: "center" });
     }
