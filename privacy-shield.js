@@ -158,7 +158,8 @@
       /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
       /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i
     ];
-    if (remaining.some(pattern => pattern.test(textForResidualScan))) {
+    const uncheckedDuplicateRemains = uncheckedValues.some(value => value && textForResidualScan.includes(value));
+    if (uncheckedDuplicateRemains || remaining.some(pattern => pattern.test(textForResidualScan))) {
       showToast("A possible identifier remains. Please review and redact it first."); return;
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
