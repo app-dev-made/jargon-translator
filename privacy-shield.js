@@ -125,7 +125,7 @@
     const value = preview.value.slice(match.start, match.end);
     if (!value) return null;
     const placeholder = placeholderForType(match.type);
-    const escaped = value.replace(/[.*+?^${}()|[\\]\\]/g, "\\const escaped = value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");");
+    const escaped = value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
     const occurrences = preview.value.match(new RegExp(escaped, "gi")) || [];
     const replacement = preview.value.replace(new RegExp(escaped, "gi"), placeholder);
     preview.value = replacement;
