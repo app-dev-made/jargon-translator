@@ -83,14 +83,14 @@
 
   function getResidualMatch(text, uncheckedItems) {
     const patterns = [
-      { type: "email", regex: /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\\.[A-Z]{2,})?\\b/i },
-      { type: "ssn", regex: /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/ },
-      { type: "payment", regex: /\\b(?:\\d[ -]?){13,19}\\b/ },
-      { type: "person", regex: /\\b(?:my name is|I am|I'm|name:)\\s+([A-Za-z][A-Za-z'-]*(?:\\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\\b)[A-Za-z][A-Za-z'-]*){1,3})/i, capture: 1 },
-      { type: "phone", regex: /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/ },
-      { type: "dob", regex: /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i },
-      { type: "account", regex: /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/i },
-      { type: "address", regex: /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/i }
+      { type: "email", regex: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\.[A-Z]{2,})?\b/i },
+      { type: "ssn", regex: /\b\d{3}[- ]\d{2}[- ]\d{4}\b/ },
+      { type: "payment", regex: /\b(?:\d[ -]?){13,19}\b/ },
+      { type: "person", regex: /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/i, capture: 1 },
+      { type: "phone", regex: /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/ },
+      { type: "dob", regex: /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i },
+      { type: "account", regex: /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i },
+      { type: "address", regex: /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i }
     ];
     for (const item of (uncheckedItems || [])) {
       if (!item.value) continue;
@@ -167,7 +167,7 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch };
   }
 
   function showReview() {
