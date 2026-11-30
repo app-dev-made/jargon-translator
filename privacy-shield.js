@@ -18,7 +18,7 @@
       ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
-      ["person", /\b(?:my name is|I am|I'm|name:)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/gi]
+      ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/gi]
     ];
     patterns.forEach(function (pair) {
       let m;
@@ -81,7 +81,7 @@
     return out;
   }
 
-  function getResidualMatch(text, uncheckedItems) {
+  function getResidualMatch(text, detectedItems) {
     const patterns = [
       { type: "email", regex: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\.[A-Z]{2,})?\b/i },
       { type: "ssn", regex: /\b\d{3}[- ]\d{2}[- ]\d{4}\b/ },
@@ -92,14 +92,22 @@
       { type: "account", regex: /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i },
       { type: "address", regex: /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i }
     ];
-    for (const item of (uncheckedItems || [])) {
+    const grouped = new Map();
+    for (const item of (detectedItems || [])) {
       if (!item.value) continue;
+      const key = String(item.type || "unknown") + ":" + item.value.toLocaleLowerCase();
+      const current = grouped.get(key) || { value: item.value, type: item.type || "unknown", allowed: 0 };
+      if (!item.selected) current.allowed += 1;
+      grouped.set(key, current);
+    }
+    for (const item of grouped.values()) {
       const lower = text.toLocaleLowerCase();
       const needle = item.value.toLocaleLowerCase();
-      const first = lower.indexOf(needle);
-      if (first !== -1) {
-        const second = lower.indexOf(needle, first + needle.length);
-        if (second !== -1) return { start: second, end: second + item.value.length, type: item.type || "unknown" };
+      let at = 0, count = 0;
+      while ((at = lower.indexOf(needle, at)) !== -1) {
+        count += 1;
+        if (count > item.allowed) return { start: at, end: at + item.value.length, type: item.type };
+        at += Math.max(1, needle.length);
       }
     }
     for (const item of patterns) {
@@ -232,7 +240,7 @@
     if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
     }
-    const match = getResidualMatch(reviewed, uncheckedValues);
+    const match = getResidualMatch(reviewed, detections);
     if (match) {
       showInlineReviewError(match);
       return;
