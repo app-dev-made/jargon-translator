@@ -278,7 +278,7 @@
       });
       const text = document.createElement("span");
       text.className = "privacy-detection-value";
-      text.textContent = types[d.type] + ": " + d.value;
+      text.textContent = d.manual ? "Your requested redaction: " + d.value : types[d.type] + ": " + d.value;
       label.append(cb, text);
       list.append(label);
     });
