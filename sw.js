@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'easyenglish-v8';
+const CACHE_NAME = 'easyenglish-v9';
 const STATIC_ASSETS = [
   '/jargon-translator/',
   '/jargon-translator/index.html',
