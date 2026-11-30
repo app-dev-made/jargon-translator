@@ -195,3 +195,34 @@ test("April is detected in an explicit personal-name introduction", () => {
 test("clean text returns no residual detections", () => {
   assert.equal(getResidualMatches("The meeting is Monday. We will review the policy next week.", []).length, 0);
 });
+
+
+test("does not mistake Friday in an ordinary schedule sentence for a name", () => {
+  const text = "The school meeting is scheduled for Friday. Please bring the printed notes.";
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
+
+test("manual redaction replaces every whole-word occurrence of Jordan Lee", () => {
+  const text = "Please contact Jordan Lee about the meeting. Jordan Lee will send the report.";
+  const result = redactCustomPhrase(text, "Jordan Lee");
+  assert.equal(result.count, 2);
+  assert.ok(!result.text.includes("Jordan Lee"));
+  assert.equal(result.text, "Please contact [CUSTOM_1] about the meeting. [CUSTOM_1] will send the report.");
+});
+
+test("manual phrase redaction does not replace a larger word containing the phrase", () => {
+  const result = redactCustomPhrase("Jordan Lee attended. Jordan Lees was not there.", "Jordan Lee");
+  assert.equal(result.count, 1);
+  assert.equal(result.text, "[CUSTOM_1] attended. Jordan Lees was not there.");
+});
+
+test("custom phrase rules detect a requested phrase if it is typed back into the text", () => {
+  const found = scan("Please contact Jordan Lee about the meeting.", ["Jordan Lee"]);
+  assert.equal(found.filter(item => item.type === "custom" && item.value === "Jordan Lee").length, 1);
+});
+
+test("five-word minimum counts redacted text and rejects a two-word standalone name", () => {
+  assert.equal(countWords("Jordan Lee"), 2);
+  assert.equal(countWords("Please contact Jordan Lee about the meeting."), 7);
+  assert.ok(countWords("Please contact [CUSTOM_1] about the meeting.") >= 5);
+});
