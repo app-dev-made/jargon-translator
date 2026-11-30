@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -87,7 +87,7 @@ test("detects a friend introduced by a relationship phrase", () => {
 });
 
 test("final review catches a newly added name after scanning", () => {
-  const text = "My name is [PERSON NAME 1]. I also know John Doe.";
+  const text = "My name is [NAME_1]. Please send it to John Doe.";
   const match = getResidualMatch(text, [{ value: "John Doe", type: "person", selected: true }]);
   assert.ok(match);
   assert.equal(match.type, "person");
@@ -105,14 +105,46 @@ test("final review catches a newly added email and phone number", () => {
   }
 });
 
-test("ordinary edits after an unchecked false-positive suggestion remain allowed", () => {
-  const text = "The meeting is Monday. We will review the policy next week.";
-  assert.equal(getResidualMatch(text, [{ value: "Monday", type: "person" }]), null);
+test("an explicitly unchecked contextual false positive is allowed once", () => {
+  const text = "My friend is Monday.";
+  assert.equal(getResidualMatches(text, [{ value: "Monday", type: "person", selected: false }]).length, 0);
 });
 
 test("a second occurrence of an unchecked suggestion is still caught", () => {
-  const text = "Jordan Lee was mentioned. Jordan Lee will attend.";
-  const match = getResidualMatch(text, [{ value: "Jordan Lee", type: "person" }]);
+  const text = "My friend is Monday. Monday will attend.";
+  const match = getResidualMatch(text, [{ value: "Monday", type: "person", selected: false }]);
   assert.ok(match);
-  assert.equal(text.slice(match.start, match.end), "Jordan Lee");
+  assert.equal(text.slice(match.start, match.end), "Monday");
+});
+
+test("detects names across common sentence structures", () => {
+  const examples = [
+    "Please send this to Jordan Lee.",
+    "Dear Jordan Lee, welcome.",
+    "Contact Jordan Lee about the meeting.",
+    "Dr. Jordan Lee reviewed the report.",
+    "Jordan Lee will attend tomorrow.",
+    "my colleague is jordan lee and needs help."
+  ];
+  for (const text of examples) {
+    assert.ok(scan(text).some(item => item.type === "person"), "missed name in: " + text);
+  }
+});
+
+test("re-scans a fully replaced passage and redacts both a new name and email together", () => {
+  const text = "My name is Jordan Lee. My email is jordan.lee@example.com. I will attend the meeting.";
+  const matches = getResidualMatches(text, []);
+  assert.ok(matches.some(item => item.type === "person" && item.value === "Jordan Lee"));
+  assert.ok(matches.some(item => item.type === "email" && item.value === "jordan.lee@example.com"));
+  const preview = { value: text };
+  const result = replaceResidualsWithPlaceholders(preview, matches);
+  assert.equal(result.total, 2);
+  assert.ok(!preview.value.includes("Jordan Lee"));
+  assert.ok(!preview.value.includes("jordan.lee@example.com"));
+  assert.ok(preview.value.includes("[NAME_1]"));
+  assert.ok(preview.value.includes("[EMAIL_1]"));
+});
+
+test("clean text returns no residual detections", () => {
+  assert.equal(getResidualMatches("The meeting is Monday. We will review the policy next week.", []).length, 0);
 });
