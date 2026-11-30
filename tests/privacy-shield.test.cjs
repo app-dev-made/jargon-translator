@@ -1,0 +1,81 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const elements = new Map();
+function element() {
+  return {
+    addEventListener() {},
+    classList: { add() {}, remove() {} },
+    closest() { return { hidden: false }; },
+    replaceChildren() {},
+    append() {},
+    setAttribute() {},
+    value: "",
+    checked: false,
+    hidden: false,
+    textContent: ""
+  };
+}
+const document = {
+  getElementById(id) {
+    if (!elements.has(id)) elements.set(id, element());
+    return elements.get(id);
+  },
+  createElement() { return element(); }
+};
+const window = { __PRIVACY_SHIELD_TEST__: true, openPasteModal() {} };
+const context = {
+  window, document, sessionStorage: { removeItem() {} },
+  showToast() {}, runAnalysis() {}, buildPrompt(value) { return value; },
+  console, setTimeout() {}, clearTimeout() {}
+};
+const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+vm.runInNewContext(source, context);
+const { scan, maskUncheckedSuggestions } = window.__privacyShieldTest;
+
+test("detects lowercase multi-part names", () => {
+  const matches = scan("My name is jane mary doe smith and I need help.");
+  assert.ok(matches.some(m => m.type === "person" && m.value === "jane mary doe smith"));
+});
+
+test("detects complete and incomplete email-like identifiers", () => {
+  const matches = scan("Email jane.doe@gmail.com or alternate jane.doe@gmail");
+  assert.equal(matches.filter(m => m.type === "email").length, 2);
+});
+
+test("detects common identifier types in synthetic text", () => {
+  const text = [
+    "SSN 123-45-6789",
+    "Call 408-555-0192",
+    "Address 123 Oak Street",
+    "DOB: 01/02/2000",
+    "Account number: 123456789",
+    "Card 4111 1111 1111 1111"
+  ].join(". ");
+  const types = new Set(scan(text).map(m => m.type));
+  for (const expected of ["ssn", "phone", "address", "dob", "account", "payment"]) {
+    assert.ok(types.has(expected), "missing detection type: " + expected);
+  }
+});
+
+test("does not flag ordinary prose or unrelated short numbers", () => {
+  const matches = scan("The meeting is Monday. We have 30 days to respond and will review the policy next week.");
+  assert.equal(matches.length, 0);
+});
+
+test("finds repeated occurrences of the same explicitly named person", () => {
+  const matches = scan("My name is Alex Rivera. Alex Rivera will attend.");
+  assert.equal(matches.filter(m => m.type === "person" && m.value === "Alex Rivera").length, 2);
+});
+
+test("unchecking one duplicate exempts only one occurrence from residual scanning", () => {
+  const result = maskUncheckedSuggestions("Alex Rivera and Alex Rivera", ["Alex Rivera"]);
+  assert.equal(result, "[USER-REVIEWED-FALSE-POSITIVE] and Alex Rivera");
+});
+
+test("multiple unchecked duplicate occurrences are exempted one at a time", () => {
+  const result = maskUncheckedSuggestions("Alex Rivera; Alex Rivera; Alex Rivera", ["Alex Rivera", "Alex Rivera"]);
+  assert.equal(result, "[USER-REVIEWED-FALSE-POSITIVE]; [USER-REVIEWED-FALSE-POSITIVE]; Alex Rivera");
+});
