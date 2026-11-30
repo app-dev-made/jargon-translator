@@ -113,18 +113,23 @@
     return null;
   }
 
-  function placeholderForType(type) {
+  function placeholderForType(type, text) {
     const labels = {
       person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS",
       ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT"
     };
-    return "[" + (labels[type] || "PERSONAL_INFO") + "_1]";
+    const label = labels[type] || "PERSONAL_INFO";
+    const pattern = new RegExp("\\\\[" + label + "_(\\\\d+)\\\\]", "gi");
+    let highest = 0;
+    let found;
+    while ((found = pattern.exec(text)) !== null) highest = Math.max(highest, Number(found[1]));
+    return "[" + label + "_" + (highest + 1) + "]";
   }
 
   function replaceResidualWithPlaceholder(preview, match) {
     const value = preview.value.slice(match.start, match.end);
     if (!value) return null;
-    const placeholder = placeholderForType(match.type);
+    const placeholder = placeholderForType(match.type, preview.value);
     const escaped = value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
     const occurrences = preview.value.match(new RegExp(escaped, "gi")) || [];
     const replacement = preview.value.replace(new RegExp(escaped, "gi"), placeholder);
