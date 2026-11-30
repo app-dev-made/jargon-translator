@@ -25,14 +25,6 @@
       ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
       ["person", /\b(?!(?:The|This|That|These|Those|It|We|They|He|She|I|You|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,2})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
     ];
-    patterns.forEach(function (pair) {
-      let m;
-      while ((m = pair[1].exec(text)) !== null) {
-        const value = m[1] || m[0];
-        const start = m[1] ? m.index + m[0].lastIndexOf(value) : m.index;
-        found.push({ type: pair[0], value, start, end: start + value.length, selected: true });
-      }
-    });
     (phraseRules || customPhrases).forEach(function (phrase) {
       if (!phrase) return;
       const lowerText = text.toLocaleLowerCase();
@@ -43,6 +35,15 @@
         cursor = at + phrase.length;
       }
     });
+    patterns.forEach(function (pair) {
+      let m;
+      while ((m = pair[1].exec(text)) !== null) {
+        const value = m[1] || m[0];
+        const start = m[1] ? m.index + m[0].lastIndexOf(value) : m.index;
+        found.push({ type: pair[0], value, start, end: start + value.length, selected: true });
+      }
+    });
+
         const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
     let cardMatch;
     while ((cardMatch = cardPattern.exec(text)) !== null) {
