@@ -43,3 +43,19 @@
   outline: 2px solid #c62828;
   outline-offset: 2px;
 }
+
+
+.privacy-inline-error-message { margin: 0 0 9px; }
+.privacy-inline-error-label { font-size: .7rem; font-weight: 800; letter-spacing: .06em; margin-bottom: 5px; }
+.privacy-inline-error-match {
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 2px solid #b42318;
+  border-radius: 7px;
+  background: #fff0ef;
+  color: #7f1d1d;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
