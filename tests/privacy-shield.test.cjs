@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -179,6 +179,18 @@ test("custom phrase redaction leaves text unchanged when phrase is absent", () =
   assert.equal(result.count, 0);
   assert.equal(result.text, "Nothing to replace here.");
 });
+
+test("a user-requested phrase remains detectable if it is added back later", () => {
+  const text = "Please contact Taylor about the event.";
+  assert.ok(scan(text, ["Taylor"]).some(item => item.type === "custom" && item.value === "Taylor"));
+});
+
+test("April is detected in an explicit personal-name introduction", () => {
+  const text = "My friend is April. We will meet tomorrow.";
+  assert.ok(scan(text).some(item => item.type === "person" && item.value === "April"));
+});
+
+
 
 test("clean text returns no residual detections", () => {
   assert.equal(getResidualMatches("The meeting is Monday. We will review the policy next week.", []).length, 0);
