@@ -55,6 +55,18 @@
     );
   }
 
+  function maskUncheckedSuggestions(text, values) {
+    let result = text;
+    values.forEach(function (value) {
+      if (!value) return;
+      const at = result.indexOf(value);
+      if (at !== -1) {
+        result = result.slice(0, at) + "[USER-REVIEWED-FALSE-POSITIVE]" + result.slice(at + value.length);
+      }
+    });
+    return result;
+  }
+
   function redact(text) {
     const counts = {}, placeholders = {};
     let out = text;
@@ -67,6 +79,11 @@
       out = out.slice(0, d.start) + placeholders[key] + out.slice(d.end);
     });
     return out;
+  }
+
+  // Expose pure helpers only when an explicit test harness enables the flag.
+  if (window.__PRIVACY_SHIELD_TEST__ === true) {
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions };
   }
 
   function showReview() {
@@ -127,10 +144,7 @@
     const reviewed = document.getElementById("privacy-redacted-preview").value.trim();
     if (!reviewed) return;
     const uncheckedValues = detections.filter(d => !d.selected).map(d => d.value);
-    let textForResidualScan = reviewed;
-    uncheckedValues.forEach(value => {
-      textForResidualScan = textForResidualScan.split(value).join("[USER-REVIEWED-FALSE-POSITIVE]");
-    });
+    const textForResidualScan = maskUncheckedSuggestions(reviewed, uncheckedValues);
     if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
     }
