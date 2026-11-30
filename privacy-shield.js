@@ -3,6 +3,7 @@
   const originalOpen = window.openPasteModal;
   let sourceText = "";
   let detections = [];
+  let customPhrases = [];
   let readyToSend = false;
   const types = {
     email: "Email address", phone: "Phone number", ssn: "Social Security number",
@@ -30,6 +31,15 @@
         const value = m[1] || m[0];
         const start = m[1] ? m.index + m[0].lastIndexOf(value) : m.index;
         found.push({ type: pair[0], value, start, end: start + value.length, selected: true });
+      }
+    });
+    customPhrases.forEach(function (phrase) {
+      if (!phrase) return;
+      const escaped = phrase.replace(/[.*+?^\${}()|[\]\\]/g, "\\    const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;");
+      const regex = new RegExp(escaped, "gi");
+      let customMatch;
+      while ((customMatch = regex.exec(text)) !== null) {
+        found.push({ type: "custom", value: customMatch[0], start: customMatch.index, end: customMatch.index + customMatch[0].length, selected: true });
       }
     });
     const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
@@ -309,6 +319,7 @@
     status.hidden = false;
     if (!result.count) { status.textContent = "That exact word or phrase was not found. Nothing was changed."; return; }
     previewField.value = result.text;
+    if (!customPhrases.some(item => item.toLocaleLowerCase() === phrase.toLocaleLowerCase())) customPhrases.push(phrase);
     input.value = "";
     detections = scan(previewField.value);
     renderDetectionChecklist();
@@ -372,7 +383,7 @@
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
     runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "...", privacyShield: true });
-    sourceText = ""; detections = []; readyToSend = false;
+    sourceText = ""; detections = []; customPhrases = []; readyToSend = false;
   });
 
   window.callGeminiText = async function (text) {
