@@ -35,14 +35,7 @@
     });
     customPhrases.forEach(function (phrase) {
       if (!phrase) return;
-      const escaped = phrase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
-      const regex = new RegExp(escaped, "gi");
-      let customMatch;
-      while ((customMatch = regex.exec(text)) !== null) {
-        found.push({ type: "custom", value: customMatch[0], start: customMatch.index, end: customMatch.index + customMatch[0].length, selected: true });
-      }
-    });
-        const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;");
+      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\      const escaped = phrase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");");
       const regex = new RegExp(escaped, "gi");
       let customMatch;
       while ((customMatch = regex.exec(text)) !== null) {
