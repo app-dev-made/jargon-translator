@@ -607,7 +607,8 @@ body.dark-mode {
     <h2 class="modal-title">📋 Paste Your Text</h2>
     <textarea class="paste-textarea" id="paste-text"
       placeholder="Paste the confusing text here… lease agreements, work emails, terms of service, anything that made you go 'huh?'"
-      oninput="updateWordCount(this)"></textarea>
+      oninput="updateWordCount(this); updatePastePrivacyStatus(this.value)"></textarea>
+    <div id="paste-privacy-status" class="paste-privacy-status" role="status" aria-live="polite" hidden></div>
     <div class="word-count" id="word-count">0 words</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closePasteModal()">Cancel</button>
