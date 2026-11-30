@@ -7,7 +7,7 @@
   const types = {
     email: "Email address", phone: "Phone number", ssn: "Social Security number",
     payment: "Payment card number", person: "Person name", address: "Street address",
-    dob: "Date of birth", account: "Account or routing number"
+    dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase"
   };
 
   function scan(text) {
@@ -64,6 +64,17 @@
     }));
   }
 
+  function redactCustomPhrase(text, phrase) {
+    const target = String(phrase || "").trim();
+    if (!target) return { text, count: 0, placeholder: "" };
+    const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\  function maskUncheckedSuggestions(text, values) {");
+    const regex = new RegExp(escaped, "gi");
+    const matches = text.match(regex);
+    if (!matches) return { text, count: 0, placeholder: "" };
+    const placeholder = placeholderForType("custom", text);
+    return { text: text.replace(regex, placeholder), count: matches.length, placeholder };
+  }
+
   function maskUncheckedSuggestions(text, values) {
     let result = text;
     values.forEach(function (value) {
@@ -83,7 +94,7 @@
       const key = d.type + ":" + d.value.toLowerCase();
       if (!placeholders[key]) {
         counts[d.type] = (counts[d.type] || 0) + 1;
-        const labels = { person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS", ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT" };
+        const labels = { person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS", ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", custom: "CUSTOM" };
         placeholders[key] = "[" + (labels[d.type] || "PERSONAL_INFO") + "_" + counts[d.type] + "]";
       }
       out = out.slice(0, d.start) + placeholders[key] + out.slice(d.end);
@@ -188,7 +199,7 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase };
   }
 
   function renderDetectionChecklist() {
