@@ -241,7 +241,7 @@
     document.getElementById("privacy-review-modal").classList.add("open");
   }
 
-  function updatePastePrivacyStatus(text) {
+  window.updatePastePrivacyStatus = function (text) {
     const status = document.getElementById("paste-privacy-status");
     if (!status) return;
     if (!text.trim()) {
