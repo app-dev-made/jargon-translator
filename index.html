@@ -629,6 +629,15 @@ body.dark-mode {
     <div id="privacy-review-status" class="privacy-review-status" role="status" aria-live="polite"></div>
     <div id="privacy-detections" class="privacy-detections"></div>
     <label class="privacy-override" hidden><input type="checkbox" id="privacy-false-positive-confirm"> I reviewed every unchecked suggestion and confirm it is not a personal identifier. Unchecked text will remain in the message sent for analysis.</label>
+    <div class="privacy-custom-redact">
+      <label class="privacy-label" for="privacy-custom-phrase">Redact a specific word or phrase</label>
+      <div class="privacy-custom-row">
+        <input id="privacy-custom-phrase" class="privacy-custom-input" type="text" maxlength="160" placeholder="Enter a word or phrase to redact"/>
+        <button class="btn btn-ghost" id="privacy-custom-add" type="button">Redact phrase</button>
+      </div>
+      <p class="privacy-custom-help">Every exact occurrence (ignoring capitalization) will be replaced. Check the text after applying it.</p>
+      <div id="privacy-custom-status" role="status" aria-live="polite" hidden></div>
+    </div>
     <label class="privacy-label" for="privacy-redacted-preview">Text that will be sent</label>
     <textarea id="privacy-redacted-preview" class="paste-textarea privacy-preview" spellcheck="false"></textarea>
     <p class="privacy-caveat">Redaction can miss sensitive details or leave identifying context. Do not submit confidential, medical, legal, financial, immigration, or client records. This feature is a safeguard, not a privacy guarantee.</p>
