@@ -25,3 +25,21 @@
 .privacy-override { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0; padding: 11px 12px; border: 1px solid #d84a4a; border-radius: 10px; color: #b42318; background: rgba(220, 38, 38, .07); font-size: .82rem; line-height: 1.45; }
 .privacy-override[hidden] { display: none; }
 .privacy-override input { flex: 0 0 auto; margin-top: 3px; accent-color: #c62828; }
+
+
+/* Persistent, actionable identifier warning */
+.privacy-inline-error {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid #d84a4a;
+  border-left: 4px solid #c62828;
+  border-radius: 10px;
+  color: #b42318;
+  background: rgba(220, 38, 38, .09);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+.privacy-preview:focus {
+  outline: 2px solid #c62828;
+  outline-offset: 2px;
+}
