@@ -325,7 +325,6 @@
     status.hidden = false;
     if (!result.count) { status.textContent = "That exact word or phrase was not found. Nothing was changed."; return; }
     previewField.value = result.text;
-    if (!customPhrases.some(item => item.toLocaleLowerCase() === phrase.toLocaleLowerCase())) customPhrases.push(phrase);
     input.value = "";
     detections = scan(previewField.value);
     renderDetectionChecklist();
