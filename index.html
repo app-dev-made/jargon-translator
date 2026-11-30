@@ -633,9 +633,9 @@ body.dark-mode {
       <label class="privacy-label" for="privacy-custom-phrase">Redact a specific word or phrase</label>
       <div class="privacy-custom-row">
         <input id="privacy-custom-phrase" class="privacy-custom-input" type="text" maxlength="160" placeholder="Enter a word or phrase to redact"/>
-        <button class="btn btn-ghost" id="privacy-custom-add" type="button">Redact phrase</button>
+        <button class="btn btn-ghost" id="privacy-custom-add" type="button">Add to checklist &amp; redact</button>
       </div>
-      <p class="privacy-custom-help">Every exact occurrence (ignoring capitalization) will be replaced. Check the text after applying it.</p>
+      <p class="privacy-custom-help">Enter a word or phrase already in the text. It will be added to the checklist and every whole-word occurrence will be replaced. Uncheck it to restore the original text.</p>
       <div id="privacy-custom-status" role="status" aria-live="polite" hidden></div>
     </div>
     <label class="privacy-label" for="privacy-redacted-preview">Text that will be sent</label>
