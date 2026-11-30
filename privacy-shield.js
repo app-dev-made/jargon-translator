@@ -81,28 +81,55 @@
     return out;
   }
 
-  function getResidualMatch(text, uncheckedValues) {
+  function getResidualMatch(text, uncheckedItems) {
     const patterns = [
-      /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\\.[A-Z]{2,})?\\b/i,
-      /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/,
-      /\\b(?:\\d[ -]?){13,19}\\b/,
-      /\\b(?:my name is|I am|I'm|name:)\\s+[A-Za-z][A-Za-z'-]*(?:\\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\\b)[A-Za-z][A-Za-z'-]*){1,3}/i,
-      /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/,
-      /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i,
-      /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/i,
-      /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/i
+      { type: "email", regex: /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\\.[A-Z]{2,})?\\b/i },
+      { type: "ssn", regex: /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/ },
+      { type: "payment", regex: /\\b(?:\\d[ -]?){13,19}\\b/ },
+      { type: "person", regex: /\\b(?:my name is|I am|I'm|name:)\\s+([A-Za-z][A-Za-z'-]*(?:\\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\\b)[A-Za-z][A-Za-z'-]*){1,3})/i, capture: 1 },
+      { type: "phone", regex: /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/ },
+      { type: "dob", regex: /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i },
+      { type: "account", regex: /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/i },
+      { type: "address", regex: /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/i }
     ];
-    const lower = text.toLocaleLowerCase();
-    for (const value of uncheckedValues) {
-      if (!value) continue;
-      const at = lower.indexOf(value.toLocaleLowerCase());
-      if (at !== -1) return { start: at, end: at + value.length, type: "unchecked suggestion" };
+    for (const item of (uncheckedItems || [])) {
+      if (!item.value) continue;
+      const lower = text.toLocaleLowerCase();
+      const needle = item.value.toLocaleLowerCase();
+      const first = lower.indexOf(needle);
+      if (first !== -1) {
+        const second = lower.indexOf(needle, first + needle.length);
+        if (second !== -1) return { start: second, end: second + item.value.length, type: item.type || "unknown" };
+      }
     }
-    for (const pattern of patterns) {
-      const match = pattern.exec(text);
-      if (match) return { start: match.index, end: match.index + match[0].length, type: "possible identifier" };
+    for (const item of patterns) {
+      const match = item.regex.exec(text);
+      if (match) {
+        const value = item.capture ? match[item.capture] : match[0];
+        const offset = item.capture ? match[0].indexOf(value) : 0;
+        return { start: match.index + offset, end: match.index + offset + value.length, type: item.type };
+      }
     }
     return null;
+  }
+
+  function placeholderForType(type) {
+    const labels = {
+      person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS",
+      ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT"
+    };
+    return "[" + (labels[type] || "PERSONAL_INFO") + "_1]";
+  }
+
+  function replaceResidualWithPlaceholder(preview, match) {
+    const value = preview.value.slice(match.start, match.end);
+    if (!value) return null;
+    const placeholder = placeholderForType(match.type);
+    const escaped = value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+    const occurrences = preview.value.match(new RegExp(escaped, "gi")) || [];
+    const replacement = preview.value.replace(new RegExp(escaped, "gi"), placeholder);
+    preview.value = replacement;
+    return { placeholder, count: occurrences.length };
   }
 
   function showInlineReviewError(match) {
@@ -112,29 +139,20 @@
       panel = document.createElement("div");
       panel.id = "privacy-inline-error";
       panel.className = "privacy-inline-error";
-      panel.setAttribute("role", "alert");
-      panel.setAttribute("aria-live", "assertive");
+      panel.setAttribute("role", "status");
+      panel.setAttribute("aria-live", "polite");
       preview.parentNode.insertBefore(panel, preview);
     }
+    const result = replaceResidualWithPlaceholder(preview, match);
     panel.replaceChildren();
     const message = document.createElement("p");
     message.className = "privacy-inline-error-message";
-    message.textContent = "Some personal information is still in your text. Find the text below in the text box. Replace it with a label like [NAME_1] or [EMAIL_1]. Then tap Submit again.";
+    message.textContent = result
+      ? "We replaced the information below with " + result.placeholder + (result.count > 1 ? " in " + result.count + " places" : "") + ". Please check the text. If it looks right, tap Submit again."
+      : "We found information that may identify someone. Please review your text before submitting again.";
     panel.appendChild(message);
-    if (match && Number.isInteger(match.start)) {
-      const label = document.createElement("div");
-      label.className = "privacy-inline-error-label";
-      label.textContent = "FIND THIS TEXT";
-      const value = document.createElement("div");
-      value.className = "privacy-inline-error-match";
-      value.textContent = preview.value.slice(match.start, match.end) || "Look for the remaining personal information in your text.";
-      panel.append(label, value);
-    }
-    if (match && Number.isInteger(match.start)) {
-      preview.focus();
-      preview.setSelectionRange(match.start, match.end);
-      preview.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    preview.focus();
+    preview.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function clearInlineReviewError() {
@@ -204,8 +222,8 @@
   document.getElementById("privacy-approve").addEventListener("click", function () {
     const reviewed = document.getElementById("privacy-redacted-preview").value.trim();
     if (!reviewed) return;
-    const uncheckedValues = detections.filter(d => !d.selected).map(d => d.value);
-    const textForResidualScan = maskUncheckedSuggestions(reviewed, uncheckedValues);
+    const uncheckedValues = detections.filter(d => !d.selected).map(d => ({ value: d.value, type: d.type }));
+    const textForResidualScan = maskUncheckedSuggestions(reviewed, uncheckedValues.map(item => item.value));
     if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
     }
