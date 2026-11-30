@@ -154,46 +154,25 @@
   });
 
   window.callGeminiText = async function (text) {
-    const payload = JSON.stringify({ prompt: buildPrompt(text), privacyShieldApproved: true });
-    const endpoints = [
-      "/api/translate",
-      "https://easyenglish-api-git-privacy-shield-dev-app-dev-made-s-projects.vercel.app/api/translate"
-    ];
-    let res = null;
-    let lastNetworkError = null;
+    const response = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: buildPrompt(text), privacyShieldApproved: true }),
+      cache: "no-store"
+    });
 
-    // Try the same-origin Vercel proxy first, then the canonical backend preview
-    // directly. The second path is a fallback for proxy/network failures only.
-    for (const endpoint of endpoints) {
-      try {
-        res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: payload,
-          cache: "no-store"
-        });
-        break;
-      } catch (error) {
-        lastNetworkError = error;
-      }
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      throw new Error("API " + response.status + ": " + detail.slice(0, 160));
     }
 
-    if (!res) {
-      throw new Error("Could not reach either preview API route. " +
-        String(lastNetworkError && lastNetworkError.message || "Network error"));
-    }
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error("API " + res.status + ": " + detail.slice(0, 160));
-    }
-
-    const data = await res.json();
+    const data = await response.json();
     if (data.error) throw new Error("API error: " + String(data.error).slice(0, 160));
     const raw = data.candidates && data.candidates[0] && data.candidates[0].content &&
       data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
       data.candidates[0].content.parts[0].text;
     if (!raw) throw new Error("The API returned no analysis text.");
-    return JSON.parse(raw.replace(/^\x60\x60\x60json\s*/, "").replace(/\s*\x60\x60\x60$/, "").trim());
+    return JSON.parse(raw.replace(/^\\x60\\x60\\x60json\\s*/, "").replace(/\\s*\\x60\\x60\\x60$/, "").trim());
   };
 
   // Image OCR and irreversible image redaction are not implemented yet.
