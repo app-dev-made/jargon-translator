@@ -35,14 +35,15 @@
     });
     customPhrases.forEach(function (phrase) {
       if (!phrase) return;
-      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\      const escaped = phrase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");");
-      const regex = new RegExp(escaped, "gi");
-      let customMatch;
-      while ((customMatch = regex.exec(text)) !== null) {
-        found.push({ type: "custom", value: customMatch[0], start: customMatch.index, end: customMatch.index + customMatch[0].length, selected: true });
+      const lowerText = text.toLocaleLowerCase();
+      const lowerPhrase = phrase.toLocaleLowerCase();
+      let cursor = 0, at;
+      while ((at = lowerText.indexOf(lowerPhrase, cursor)) !== -1) {
+        found.push({ type: "custom", value: text.slice(at, at + phrase.length), start: at, end: at + phrase.length, selected: true });
+        cursor = at + phrase.length;
       }
     });
-    const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
+        const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
     let cardMatch;
     while ((cardMatch = cardPattern.exec(text)) !== null) {
       const digits = cardMatch[0].replace(/\D/g, "");
@@ -77,12 +78,16 @@
   function redactCustomPhrase(text, phrase) {
     const target = String(phrase || "").trim();
     if (!target) return { text, count: 0, placeholder: "" };
-    const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const regex = new RegExp(escaped, "gi");
-    const matches = text.match(regex);
-    if (!matches) return { text, count: 0, placeholder: "" };
+    const lowerText = text.toLocaleLowerCase();
+    const lowerTarget = target.toLocaleLowerCase();
+    const positions = [];
+    let cursor = 0, at;
+    while ((at = lowerText.indexOf(lowerTarget, cursor)) !== -1) { positions.push(at); cursor = at + lowerTarget.length; }
+    if (!positions.length) return { text, count: 0, placeholder: "" };
     const placeholder = placeholderForType("custom", text);
-    return { text: text.replace(regex, placeholder), count: matches.length, placeholder };
+    let output = text;
+    positions.slice().reverse().forEach(function (position) { output = output.slice(0, position) + placeholder + output.slice(position + target.length); });
+    return { text: output, count: positions.length, placeholder };
   }
   function maskUncheckedSuggestions(text, values) {
     let result = text;
