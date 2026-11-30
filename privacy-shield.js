@@ -33,9 +33,14 @@
       const lowerText = text.toLocaleLowerCase();
       const lowerPhrase = phrase.toLocaleLowerCase();
       let cursor = 0, at;
+      const isWordChar = character => !!character && /[\p{L}\p{N}_]/u.test(character);
       while ((at = lowerText.indexOf(lowerPhrase, cursor)) !== -1) {
-        found.push({ type: "custom", value: text.slice(at, at + phrase.length), start: at, end: at + phrase.length, selected: true });
-        cursor = at + phrase.length;
+        const before = at > 0 ? text[at - 1] : "";
+        const after = text[at + phrase.length] || "";
+        if (!isWordChar(before) && !isWordChar(after)) {
+          found.push({ type: "custom", value: text.slice(at, at + phrase.length), start: at, end: at + phrase.length, selected: true });
+        }
+        cursor = at + Math.max(1, phrase.length);
       }
     });
     patterns.forEach(function (pair) {
@@ -121,6 +126,7 @@
         const labels = { person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS", ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", custom: "CUSTOM" };
         placeholders[key] = "[" + (labels[d.type] || "PERSONAL_INFO") + "_" + counts[d.type] + "]";
       }
+      d.placeholder = placeholders[key];
       out = out.slice(0, d.start) + placeholders[key] + out.slice(d.end);
     });
     return out;
@@ -250,6 +256,15 @@
           } else {
             previewField.value = previewField.value.split(item.placeholder).join(item.value);
             customPhrases = customPhrases.filter(value => value.toLocaleLowerCase() !== item.value.toLocaleLowerCase());
+          }
+        } else {
+          const item = detections[i];
+          if (item.placeholder && cb.checked) {
+            const position = previewField.value.indexOf(item.value);
+            if (position !== -1) previewField.value = previewField.value.slice(0, position) + item.placeholder + previewField.value.slice(position + item.value.length);
+          } else if (item.placeholder && !cb.checked) {
+            const position = previewField.value.indexOf(item.placeholder);
+            if (position !== -1) previewField.value = previewField.value.slice(0, position) + item.value + previewField.value.slice(position + item.placeholder.length);
           }
         }
         readyToSend = false;
