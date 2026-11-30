@@ -81,6 +81,54 @@
     return out;
   }
 
+  function getResidualMatch(text, uncheckedValues) {
+    const patterns = [
+      /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\\.[A-Z]{2,})?\\b/i,
+      /\\b\\d{3}[- ]\\d{2}[- ]\\d{4}\\b/,
+      /\\b(?:\\d[ -]?){13,19}\\b/,
+      /\\b(?:my name is|I am|I'm|name:)\\s+[A-Za-z][A-Za-z'-]*(?:\\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\\b)[A-Za-z][A-Za-z'-]*){1,3}/i,
+      /(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\b\\d{3}\\b)[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b/,
+      /\\b(?:DOB|Date of Birth|Birth Date)\\s*[:#-]\\s*(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|[A-Z][a-z]+\\s+\\d{1,2},?\\s+\\d{4})/i,
+      /\\b(?:account number|account no\\.?|routing number|member ID)\\s*[:#-]?\\s*[A-Z0-9][A-Z0-9 -]{5,19}\\b/i,
+      /\\b\\d{1,6}\\s+(?:[A-Z0-9][\\w.'-]*\\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\\b/i
+    ];
+    const lower = text.toLocaleLowerCase();
+    for (const value of uncheckedValues) {
+      if (!value) continue;
+      const at = lower.indexOf(value.toLocaleLowerCase());
+      if (at !== -1) return { start: at, end: at + value.length, type: "unchecked suggestion" };
+    }
+    for (const pattern of patterns) {
+      const match = pattern.exec(text);
+      if (match) return { start: match.index, end: match.index + match[0].length, type: "possible identifier" };
+    }
+    return null;
+  }
+
+  function showInlineReviewError(match) {
+    const preview = document.getElementById("privacy-redacted-preview");
+    let panel = document.getElementById("privacy-inline-error");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "privacy-inline-error";
+      panel.className = "privacy-inline-error";
+      panel.setAttribute("role", "alert");
+      panel.setAttribute("aria-live", "assertive");
+      preview.parentNode.insertBefore(panel, preview);
+    }
+    panel.textContent = "We found information that may identify someone. Replace the highlighted text with a placeholder (for example, [NAME_1] or [EMAIL_1]), then select Submit again. If this is a false positive, go back to the detection list and review that item.";
+    preview.focus();
+    if (match && Number.isInteger(match.start)) {
+      preview.setSelectionRange(match.start, match.end);
+      preview.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function clearInlineReviewError() {
+    const panel = document.getElementById("privacy-inline-error");
+    if (panel) panel.remove();
+  }
+
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
     window.__privacyShieldTest = { scan, maskUncheckedSuggestions };
@@ -148,22 +196,10 @@
     if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
     }
-    const remaining = [
-      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\.[A-Z]{2,})?\b/i,
-      /\b\d{3}[- ]\d{2}[- ]\d{4}\b/,
-      /\b(?:\d[ -]?){13,19}\b/,
-      /\b(?:my name is|I am|I'm|name:)\s+[A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3}/i,
-      /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/,
-      /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i,
-      /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i,
-      /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i
-    ];
-    const reviewedLower = textForResidualScan.toLocaleLowerCase();
-    const uncheckedDuplicateRemains = uncheckedValues.some(value =>
-      value && reviewedLower.includes(value.toLocaleLowerCase())
-    );
-    if (uncheckedDuplicateRemains || remaining.some(pattern => pattern.test(textForResidualScan))) {
-      showToast("A possible identifier remains. Please review and redact it first."); return;
+    const match = getResidualMatch(textForResidualScan, uncheckedValues);
+    if (match) {
+      showInlineReviewError(match);
+      return;
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
