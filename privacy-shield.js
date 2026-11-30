@@ -20,9 +20,9 @@
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
       ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/gi],
-      ["person", /\b(?:dear|hi|hello|to|from|for|contact|call|email|ask|with|signed by|prepared by|submitted by|sent by|attention:|attn:|patient|client|customer|employee|student|teacher|doctor|manager)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/gi],
+      ["person", /\b(?:[Dd]ear|[Hh]i|[Hh]ello|[Tt]o|[Ff]rom|[Ff]or|[Cc]ontact|[Cc]all|[Ee]mail|[Aa]sk|[Ww]ith|[Ss]igned by|[Pp]repared by|[Ss]ubmitted by|[Ss]ent by|[Aa]ttention:|[Aa]ttn:|[Pp]atient|[Cc]lient|[Cc]ustomer|[Ee]mployee|[Ss]tudent|[Tt]eacher|[Dd]octor|[Mm]anager)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
       ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
-      ["person", /\b([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
+      ["person", /\b(?!(?:The|This|That|These|Those|It|We|They|He|She|I|You|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,2})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
     ];
     patterns.forEach(function (pair) {
       let m;
