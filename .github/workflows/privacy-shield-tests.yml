@@ -1,0 +1,19 @@
+name: Privacy Shield regression tests
+
+on:
+  push:
+    branches:
+      - privacy-shield-dev
+  pull_request:
+    branches:
+      - privacy-shield-dev
+
+jobs:
+  privacy-shield-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test tests/privacy-shield.test.cjs
