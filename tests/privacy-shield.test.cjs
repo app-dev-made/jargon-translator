@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -78,4 +78,41 @@ test("unchecking one duplicate exempts only one occurrence from residual scannin
 test("multiple unchecked duplicate occurrences are exempted one at a time", () => {
   const result = maskUncheckedSuggestions("Alex Rivera; Alex Rivera; Alex Rivera", ["Alex Rivera", "Alex Rivera"]);
   assert.equal(result, "[USER-REVIEWED-FALSE-POSITIVE]; [USER-REVIEWED-FALSE-POSITIVE]; Alex Rivera");
+});
+
+
+test("detects a friend introduced by a relationship phrase", () => {
+  const matches = scan("My name is Alex Rivera. My friend is Taylor Morgan. Alex Rivera and Taylor Morgan will attend.");
+  assert.ok(matches.some(m => m.type === "person" && m.value === "Taylor Morgan"));
+});
+
+test("final review catches a newly added name after scanning", () => {
+  const text = "My name is [PERSON NAME 1]. I also know John Doe.";
+  const match = getResidualMatch(text, []);
+  assert.ok(match);
+  assert.equal(match.type, "person");
+  assert.equal(text.slice(match.start, match.end), "John Doe");
+});
+
+test("final review catches a newly added email and phone number", () => {
+  for (const [text, expected] of [
+    ["Contact me at jordan.lee@example.com", "email"],
+    ["Call 415-555-0136", "phone"]
+  ]) {
+    const match = getResidualMatch(text, []);
+    assert.ok(match);
+    assert.equal(match.type, expected);
+  }
+});
+
+test("ordinary edits after an unchecked false-positive suggestion remain allowed", () => {
+  const text = "The meeting is Monday. We will review the policy next week.";
+  assert.equal(getResidualMatch(text, [{ value: "Monday", type: "person" }]), null);
+});
+
+test("a second occurrence of an unchecked suggestion is still caught", () => {
+  const text = "Jordan Lee was mentioned. Jordan Lee will attend.";
+  const match = getResidualMatch(text, [{ value: "Jordan Lee", type: "person" }]);
+  assert.ok(match);
+  assert.equal(text.slice(match.start, match.end), "Jordan Lee");
 });
