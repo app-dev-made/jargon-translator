@@ -4,12 +4,15 @@
   let sourceText = "";
   let detections = [];
   let customPhrases = [];
+  let manualRedactions = [];
   let readyToSend = false;
   const types = {
     email: "Email address", phone: "Phone number", ssn: "Social Security number",
     payment: "Payment card number", person: "Person name", address: "Street address",
     dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase"
   };
+
+  function countWords(text) { return String(text || "").trim().split(/\s+/).filter(Boolean).length; }
 
   function scan(text, phraseRules) {
     const found = [];
@@ -21,7 +24,7 @@
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
       ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
-      ["person", /\b(?:[Dd]ear|[Hh]i|[Hh]ello|[Tt]o|[Ff]rom|[Ff]or|[Cc]ontact|[Cc]all|[Ee]mail|[Aa]sk|[Ww]ith|[Ss]igned by|[Pp]repared by|[Ss]ubmitted by|[Ss]ent by|[Aa]ttention:|[Aa]ttn:|[Pp]atient|[Cc]lient|[Cc]ustomer|[Ee]mployee|[Ss]tudent|[Tt]eacher|[Dd]octor|[Mm]anager)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){0,3})\b/g],
+      ["person", /\b(?:[Dd]ear|[Hh]i|[Hh]ello|[Cc]ontact|[Cc]all|[Ss]igned by|[Pp]repared by|[Ss]ubmitted by|[Ss]ent by|[Aa]ttention:|[Aa]ttn:|[Pp]atient|[Cc]lient|[Cc]ustomer|[Ee]mployee|[Ss]tudent|[Tt]eacher|[Dd]octor|[Mm]anager)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){0,3})\b/g],
       ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
       ["person", /\b(?!(?:The|This|That|These|Those|It|We|They|He|She|I|You|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,2})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
     ];
@@ -81,9 +84,15 @@
     if (!target) return { text, count: 0, placeholder: "" };
     const lowerText = text.toLocaleLowerCase();
     const lowerTarget = target.toLocaleLowerCase();
+    const isWordChar = character => !!character && /[\p{L}\p{N}_]/u.test(character);
     const positions = [];
     let cursor = 0, at;
-    while ((at = lowerText.indexOf(lowerTarget, cursor)) !== -1) { positions.push(at); cursor = at + lowerTarget.length; }
+    while ((at = lowerText.indexOf(lowerTarget, cursor)) !== -1) {
+      const before = at > 0 ? text[at - 1] : "";
+      const after = text[at + target.length] || "";
+      if (!isWordChar(before) && !isWordChar(after)) positions.push(at);
+      cursor = at + Math.max(1, target.length);
+    }
     if (!positions.length) return { text, count: 0, placeholder: "" };
     const placeholder = placeholderForType("custom", text);
     let output = text;
@@ -214,7 +223,7 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, countWords };
   }
 
   function renderDetectionChecklist() {
@@ -228,6 +237,21 @@
       cb.checked = d.selected !== false;
       cb.addEventListener("change", function () {
         detections[i].selected = cb.checked;
+        if (detections[i].manual) {
+          const item = detections[i];
+          if (cb.checked) {
+            const result = redactCustomPhrase(previewField.value, item.value);
+            if (!result.count) { cb.checked = false; item.selected = false; }
+            else {
+              previewField.value = result.text;
+              item.placeholder = result.placeholder;
+              if (!customPhrases.some(value => value.toLocaleLowerCase() === item.value.toLocaleLowerCase())) customPhrases.push(item.value);
+            }
+          } else {
+            previewField.value = previewField.value.split(item.placeholder).join(item.value);
+            customPhrases = customPhrases.filter(value => value.toLocaleLowerCase() !== item.value.toLocaleLowerCase());
+          }
+        }
         readyToSend = false;
         const approveButton = document.getElementById("privacy-approve");
         if (approveButton) approveButton.textContent = "Check & send";
@@ -290,6 +314,7 @@
   };
   window.openPasteModal = function () {
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
+    detections = []; customPhrases = []; manualRedactions = []; sourceText = ""; readyToSend = false;
     const input = document.getElementById("paste-text");
     input.value = "";
     window.updateWordCount(input);
@@ -303,6 +328,7 @@
       showToast("Please enter at least 5 words."); return;
     }
     sourceText = text;
+    customPhrases = []; manualRedactions = [];
     detections = scan(text);
     updatePastePrivacyStatus(text);
     document.getElementById("paste-modal").classList.remove("open");
@@ -320,24 +346,30 @@
     const input = document.getElementById("privacy-custom-phrase");
     const status = document.getElementById("privacy-custom-status");
     const phrase = input.value.trim();
-    if (!phrase) { status.hidden = false; status.textContent = "Enter a word or phrase first."; return; }
-    const result = redactCustomPhrase(previewField.value, phrase);
     status.hidden = false;
-    if (!result.count) { status.textContent = "That exact word or phrase was not found. Nothing was changed."; return; }
+    if (!phrase) { status.textContent = "Enter a word or phrase first."; return; }
+    if (countWords(previewField.value) < 5) { status.textContent = "The text must contain at least five words before you can add a redaction."; return; }
+    if (manualRedactions.some(item => item.value.toLocaleLowerCase() === phrase.toLocaleLowerCase())) { status.textContent = "That phrase is already on the redaction checklist."; return; }
+    const result = redactCustomPhrase(previewField.value, phrase);
+    if (!result.count) { status.textContent = "That exact phrase was not found as a whole word or phrase. Nothing was changed."; return; }
     previewField.value = result.text;
+    const manualItem = { type: "custom", value: phrase, selected: true, manual: true, placeholder: result.placeholder, occurrences: result.count, start: -1, end: -1 };
+    manualRedactions.push(manualItem);
+    detections.push(manualItem);
+    if (!customPhrases.some(value => value.toLocaleLowerCase() === phrase.toLocaleLowerCase())) customPhrases.push(phrase);
     input.value = "";
-    detections = scan(previewField.value);
     renderDetectionChecklist();
     readyToSend = false;
     const approveButton = document.getElementById("privacy-approve");
     if (approveButton) approveButton.textContent = "Check & send";
     clearInlineReviewError();
-    status.textContent = "Replaced " + result.count + " occurrence(s) with " + result.placeholder + ". Review the updated text.";
-    setReviewStatus("Your requested phrase was redacted. The checklist now reflects the updated text. Review the full passage, then select Check & send.", false);
+    status.textContent = "Added to the checklist and replaced " + result.count + " occurrence(s) with " + result.placeholder + ". Uncheck it to restore the original phrase.";
+    setReviewStatus("Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check & send.", false);
   });
   previewField.addEventListener("input", function () {
     const previousUnchecked = detections.filter(item => item.selected === false);
     const current = scan(previewField.value);
+    const stillVisibleManual = manualRedactions.filter(item => previewField.value.includes(item.placeholder));
     current.forEach(function (item) {
       const prior = previousUnchecked.find(function (old) {
         return old.type === item.type && old.value.toLocaleLowerCase() === item.value.toLocaleLowerCase() &&
@@ -345,7 +377,9 @@
       });
       if (prior) item.selected = false;
     });
-    detections = current;
+    detections = current.concat(stillVisibleManual.filter(manual =>
+      !current.some(item => item.type === "custom" && item.value.toLocaleLowerCase() === manual.value.toLocaleLowerCase())
+    ));
     renderDetectionChecklist();
     readyToSend = false;
     const button = document.getElementById("privacy-approve");
@@ -362,6 +396,13 @@
   document.getElementById("privacy-approve").addEventListener("click", function () {
     const reviewed = previewField.value.trim();
     if (!reviewed) return;
+    if (countWords(reviewed) < 5) {
+      readyToSend = false;
+      this.textContent = "Check & send";
+      setReviewStatus("Please keep at least five words in the text before sending it for analysis.", false);
+      showToast("Please enter at least 5 words.");
+      return;
+    }
     const unchecked = detections.filter(d => !d.selected);
     if (unchecked.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
