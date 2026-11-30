@@ -3,6 +3,7 @@
   const originalOpen = window.openPasteModal;
   let sourceText = "";
   let detections = [];
+  let readyToSend = false;
   const types = {
     email: "Email address", phone: "Phone number", ssn: "Social Security number",
     payment: "Payment card number", person: "Person name", address: "Street address",
@@ -18,7 +19,8 @@
       ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
-      ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/gi]
+      ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/gi],
+      ["person", /\b(?:dear|hi|hello|to|from|for|contact|call|email|ask|with|signed by|prepared by|submitted by|sent by|attention:|attn:|patient|client|customer|employee|student|teacher|doctor|manager)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g]
     ];
     patterns.forEach(function (pair) {
       let m;
@@ -81,44 +83,27 @@
     return out;
   }
 
-  function getResidualMatch(text, detectedItems) {
-    const patterns = [
-      { type: "email", regex: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\.[A-Z]{2,})?\b/i },
-      { type: "ssn", regex: /\b\d{3}[- ]\d{2}[- ]\d{4}\b/ },
-      { type: "payment", regex: /\b(?:\d[ -]?){13,19}\b/ },
-      { type: "person", regex: /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/i, capture: 1 },
-      { type: "phone", regex: /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/ },
-      { type: "dob", regex: /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/i },
-      { type: "account", regex: /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/i },
-      { type: "address", regex: /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/i }
-    ];
-    const grouped = new Map();
+  function getResidualMatches(text, detectedItems) {
+    const allowed = new Map();
     for (const item of (detectedItems || [])) {
-      if (!item.value) continue;
-      const key = String(item.type || "unknown") + ":" + item.value.toLocaleLowerCase();
-      const current = grouped.get(key) || { value: item.value, type: item.type || "unknown", allowed: 0 };
-      if (!item.selected) current.allowed += 1;
-      grouped.set(key, current);
+      if (!item.value || item.selected !== false) continue;
+      const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
+      allowed.set(key, (allowed.get(key) || 0) + 1);
     }
-    for (const item of grouped.values()) {
-      const lower = text.toLocaleLowerCase();
-      const needle = item.value.toLocaleLowerCase();
-      let at = 0, count = 0;
-      while ((at = lower.indexOf(needle, at)) !== -1) {
-        count += 1;
-        if (count > item.allowed) return { start: at, end: at + item.value.length, type: item.type };
-        at += Math.max(1, needle.length);
+    const remaining = new Map(allowed);
+    return scan(text).filter(function (item) {
+      const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
+      const count = remaining.get(key) || 0;
+      if (count > 0) {
+        remaining.set(key, count - 1);
+        return false;
       }
-    }
-    for (const item of patterns) {
-      const match = item.regex.exec(text);
-      if (match) {
-        const value = item.capture ? match[item.capture] : match[0];
-        const offset = item.capture ? match[0].indexOf(value) : 0;
-        return { start: match.index + offset, end: match.index + offset + value.length, type: item.type };
-      }
-    }
-    return null;
+      return true;
+    });
+  }
+
+  function getResidualMatch(text, detectedItems) {
+    return getResidualMatches(text, detectedItems)[0] || null;
   }
 
   function placeholderForType(type, text) {
@@ -127,25 +112,30 @@
       ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT"
     };
     const label = labels[type] || "PERSONAL_INFO";
-    const pattern = new RegExp("\\\\[" + label + "_(\\\\d+)\\\\]", "gi");
-    let highest = 0;
-    let found;
+    const pattern = new RegExp("\\[" + label + "_(\\d+)\\]", "gi");
+    let highest = 0, found;
     while ((found = pattern.exec(text)) !== null) highest = Math.max(highest, Number(found[1]));
     return "[" + label + "_" + (highest + 1) + "]";
   }
 
-  function replaceResidualWithPlaceholder(preview, match) {
-    const value = preview.value.slice(match.start, match.end);
-    if (!value) return null;
-    const placeholder = placeholderForType(match.type, preview.value);
-    const escaped = value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
-    const occurrences = preview.value.match(new RegExp(escaped, "gi")) || [];
-    const replacement = preview.value.replace(new RegExp(escaped, "gi"), placeholder);
-    preview.value = replacement;
-    return { placeholder, count: occurrences.length };
+  function replaceResidualsWithPlaceholders(preview, matches) {
+    const original = preview.value;
+    const placeholders = new Map();
+    const counts = {};
+    let output = original;
+    matches.slice().sort((x, y) => y.start - x.start).forEach(function (match) {
+      const raw = original.slice(match.start, match.end);
+      if (!raw) return;
+      const key = match.type + ":" + raw.toLocaleLowerCase();
+      if (!placeholders.has(key)) placeholders.set(key, placeholderForType(match.type, output));
+      output = output.slice(0, match.start) + placeholders.get(key) + output.slice(match.end);
+      counts[match.type] = (counts[match.type] || 0) + 1;
+    });
+    preview.value = output;
+    return { total: matches.length, counts };
   }
 
-  function showInlineReviewError(match) {
+  function showInlineReviewError(matches) {
     const preview = document.getElementById("privacy-redacted-preview");
     let panel = document.getElementById("privacy-inline-error");
     if (!panel) {
@@ -156,16 +146,17 @@
       panel.setAttribute("aria-live", "polite");
       preview.parentNode.insertBefore(panel, preview);
     }
-    const result = replaceResidualWithPlaceholder(preview, match);
+    const result = replaceResidualsWithPlaceholders(preview, matches);
     panel.replaceChildren();
     const message = document.createElement("p");
     message.className = "privacy-inline-error-message";
-    message.textContent = result
-      ? "We replaced the information below with " + result.placeholder + (result.count > 1 ? " in " + result.count + " places" : "") + ". Please check the text. If it looks right, tap Submit again."
-      : "We found information that may identify someone. Please review your text before submitting again.";
+    message.textContent = "We found and replaced " + result.total + " possible personal-information item(s). Review every replacement and the full text, then select Check & send.";
     panel.appendChild(message);
     preview.focus();
     preview.scrollIntoView({ behavior: "smooth", block: "center" });
+    readyToSend = false;
+    const button = document.getElementById("privacy-approve");
+    if (button) button.textContent = "Check & send";
   }
 
   function clearInlineReviewError() {
@@ -173,9 +164,16 @@
     if (panel) panel.remove();
   }
 
+  function setReviewStatus(message, isReady) {
+    const status = document.getElementById("privacy-review-status");
+    if (!status) return;
+    status.textContent = message;
+    status.className = isReady ? "privacy-review-status is-ready" : "privacy-review-status";
+  }
+
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders };
   }
 
   function showReview() {
@@ -205,7 +203,18 @@
     const override = document.getElementById("privacy-false-positive-confirm");
     override.checked = false;
     override.closest(".privacy-override").hidden = !detections.some(d => !d.selected);
-    document.getElementById("privacy-redacted-preview").value = redact(sourceText);
+    const preview = document.getElementById("privacy-redacted-preview");
+    preview.value = redact(sourceText);
+    readyToSend = false;
+    clearInlineReviewError();
+    const button = document.getElementById("privacy-approve");
+    if (button) button.textContent = "Check & send";
+    setReviewStatus(
+      detections.length
+        ? "Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself."
+        : "No common identifier patterns were detected. That looks good so far—review the full text below before sending.",
+      false
+    );
     document.getElementById("privacy-review-modal").classList.add("open");
   }
 
@@ -232,23 +241,45 @@
     originalOpen();
     document.getElementById("paste-text").value = sourceText;
   });
+  const previewField = document.getElementById("privacy-redacted-preview");
+  previewField.addEventListener("input", function () {
+    readyToSend = false;
+    const button = document.getElementById("privacy-approve");
+    if (button) button.textContent = "Check & send";
+    clearInlineReviewError();
+    setReviewStatus("The text changed. Review the full text, then select Check & send to run the final scan.", false);
+  });
+
   document.getElementById("privacy-approve").addEventListener("click", function () {
-    const reviewed = document.getElementById("privacy-redacted-preview").value.trim();
+    const reviewed = previewField.value.trim();
     if (!reviewed) return;
-    const uncheckedValues = detections.filter(d => !d.selected).map(d => ({ value: d.value, type: d.type }));
-    
-    if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
+    const unchecked = detections.filter(d => !d.selected);
+    if (unchecked.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
     }
-    const match = getResidualMatch(reviewed, detections);
-    if (match) {
-      showInlineReviewError(match);
+    const matches = getResidualMatches(reviewed, detections);
+    if (matches.length) {
+      showInlineReviewError(matches);
+      setReviewStatus("We made additional replacements. Review the updated text and check it again.", false);
+      return;
+    }
+    clearInlineReviewError();
+    if (!readyToSend) {
+      readyToSend = true;
+      setReviewStatus("Looks good: no remaining patterns from the current checks were found. Please review the full text once more, then select Confirm & send.", true);
+      this.textContent = "Confirm & send";
+      return;
+    }
+    if (getResidualMatches(previewField.value.trim(), detections).length) {
+      readyToSend = false;
+      this.textContent = "Check & send";
+      setReviewStatus("A possible identifier was found. Review the text before sending.", false);
       return;
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
     runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "...", privacyShield: true });
-    sourceText = ""; detections = [];
+    sourceText = ""; detections = []; readyToSend = false;
   });
 
   window.callGeminiText = async function (text) {
