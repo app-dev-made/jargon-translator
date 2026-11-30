@@ -112,12 +112,12 @@ test("an explicitly unchecked contextual false positive is allowed once", () => 
 });
 
 test("a second occurrence of an unchecked suggestion is still caught", () => {
-  const original = "My friend is Monday.";
-  const text = original + " Monday will attend.";
+  const original = "My friend is Jordan Lee.";
+  const text = original + " Jordan Lee will attend.";
   const unchecked = { ...scan(original)[0], selected: false };
   const match = getResidualMatch(text, [unchecked]);
   assert.ok(match);
-  assert.equal(text.slice(match.start, match.end), "Monday");
+  assert.equal(text.slice(match.start, match.end), "Jordan Lee");
 });
 
 test("detects names across common sentence structures", () => {
