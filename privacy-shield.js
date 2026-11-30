@@ -191,7 +191,7 @@
     window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders };
   }
 
-  function showReview() {
+  function renderDetectionChecklist() {
     const list = document.getElementById("privacy-detections");
     list.replaceChildren();
     detections.forEach(function (d, i) {
@@ -199,7 +199,7 @@
       label.className = "privacy-detection";
       const cb = document.createElement("input");
       cb.type = "checkbox";
-      cb.checked = true;
+      cb.checked = d.selected !== false;
       cb.addEventListener("change", function () {
         detections[i].selected = cb.checked;
         readyToSend = false;
@@ -210,7 +210,6 @@
         const override = document.getElementById("privacy-false-positive-confirm");
         override.checked = false;
         override.closest(".privacy-override").hidden = !detections.some(item => !item.selected);
-        document.getElementById("privacy-redacted-preview").value = redact(sourceText);
       });
       const text = document.createElement("span");
       text.className = "privacy-detection-value";
@@ -219,16 +218,20 @@
       list.append(label);
     });
     document.getElementById("privacy-scan-summary").textContent =
-      detections.length + " possible item(s) detected. Review carefully; detection is not guaranteed.";
+      detections.length + " possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.";
     const override = document.getElementById("privacy-false-positive-confirm");
     override.checked = false;
     override.closest(".privacy-override").hidden = !detections.some(d => !d.selected);
+  }
+
+  function showReview() {
     const preview = document.getElementById("privacy-redacted-preview");
     preview.value = redact(sourceText);
     readyToSend = false;
     clearInlineReviewError();
     const button = document.getElementById("privacy-approve");
     if (button) button.textContent = "Check & send";
+    renderDetectionChecklist();
     setReviewStatus(
       detections.length
         ? "Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself."
@@ -238,13 +241,35 @@
     document.getElementById("privacy-review-modal").classList.add("open");
   }
 
+  function updatePastePrivacyStatus(text) {
+    const status = document.getElementById("paste-privacy-status");
+    if (!status) return;
+    if (!text.trim()) {
+      status.hidden = true;
+      status.textContent = "";
+      status.className = "paste-privacy-status";
+      return;
+    }
+    const found = scan(text);
+    status.hidden = false;
+    status.className = found.length ? "paste-privacy-status has-findings" : "paste-privacy-status is-ready";
+    status.textContent = found.length
+      ? found.length + " possible personal-information item(s) found so far. Review them before sending."
+      : "Looks good so far: no common identifier patterns found. This is not a guarantee—review the text carefully.";
+  }
+
   window.updateWordCount = function (el) {
     const n = el.value.trim().split(/\s+/).filter(Boolean).length;
     document.getElementById("word-count").textContent = n + " words";
   };
   window.openPasteModal = function () {
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
+    const input = document.getElementById("paste-text");
+    input.value = "";
+    window.updateWordCount(input);
+    updatePastePrivacyStatus("");
     originalOpen();
+    input.focus();
   };
   window.analyzeText = function () {
     const text = document.getElementById("paste-text").value.trim();
@@ -253,6 +278,7 @@
     }
     sourceText = text;
     detections = scan(text);
+    updatePastePrivacyStatus(text);
     document.getElementById("paste-modal").classList.remove("open");
     showReview();
   };
@@ -260,14 +286,32 @@
     document.getElementById("privacy-review-modal").classList.remove("open");
     originalOpen();
     document.getElementById("paste-text").value = sourceText;
+    window.updateWordCount(document.getElementById("paste-text"));
+    updatePastePrivacyStatus(sourceText);
   });
   const previewField = document.getElementById("privacy-redacted-preview");
   previewField.addEventListener("input", function () {
+    const previousUnchecked = detections.filter(item => item.selected === false);
+    const current = scan(previewField.value);
+    current.forEach(function (item) {
+      const prior = previousUnchecked.find(function (old) {
+        return old.type === item.type && old.value.toLocaleLowerCase() === item.value.toLocaleLowerCase() &&
+          old.prefix === item.prefix && old.suffix === item.suffix;
+      });
+      if (prior) item.selected = false;
+    });
+    detections = current;
+    renderDetectionChecklist();
     readyToSend = false;
     const button = document.getElementById("privacy-approve");
     if (button) button.textContent = "Check & send";
     clearInlineReviewError();
-    setReviewStatus("The text changed. Review the full text, then select Check & send to run the final scan.", false);
+    setReviewStatus(
+      detections.length
+        ? "The text changed. The checklist now reflects the current text. Review all suggestions and the full passage, then select Check & send."
+        : "No common identifier patterns were detected in the current text. That looks good so far—review the full passage before continuing.",
+      false
+    );
   });
 
   document.getElementById("privacy-approve").addEventListener("click", function () {
