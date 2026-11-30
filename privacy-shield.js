@@ -20,7 +20,7 @@
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
       ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){1,3})/gi],
-      ["person", /\b(?:dear|hi|hello|to|from|for|contact|call|email|ask|with|signed by|prepared by|submitted by|sent by|attention:|attn:|patient|client|customer|employee|student|teacher|doctor|manager)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
+      ["person", /\b(?:dear|hi|hello|to|from|for|contact|call|email|ask|with|signed by|prepared by|submitted by|sent by|attention:|attn:|patient|client|customer|employee|student|teacher|doctor|manager)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/gi],
       ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
       ["person", /\b([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
     ];
@@ -105,9 +105,9 @@
       const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
       const matchIndex = allowed.findIndex(function (candidate) {
         if (candidate.key !== key) return false;
-        const prefix = text.slice(Math.max(0, item.start - candidate.prefix.length), item.start);
-        const suffix = text.slice(item.end, item.end + candidate.suffix.length);
-        return prefix === candidate.prefix && suffix === candidate.suffix;
+        const originalContext = candidate.prefix + item.value + candidate.suffix;
+        const contextStart = text.indexOf(originalContext);
+        return contextStart !== -1 && contextStart + candidate.prefix.length === item.start;
       });
       if (matchIndex !== -1) {
         allowed.splice(matchIndex, 1);
