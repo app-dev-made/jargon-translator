@@ -125,7 +125,7 @@
     const value = preview.value.slice(match.start, match.end);
     if (!value) return null;
     const placeholder = placeholderForType(match.type);
-    const escaped = value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+    const escaped = value.replace(/[.*+?^${}()|[\\]\\]/g, "\\const escaped = value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");");
     const occurrences = preview.value.match(new RegExp(escaped, "gi")) || [];
     const replacement = preview.value.replace(new RegExp(escaped, "gi"), placeholder);
     preview.value = replacement;
@@ -223,11 +223,11 @@
     const reviewed = document.getElementById("privacy-redacted-preview").value.trim();
     if (!reviewed) return;
     const uncheckedValues = detections.filter(d => !d.selected).map(d => ({ value: d.value, type: d.type }));
-    const textForResidualScan = maskUncheckedSuggestions(reviewed, uncheckedValues.map(item => item.value));
+    
     if (uncheckedValues.length && !document.getElementById("privacy-false-positive-confirm").checked) {
       showToast("Confirm that every unchecked suggestion is a false positive."); return;
     }
-    const match = getResidualMatch(textForResidualScan, uncheckedValues);
+    const match = getResidualMatch(reviewed, uncheckedValues);
     if (match) {
       showInlineReviewError(match);
       return;
