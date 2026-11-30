@@ -11,7 +11,7 @@
     dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase"
   };
 
-  function scan(text) {
+  function scan(text, phraseRules) {
     const found = [];
     const patterns = [
       ["email", /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+(?:\.[A-Z]{2,})?\b/gi],
@@ -33,7 +33,7 @@
         found.push({ type: pair[0], value, start, end: start + value.length, selected: true });
       }
     });
-    customPhrases.forEach(function (phrase) {
+    (phraseRules || customPhrases).forEach(function (phrase) {
       if (!phrase) return;
       const lowerText = text.toLocaleLowerCase();
       const lowerPhrase = phrase.toLocaleLowerCase();
