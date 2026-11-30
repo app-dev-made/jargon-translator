@@ -54,9 +54,14 @@
       }
     });
     found.sort((a,b) => a.start - b.start || b.end - a.end);
-    return found.filter((item, i, all) =>
+    const unique = found.filter((item, i, all) =>
       !all.slice(0, i).some(prior => item.start < prior.end && item.end > prior.start)
     );
+    return unique.map(item => ({
+      ...item,
+      prefix: text.slice(Math.max(0, item.start - 18), item.start),
+      suffix: text.slice(item.end, Math.min(text.length, item.end + 18))
+    }));
   }
 
   function maskUncheckedSuggestions(text, values) {
@@ -87,18 +92,25 @@
   }
 
   function getResidualMatches(text, detectedItems) {
-    const allowed = new Map();
+    const allowed = [];
     for (const item of (detectedItems || [])) {
       if (!item.value || item.selected !== false) continue;
-      const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
-      allowed.set(key, (allowed.get(key) || 0) + 1);
+      allowed.push({
+        key: String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase(),
+        prefix: item.prefix || "",
+        suffix: item.suffix || ""
+      });
     }
-    const remaining = new Map(allowed);
     return scan(text).filter(function (item) {
       const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
-      const count = remaining.get(key) || 0;
-      if (count > 0) {
-        remaining.set(key, count - 1);
+      const matchIndex = allowed.findIndex(function (candidate) {
+        if (candidate.key !== key) return false;
+        const prefix = text.slice(Math.max(0, item.start - candidate.prefix.length), item.start);
+        const suffix = text.slice(item.end, item.end + candidate.suffix.length);
+        return prefix === candidate.prefix && suffix === candidate.suffix;
+      });
+      if (matchIndex !== -1) {
+        allowed.splice(matchIndex, 1);
         return false;
       }
       return true;
