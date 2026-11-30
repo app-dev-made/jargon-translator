@@ -77,3 +77,25 @@
   color: #176b38;
   background: rgba(39, 131, 74, .09);
 }
+
+
+.paste-privacy-status {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  background: var(--card);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.paste-privacy-status.is-ready {
+  border-color: #9acda8;
+  color: #286b3d;
+  background: #eff9f1;
+}
+.paste-privacy-status.has-findings {
+  border-color: #e0c17c;
+  color: #795719;
+  background: #fff8e8;
+}
