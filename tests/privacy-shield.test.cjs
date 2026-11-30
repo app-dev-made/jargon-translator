@@ -148,6 +148,20 @@ test("re-scans a fully replaced passage and redacts both a new name and email to
   assert.ok(preview.value.includes("[EMAIL_1]"));
 });
 
+test("April in an explicit relationship phrase is detected and replaced when selected", () => {
+  const text = "My friend is April. We will meet tomorrow.";
+  const found = scan(text);
+  const april = found.find(item => item.type === "person" && item.value === "April");
+  assert.ok(april, "April should be detected in an explicit friend-introduction phrase");
+  april.selected = true;
+  const residual = getResidualMatches(text, found);
+  assert.ok(residual.some(item => item.type === "person" && item.value === "April"));
+  const preview = { value: text };
+  replaceResidualsWithPlaceholders(preview, residual);
+  assert.ok(!preview.value.includes("April"));
+  assert.ok(preview.value.includes("[NAME_1]"));
+});
+
 test("clean text returns no residual detections", () => {
   assert.equal(getResidualMatches("The meeting is Monday. We will review the policy next week.", []).length, 0);
 });
