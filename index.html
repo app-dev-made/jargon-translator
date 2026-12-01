@@ -1022,9 +1022,8 @@ function toggleReadAloud() {
   });
   EE_CORE.info('SPEECH', 'Reading aloud in ' + tag + ' (' + chunks.length + ' chunks)');
 }
-const EMBEDDED_API_KEY = 'AIzaSyBFQnT47VZDc0j1bEn_2vvEBFnSWXFeocU';
-
-  
+// App-owned Gemini credentials must never be stored in frontend code.
+// Privacy Shield requests use the server-side GEMINI_API_KEY configured on the backend.
 // ═══════════════════════════════════════════════════════════
 // ── 1. EE_CORE: ENTERPRISE LOGGING & DATA SAFETY ──
 // Apple Privacy Guidelines: user data control (wipeSensitiveData)
@@ -1329,7 +1328,7 @@ function navTo(screen, navId) {
 // ═══════════════════════════════════════════════════════════
 // ── API KEY ──
 // ═══════════════════════════════════════════════════════════
-function getApiKey() { return localStorage.getItem('jl_api_key') || EMBEDDED_API_KEY; }
+function getApiKey() { return localStorage.getItem('jl_api_key') || ''; }
 function saveApiKey() {
   const key = document.getElementById('api-key-input').value.trim();
   if (!key) { showToast('⚠️ Please paste your API key'); return; }
