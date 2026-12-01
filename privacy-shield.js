@@ -25,8 +25,13 @@
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
       ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
       ["person", /\b(?:[Dd]ear|[Hh]i|[Hh]ello|[Tt]o|[Ff]rom|[Ff]or|[Cc]ontact|[Cc]all|[Ee]mail|[Aa]sk|[Ww]ith|[Ss]igned by|[Pp]repared by|[Ss]ubmitted by|[Ss]ent by|[Aa]ttention:|[Aa]ttn:|[Pp]atient|[Cc]lient|[Cc]ustomer|[Ee]mployee|[Ss]tudent|[Tt]eacher|[Dd]octor|[Mm]anager)\s+((?!(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)[A-Z][A-Za-z'-]*\s+[A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){0,2})\b/g],
-            // Standalone title-cased name candidates. These are review suggestions, not verified identities.
-      ["person", /\b(?!(?:The|This|That|These|Those|Please|Kindly|Hello|Dear|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|We|They|He|She|I|You|It|My|Our|Your|Their|His|Her|A|An|In|On|At|For|From|With|After|Before|Next|Last|Today|Tomorrow)\b)[A-Z][a-z]{1,29}(?:[-'][A-Z]?[a-z]{1,29})?(?:\s+[A-Z][a-z]{1,29}(?:[-'][A-Z]?[a-z]{1,29})?){1,3}\b/g],
+      // Detect adjacent title-cased name pairs independently. Pairwise matching
+      // prevents a second name in "Manuel Lee and Jordan Smith" being swallowed.
+      ["person", /\b(?!(?:The|This|That|These|Those|Please|Kindly|Hello|Dear|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|We|They|He|She|I|You|It|My|Our|Your|Their|His|Her|A|An|In|On|At|For|From|With|After|Before|Next|Last|Today|Tomorrow)\b)((?:[A-Z][a-z]{1,29}(?:[-'][A-Z]?[a-z]{1,29})?)\s+(?:[A-Z][a-z]{1,29}(?:[-'][A-Z]?[a-z]{1,29})?))\b/g],
+      // A lowercase name typed as a standalone final phrase is also a review
+      // candidate. This narrow boundary rule avoids treating arbitrary lowercase
+      // prose throughout the document as names.
+      ["person", /(?:^|[.!?;\n])\s*((?!(?:the|this|that|these|those|please|kindly|hello|dear|we|they|he|she|i|you|it|my|our|your|their|his|her|a|an|in|on|at|for|from|with|after|before|next|last|today|tomorrow|and|but|or)\b)[a-z][a-z'-]{1,29}(?:\s+(?!(?:and|but|or|who|which|that|the|this|is|was|will|has|have|needs?|lives?|works?|from|with|for|in|on|at)\b)[a-z][a-z'-]{1,29}){1,3})\s*$/gm],
 ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
       ["person", /\b(?!(?:The|This|That|These|Those|It|We|They|He|She|I|You|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,2})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
     ];
@@ -208,13 +213,13 @@
     panel.replaceChildren();
     const message = document.createElement("p");
     message.className = "privacy-inline-error-message";
-    message.textContent = "We found and replaced " + result.total + " possible personal-information item(s). Review every replacement and the full text, then select Check & send.";
+    message.textContent = "We found and replaced " + result.total + " possible personal-information item(s). Review every replacement and the full text, then select Check.";
     panel.appendChild(message);
     preview.focus();
     preview.scrollIntoView({ behavior: "smooth", block: "center" });
     readyToSend = false;
     const button = document.getElementById("privacy-approve");
-    if (button) button.textContent = "Check & send";
+    if (button) button.textContent = "Check";
   }
 
   function clearInlineReviewError() {
@@ -271,9 +276,9 @@
         }
         readyToSend = false;
         const approveButton = document.getElementById("privacy-approve");
-        if (approveButton) approveButton.textContent = "Check & send";
+        if (approveButton) approveButton.textContent = "Check";
         clearInlineReviewError();
-        setReviewStatus("Your review selections changed. Review the full text, then select Check & send to run the final scan.", false);
+        setReviewStatus("Your review selections changed. Review the full text, then select Check to run the final scan.", false);
         const override = document.getElementById("privacy-false-positive-confirm");
         override.checked = false;
         override.closest(".privacy-override").hidden = !detections.some(item => !item.selected);
@@ -297,7 +302,7 @@
     readyToSend = false;
     clearInlineReviewError();
     const button = document.getElementById("privacy-approve");
-    if (button) button.textContent = "Check & send";
+    if (button) button.textContent = "Check";
     renderDetectionChecklist();
     setReviewStatus(
       detections.length
@@ -352,11 +357,22 @@
     showReview();
   };
   document.getElementById("privacy-cancel").addEventListener("click", function () {
+    // Backing out of Privacy Check discards pasted content rather than
+    // carrying potentially sensitive text back into the paste screen.
     document.getElementById("privacy-review-modal").classList.remove("open");
+    detections = [];
+    customPhrases = [];
+    manualRedactions = [];
+    sourceText = "";
+    readyToSend = false;
+    previewField.value = "";
+    const pasteInput = document.getElementById("paste-text");
+    pasteInput.value = "";
+    window.updateWordCount(pasteInput);
+    updatePastePrivacyStatus("");
+    clearInlineReviewError();
     originalOpen();
-    document.getElementById("paste-text").value = sourceText;
-    window.updateWordCount(document.getElementById("paste-text"));
-    updatePastePrivacyStatus(sourceText);
+    pasteInput.focus();
   });
   const previewField = document.getElementById("privacy-redacted-preview");
   document.getElementById("privacy-custom-add").addEventListener("click", function () {
@@ -378,10 +394,10 @@
     renderDetectionChecklist();
     readyToSend = false;
     const approveButton = document.getElementById("privacy-approve");
-    if (approveButton) approveButton.textContent = "Check & send";
+    if (approveButton) approveButton.textContent = "Check";
     clearInlineReviewError();
     status.textContent = "Added to the checklist and replaced " + result.count + " occurrence(s) with " + result.placeholder + ". Uncheck it to restore the original phrase.";
-    setReviewStatus("Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check & send.", false);
+    setReviewStatus("Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check.", false);
   });
   previewField.addEventListener("input", function () {
     const previousUnchecked = detections.filter(item => item.selected === false);
@@ -400,11 +416,11 @@
     renderDetectionChecklist();
     readyToSend = false;
     const button = document.getElementById("privacy-approve");
-    if (button) button.textContent = "Check & send";
+    if (button) button.textContent = "Check";
     clearInlineReviewError();
     setReviewStatus(
       detections.length
-        ? "The text changed. The checklist now reflects the current text. Review all suggestions and the full passage, then select Check & send."
+        ? "The text changed. The checklist now reflects the current text. Review all suggestions and the full passage, then select Check."
         : "No common identifier patterns were detected in the current text. That looks good so far—review the full passage before continuing.",
       false
     );
@@ -415,7 +431,7 @@
     if (!reviewed) return;
     if (countWords(reviewed) < 5) {
       readyToSend = false;
-      this.textContent = "Check & send";
+      this.textContent = "Check";
       setReviewStatus("Please keep at least five words in the text before sending it for analysis.", false);
       showToast("Please enter at least 5 words.");
       return;
@@ -439,7 +455,7 @@
     }
     if (getResidualMatches(previewField.value.trim(), detections).length) {
       readyToSend = false;
-      this.textContent = "Check & send";
+      this.textContent = "Check";
       setReviewStatus("A possible identifier was found. Review the text before sending.", false);
       return;
     }
