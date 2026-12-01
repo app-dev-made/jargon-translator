@@ -213,7 +213,7 @@
     panel.replaceChildren();
     const message = document.createElement("p");
     message.className = "privacy-inline-error-message";
-    message.textContent = "We found and replaced " + result.total + " possible personal-information item(s). Review every replacement and the full text, then select Check.";
+    message.textContent = tx("We found and replaced {count} possible personal-information item(s). Review every replacement and the full text, then select Check.").replace("{count}", result.total);
     panel.appendChild(message);
     preview.focus();
     preview.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -278,19 +278,19 @@
         const approveButton = document.getElementById("privacy-approve");
         if (approveButton) approveButton.textContent = "Check";
         clearInlineReviewError();
-        setReviewStatus("Your review selections changed. Review the full text, then select Check to run the final scan.", false);
+        setReviewStatus(tx("Your review selections changed. Review the full text, then select Check to run the final scan."), false);
         const override = document.getElementById("privacy-false-positive-confirm");
         override.checked = false;
         override.closest(".privacy-override").hidden = !detections.some(item => !item.selected);
       });
       const text = document.createElement("span");
       text.className = "privacy-detection-value";
-      text.textContent = d.manual ? "Your requested redaction: " + d.value : types[d.type] + ": " + d.value;
+      text.textContent = d.manual ? tx("Your requested redaction: ") + d.value : tx(types[d.type]) + ": " + d.value;
       label.append(cb, text);
       list.append(label);
     });
     document.getElementById("privacy-scan-summary").textContent =
-      detections.length + " possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.";
+      tx("{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.").replace("{count}", detections.length);
     const override = document.getElementById("privacy-false-positive-confirm");
     override.checked = false;
     override.closest(".privacy-override").hidden = !detections.some(d => !d.selected);
@@ -306,8 +306,8 @@
     renderDetectionChecklist();
     setReviewStatus(
       detections.length
-        ? "Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself."
-        : "No common identifier patterns were detected. That looks good so far—review the full text below before sending.",
+        ? tx("Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself.")
+        : tx("No common identifier patterns were detected. That looks good so far—review the full text below before sending."),
       false
     );
     document.getElementById("privacy-review-modal").classList.add("open");
@@ -326,13 +326,13 @@
     status.hidden = false;
     status.className = found.length ? "paste-privacy-status has-findings" : "paste-privacy-status is-ready";
     status.textContent = found.length
-      ? found.length + " possible personal-information item(s) found so far. Review them before sending."
-      : "Looks good so far: no common identifier patterns found. This is not a guarantee—review the text carefully.";
+      ? tx("{count} possible personal-information item(s) found so far. Review them before sending.").replace("{count}", found.length)
+      : tx("Looks good so far: no common identifier patterns found. This is not a guarantee—review the text carefully.");
   }
 
   window.updateWordCount = function (el) {
     const n = el.value.trim().split(/\s+/).filter(Boolean).length;
-    document.getElementById("word-count").textContent = n + " words";
+    document.getElementById("word-count").textContent = tx("{count} words").replace("{count}", n);
   };
   window.openPasteModal = function () {
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
@@ -347,7 +347,7 @@
   window.analyzeText = function () {
     const text = document.getElementById("paste-text").value.trim();
     if (text.split(/\s+/).filter(Boolean).length < 5) {
-      showToast("Please enter at least 5 words."); return;
+      showToast(tx("Please enter at least 5 words.")); return;
     }
     sourceText = text;
     customPhrases = []; manualRedactions = [];
@@ -380,11 +380,11 @@
     const status = document.getElementById("privacy-custom-status");
     const phrase = input.value.trim();
     status.hidden = false;
-    if (!phrase) { status.textContent = "Enter a word or phrase first."; return; }
-    if (countWords(previewField.value) < 5) { status.textContent = "The text must contain at least five words before you can add a redaction."; return; }
-    if (manualRedactions.some(item => item.value.toLocaleLowerCase() === phrase.toLocaleLowerCase())) { status.textContent = "That phrase is already on the redaction checklist."; return; }
+    if (!phrase) { status.textContent = tx("Enter a word or phrase first."); return; }
+    if (countWords(previewField.value) < 5) { status.textContent = tx("The text must contain at least five words before you can add a redaction."); return; }
+    if (manualRedactions.some(item => item.value.toLocaleLowerCase() === phrase.toLocaleLowerCase())) { status.textContent = tx("That phrase is already on the redaction checklist."); return; }
     const result = redactCustomPhrase(previewField.value, phrase);
-    if (!result.count) { status.textContent = "That exact phrase was not found as a whole word or phrase. Nothing was changed."; return; }
+    if (!result.count) { status.textContent = tx("That exact phrase was not found as a whole word or phrase. Nothing was changed."); return; }
     previewField.value = result.text;
     const manualItem = { type: "custom", value: phrase, selected: true, manual: true, placeholder: result.placeholder, occurrences: result.count, start: -1, end: -1 };
     manualRedactions.push(manualItem);
@@ -396,8 +396,8 @@
     const approveButton = document.getElementById("privacy-approve");
     if (approveButton) approveButton.textContent = "Check";
     clearInlineReviewError();
-    status.textContent = "Added to the checklist and replaced " + result.count + " occurrence(s) with " + result.placeholder + ". Uncheck it to restore the original phrase.";
-    setReviewStatus("Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check.", false);
+    status.textContent = tx("Added to the checklist and replaced {count} occurrence(s) with {placeholder}. Uncheck it to restore the original phrase.").replace("{count}", result.count).replace("{placeholder}", result.placeholder);
+    setReviewStatus(tx("Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check."), false);
   });
   previewField.addEventListener("input", function () {
     const previousUnchecked = detections.filter(item => item.selected === false);
@@ -420,8 +420,8 @@
     clearInlineReviewError();
     setReviewStatus(
       detections.length
-        ? "The text changed. The checklist now reflects the current text. Review all suggestions and the full passage, then select Check."
-        : "No common identifier patterns were detected in the current text. That looks good so far—review the full passage before continuing.",
+        ? tx("The text changed. The checklist now reflects the current text. Review all suggestions and the full passage, then select Check.")
+        : tx("No common identifier patterns were detected in the current text. That looks good so far—review the full passage before continuing."),
       false
     );
   });
@@ -432,31 +432,31 @@
     if (countWords(reviewed) < 5) {
       readyToSend = false;
       this.textContent = "Check";
-      setReviewStatus("Please keep at least five words in the text before sending it for analysis.", false);
+      setReviewStatus(tx("Please keep at least five words in the text before sending it for analysis."), false);
       showToast("Please enter at least 5 words.");
       return;
     }
     const unchecked = detections.filter(d => !d.selected);
     if (unchecked.length && !document.getElementById("privacy-false-positive-confirm").checked) {
-      showToast("Confirm that every unchecked suggestion is a false positive."); return;
+      showToast(tx("Confirm that every unchecked suggestion is a false positive.")); return;
     }
     const matches = getResidualMatches(reviewed, detections);
     if (matches.length) {
       showInlineReviewError(matches);
-      setReviewStatus("We made additional replacements. Review the updated text and check it again.", false);
+      setReviewStatus(tx("We made additional replacements. Review the updated text and check it again."), false);
       return;
     }
     clearInlineReviewError();
     if (!readyToSend) {
       readyToSend = true;
-      setReviewStatus("Looks good: no remaining patterns from the current checks were found. Please review the full text once more, then select Confirm & send.", true);
+      setReviewStatus(tx("Looks good: no remaining patterns from the current checks were found. Please review the full text once more, then select Confirm & send."), true);
       this.textContent = "Confirm & send";
       return;
     }
     if (getResidualMatches(previewField.value.trim(), detections).length) {
       readyToSend = false;
       this.textContent = "Check";
-      setReviewStatus("A possible identifier was found. Review the text before sending.", false);
+      setReviewStatus(tx("A possible identifier was found. Review the text before sending."), false);
       return;
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
