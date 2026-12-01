@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, countWords } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
