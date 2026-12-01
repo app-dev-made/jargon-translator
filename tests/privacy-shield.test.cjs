@@ -226,3 +226,13 @@ test("five-word minimum counts redacted text and rejects a two-word standalone n
   assert.equal(countWords("Please contact Jordan Lee about the meeting."), 7);
   assert.ok(countWords("Please contact [CUSTOM_1] about the meeting.") >= 5);
 });
+
+test("detects a standalone title-cased name added during editing", () => {
+  const matches = scan("Please review the document. Manuel Lee");
+  assert.ok(matches.some(item => item.type === "person" && item.value === "Manuel Lee"));
+});
+
+test("standalone name heuristic excludes weekday and ordinary sentence starters", () => {
+  const text = "The meeting is Friday. Please bring the notes. We will review them.";
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
