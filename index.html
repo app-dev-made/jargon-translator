@@ -929,7 +929,7 @@ function applyI18n() {
     ['placeholder', 'title', 'aria-label'].forEach(a => {
       if (!el.hasAttribute(a)) return;
       if (!(a in el._eeA)) el._eeA[a] = el.getAttribute(a).replace(/\s+/g, ' ').trim();
-      if (UI_SET.has(el._eeA[a])) el.setAttribute(a, t(el._eeA[a]));
+      if (UI_SET.has(el._eeA[a])) { const translated = t(el._eeA[a]); if (el.getAttribute(a) !== translated) el.setAttribute(a, translated); }
     });
   });
 }
@@ -2280,7 +2280,16 @@ window.addEventListener('DOMContentLoaded', () => {
               refresh = true;
             }
           } else if (record.type === 'attributes') {
-            refresh = true;
+            const element = record.target;
+            const attribute = record.attributeName;
+            const current = (element.getAttribute(attribute) || '').replace(/\\s+/g, ' ').trim();
+            const original = element._eeA && element._eeA[attribute];
+            const expected = original ? t(original) : null;
+            if (current && current !== expected && UI_SET.has(current)) {
+              element._eeA = element._eeA || {};
+              element._eeA[attribute] = current;
+              refresh = true;
+            }
           }
         }
         if (refresh) applyI18n();
