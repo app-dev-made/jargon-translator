@@ -2282,7 +2282,7 @@ window.addEventListener('DOMContentLoaded', () => {
           } else if (record.type === 'attributes') {
             const element = record.target;
             const attribute = record.attributeName;
-            const current = (element.getAttribute(attribute) || '').replace(/\\s+/g, ' ').trim();
+            const current = (element.getAttribute(attribute) || '').replace(/\s+/g, ' ').trim();
             const original = element._eeA && element._eeA[attribute];
             const expected = original ? t(original) : null;
             if (current && current !== expected && UI_SET.has(current)) {
