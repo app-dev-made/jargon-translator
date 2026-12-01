@@ -236,3 +236,21 @@ test("standalone name heuristic excludes weekday and ordinary sentence starters"
   const text = "The meeting is Friday. Please bring the notes. We will review them.";
   assert.equal(scan(text).filter(item => item.type === "person").length, 0);
 });
+ 
+test("detects a lowercase standalone name added at the end of edited text", () => {
+  const text = "Please review the meeting notes before sending them. manuel lee";
+  const matches = scan(text);
+  assert.ok(matches.some(item => item.type === "person" && item.value === "manuel lee"));
+});
+
+test("detects both names in a sentence with two attendees", () => {
+  const text = "Please review the meeting notes. Manuel Lee and Jordan Smith will attend.";
+  const names = scan(text).filter(item => item.type === "person").map(item => item.value);
+  assert.ok(names.includes("Manuel Lee"), "missing Manuel Lee");
+  assert.ok(names.includes("Jordan Smith"), "missing Jordan Smith");
+});
+
+test("does not treat a lowercase ordinary sentence as a standalone name", () => {
+  const text = "the meeting starts tomorrow. please bring the printed notes.";
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
