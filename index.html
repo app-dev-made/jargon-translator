@@ -459,7 +459,7 @@ body.dark-mode {
     /* Simple mode highlight */
     body.simple-mode [data-hard-word] { background:rgba(0,212,170,0.15); border-radius:3px; padding:0 2px; }
   </style>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-4"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-5"/>
 </head>
 <body>
 <!-- S-04 Splash Screen -->
@@ -853,7 +853,7 @@ const UI_STRINGS = ["You're offline — previous analyses still available", "SIM
 const UI_SET = new Set(UI_STRINGS.concat(Object.keys(I18N)));
 const eeMem = {};
 function eeTable(c) {
-  if (!eeMem[c]) { try { eeMem[c] = JSON.parse(localStorage.getItem('ee_i18n_' + c) || '{}'); } catch (e) { eeMem[c] = {}; } }
+  if (!eeMem[c]) { try { eeMem[c] = JSON.parse(localStorage.getItem('ee_i18n_v2_' + c) || '{}'); } catch (e) { eeMem[c] = {}; } }
   return eeMem[c];
 }
 function t(s) {
@@ -896,7 +896,7 @@ async function ensureTranslations(code) {
           throw new Error('Incomplete translation response');
         }
         chunk.forEach((k, j) => { table[k] = arr[j].trim(); });
-        localStorage.setItem('ee_i18n_' + code, JSON.stringify(table));
+        localStorage.setItem('ee_i18n_v2_' + code, JSON.stringify(table));
         translated = true;
         if (getLang() === code) applyI18n();
       } catch (e) {
@@ -2318,6 +2318,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
-  <script src="privacy-shield.js?v=privacy-shield-4"></script>
+  <script src="privacy-shield.js?v=privacy-shield-5"></script>
 </body>
 </html>
