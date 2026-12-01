@@ -2270,7 +2270,7 @@ window.addEventListener('DOMContentLoaded', () => {
           } else if (record.type === 'characterData') {
             const node = record.target;
             const current = node.nodeValue || '';
-            const normalized = current.replace(/^[^\\p{L}\\p{N}]*|[^\\p{L}\\p{N}]*$/gu, '').replace(/\\s+/g, ' ');
+            const normalized = current.replace(/^[^\p{L}\p{N}]*|[^\p{L}\p{N}]*$/gu, '').replace(/\s+/g, ' ');
             const expected = node._ee ? node._ee.lead + t(node._ee.key) + node._ee.trail : null;
             if (node._ee === null && UI_SET.has(normalized)) {
               node._ee = undefined;
