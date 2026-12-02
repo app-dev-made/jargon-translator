@@ -1336,8 +1336,10 @@ const EE_CORE = {
   wipeSensitiveData() {
     this.info('PRIVACY', 'User initiated sensitive data wipe');
     try {
-      const wipeKeys = ['jl_api_key','jl_history','jl_demo_mode','history-toggle','jl_bookmarks'];
+      const wipeKeys = ['jl_api_key','jl_history','jl_demo_mode','history-toggle','jl_bookmarks','simple-word-mode','image-auto-enhance','haptic-feedback','app-theme','ee_lang'];
       wipeKeys.forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k => k.startsWith('ee_i18n_v2_')).forEach(k => localStorage.removeItem(k));
+      sessionStorage.removeItem('ee_draft');
       this.logs = [];
       currentAnalysis = null;
       const pt = document.getElementById('paste-text');
@@ -2188,7 +2190,7 @@ function renderResult(r) {
   <button type="button" class="action-btn action-primary" onclick="openDraftEmail(); haptic.tap();">
     ✉️ Draft a Follow-Up Question
   </button>
-<button type="button" class="action-btn action-accent" onclick="event.preventDefault(); try { shareResult(); } catch(err) { alert('Button error: ' + err.message); } haptic.tap();">📥 Share This Analysis</button>  <button type="button" class="action-btn action-export" onclick="exportAnalysis(); haptic.tap();">
+<button type="button" class="action-btn action-accent" onclick="event.preventDefault(); try { shareResult(); } catch(err) { alert(tx('Button error') + ': ' + err.message); } haptic.tap();">📥 Share This Analysis</button>  <button type="button" class="action-btn action-export" onclick="exportAnalysis(); haptic.tap();">
     💾 Save as Text File
   </button>
   <button type="button" class="action-btn action-secondary" onclick="startOver(); haptic.tap();">
