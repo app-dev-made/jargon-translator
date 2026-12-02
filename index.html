@@ -267,9 +267,9 @@ body.dark-mode {
       font-size:0.82rem; color:var(--text-muted); font-style:italic;
       border-bottom:1px solid var(--border); line-height:1.5;
     }
-    .translation-original::before { content:'📜 Original: '; font-weight:700; color:var(--text-muted); }
+    .translation-original::before { content:''; }
     .translation-simple { padding:13px 16px; font-size:0.88rem; line-height:1.6; }
-    .translation-simple::before { content:'✨ Plain English: '; font-weight:700; color:var(--accent); }
+    .translation-simple::before { content:''; }
     /* Action area */
     .action-area { display:flex; flex-direction:column; gap:10px; }
     .action-btn {
@@ -674,13 +674,13 @@ body.dark-mode {
 </div>
 
 <!-- ── SETTINGS PANEL ── -->
-<div id="settings-panel" role="dialog" aria-modal="true" aria-label="Settings" onclick="closeSettings(event)">
-  <div class="settings-sheet">
+<div id="settings-panel" role="dialog" aria-modal="true" aria-label="Settings" onclick="if(event.target===this)closeSettings()">
+  <div class="settings-sheet" onclick="event.stopPropagation()">
     <div class="modal-handle"></div>
     <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px;">⚙️ Settings</h2>
     <div class="settings-row">
       <div><div class="settings-label">Gemini API Key</div><div class="settings-sub" id="api-key-status">Not set — using demo mode</div></div>
-      <button class="btn btn-ghost" onclick="resetApiKey()" style="padding:8px 14px;font-size:0.8rem;">Change</button>
+      
     </div>
     <!-- ADD THEME ROW HERE -->
       <div class="settings-row">
@@ -858,6 +858,58 @@ const I18N = {
   'History cleared': ['इतिहास मिटा दिया गया','历史记录已清除','చరిత్ర తొలగించబడింది','기록이 삭제되었습니다','Historial borrado','履歴を消去しました'],
   'No history to export': ['एक्सपोर्ट करने के लिए कोई इतिहास नहीं है','没有可导出的历史记录','ఎగుమతి చేయడానికి చరిత్ర లేదు','내보낼 기록이 없습니다','No hay historial para exportar','エクスポートする履歴がありません'],
   'Export failed': ['एक्सपोर्ट विफल हुआ','导出失败','ఎగుమతి విఫలమైంది','내보내기에 실패했습니다','Error al exportar','エクスポートに失敗しました']
+};
+// Critical privacy and paste dialogs use bundled translations so they work without a server API key.
+  "Settings": ["सेटिंग्स","设置","సెట్టింగ్‌లు","설정","Configuración","設定"],
+  "Gemini API Key": ["Gemini API कुंजी","Gemini API 密钥","Gemini API కీ","Gemini API 키","Clave de API de Gemini","Gemini API キー"],
+  "Not set — using demo mode": ["सेट नहीं है — डेमो मोड का उपयोग हो रहा है","未设置 — 正在使用演示模式","సెట్ చేయలేదు — డెమో మోడ్ ఉపయోగంలో ఉంది","설정되지 않음 — 데모 모드 사용 중","No configurada: se usa el modo de demostración","未設定 — デモモードを使用中"],
+  "App Theme": ["ऐप थीम","应用主题","యాప్ థీమ్","앱 테마","Tema de la aplicación","アプリのテーマ"],
+  "Choose visual appearance": ["दिखावट चुनें","选择外观","రూపాన్ని ఎంచుకోండి","화면 모양 선택","Elige la apariencia","外観を選択"],
+  "System Default": ["सिस्टम डिफ़ॉल्ट","跟随系统","సిస్టమ్ డిఫాల్ట్","시스템 기본값","Predeterminado del sistema","システム設定に従う"],
+  "Light Mode": ["लाइट मोड","浅色模式","లైట్ మోడ్","라이트 모드","Modo claro","ライトモード"],
+  "Dark Mode": ["डार्क मोड","深色模式","డార్క్ మోడ్","다크 모드","Modo oscuro","ダークモード"],
+  "Save History": ["इतिहास सहेजें","保存历史记录","చరిత్రను సేవ్ చేయండి","기록 저장","Guardar historial","履歴を保存"],
+  "Keep past analyses on this device": ["पिछले विश्लेषण इस डिवाइस पर रखें","将之前的分析保存在此设备上","గత విశ్లేషణలను ఈ పరికరంలో ఉంచండి","이 기기에 이전 분석 저장","Conserva los análisis anteriores en este dispositivo","過去の分析をこの端末に保存"],
+  "Simple Word Mode": ["आसान शब्द मोड","简单用词模式","సులభ పదాల మోడ్","쉬운 단어 모드","Modo de palabras sencillas","やさしい言葉モード"],
+  "Replaces hard words throughout the app": ["पूरे ऐप में कठिन शब्दों को आसान शब्दों से बदलता है","将应用中的难词替换为简单词语","యాప్ అంతటా కఠినమైన పదాలను సులభమైన పదాలతో భర్తీ చేస్తుంది","앱 전체의 어려운 단어를 쉬운 단어로 바꿉니다","Sustituye las palabras difíciles en toda la aplicación","アプリ全体の難しい言葉をやさしい言葉に置き換えます"],
+  "Image Auto-Enhance": ["छवि अपने-आप बेहतर करें","自动增强图像","చిత్రాన్ని ఆటో-ఎన్‌హాన్స్ చేయండి","이미지 자동 보정","Mejora automática de imágenes","画像の自動補正"],
+  "Sharpen & fix photos before sending to AI": ["AI को भेजने से पहले फ़ोटो को साफ़ और बेहतर बनाता है","发送给 AI 前锐化并修复照片","AIకి పంపే ముందు ఫోటోలను పదును పెట్టి సరిచేస్తుంది","AI에 보내기 전에 사진을 선명하게 보정합니다","Enfoca y mejora las fotos antes de enviarlas a la IA","AIに送る前に写真を鮮明に補正"],
+  "Haptic Feedback": ["कंपन प्रतिक्रिया","触觉反馈","హాప్టిక్ ఫీడ్‌బ్యాక్","진동 피드백","Respuesta háptica","触覚フィードバック"],
+  "Feel vibrations on button presses": ["बटन दबाने पर कंपन महसूस करें","按下按钮时感受振动","బటన్ నొక్కినప్పుడు వైబ్రేషన్ అనుభవించండి","버튼을 누를 때 진동","Siente una vibración al pulsar los botones","ボタンを押したときに振動"],
+  "Delete All My Data": ["मेरा सारा डेटा हटाएँ","删除我的所有数据","నా డేటా మొత్తాన్ని తొలగించండి","내 모든 데이터 삭제","Eliminar todos mis datos","すべてのデータを削除"],
+  "Wipes history, API key & all saved data": ["इतिहास, API कुंजी और सहेजा गया सारा डेटा मिटाता है","清除历史记录、API 密钥和所有已保存的数据","చరిత్ర, API కీ మరియు సేవ్ చేసిన మొత్తం డేటాను తొలగిస్తుంది","기록, API 키 및 저장된 모든 데이터를 지웁니다","Borra el historial, la clave API y todos los datos guardados","履歴、APIキー、保存済みデータをすべて消去"],
+  "Wipe": ["मिटाएँ","清除","తొలగించు","삭제","Borrar","消去"],
+  "Developer Logs": ["डेवलपर लॉग","开发者日志","డెవలపర్ లాగ్‌లు","개발자 로그","Registros del desarrollador","開発者ログ"],
+  "View internal diagnostic logs": ["आंतरिक निदान लॉग देखें","查看内部诊断日志","అంతర్గత డయాగ్నస్టిక్ లాగ్‌లను చూడండి","내부 진단 로그 보기","Ver registros de diagnóstico internos","内部診断ログを表示"],
+  "View Logs": ["लॉग देखें","查看日志","లాగ్‌లను చూడండి","로그 보기","Ver registros","ログを表示"],
+  "Export Logs": ["लॉग एक्सपोर्ट करें","导出日志","లాగ్‌లను ఎగుమతి చేయండి","로그 내보내기","Exportar registros","ログをエクスポート"],
+  "Download diagnostic log file": ["निदान लॉग फ़ाइल डाउनलोड करें","下载诊断日志文件","డయాగ్నస్టిక్ లాగ్ ఫైల్‌ను డౌన్‌లోడ్ చేయండి","진단 로그 파일 다운로드","Descargar archivo de diagnóstico","診断ログファイルをダウンロード"],
+  "Privacy Disclosure:": ["गोपनीयता सूचना:","隐私声明：","గోప్యత ప్రకటన:","개인정보 안내:","Aviso de privacidad:","プライバシーに関する説明:"],
+  "Text submitted for translation is processed by Google Gemini. On our free version, this data may be used by the provider to improve AI services.": ["अनुवाद के लिए भेजा गया टेक्स्ट Google Gemini द्वारा संसाधित किया जाता है। मुफ़्त संस्करण में, प्रदाता इस डेटा का उपयोग AI सेवाओं को बेहतर बनाने के लिए कर सकता है।","提交翻译的文本由 Google Gemini 处理。在免费版本中，服务提供商可能会使用这些数据来改进 AI 服务。","అనువాదం కోసం సమర్పించిన వచనం Google Gemini ద్వారా ప్రాసెస్ చేయబడుతుంది. ఉచిత వెర్షన్‌లో, AI సేవలను మెరుగుపరచడానికి ప్రొవైడర్ ఈ డేటాను ఉపయోగించవచ్చు.","번역을 위해 제출한 텍스트는 Google Gemini에서 처리됩니다. 무료 버전에서는 제공업체가 AI 서비스를 개선하는 데 이 데이터를 사용할 수 있습니다.","El texto enviado para traducir se procesa con Google Gemini. En la versión gratuita, el proveedor puede usar estos datos para mejorar sus servicios de IA.","翻訳のために送信されたテキストは Google Gemini で処理されます。無料版では、提供元が AI サービスの改善にこのデータを使用する場合があります。"],
+  "View Full Privacy Policy": ["पूरी गोपनीयता नीति देखें","查看完整隐私政策","పూర్తి గోప్యతా విధానాన్ని చూడండి","전체 개인정보 처리방침 보기","Ver la política de privacidad completa","プライバシーポリシー全文を見る"],
+  "Not legal advice.": ["यह कानूनी सलाह नहीं है।","这不是法律建议。","ఇది న్యాయ సలహా కాదు.","법률 자문이 아닙니다.","Esto no es asesoramiento legal.","これは法律上の助言ではありません。"],
+  "Results are AI-generated for educational purposes only.": ["परिणाम केवल शैक्षिक उद्देश्यों के लिए AI द्वारा बनाए गए हैं।","结果由 AI 生成，仅供教育用途。","ఫలితాలు విద్యా ప్రయోజనాల కోసం మాత్రమే AI ద్వారా రూపొందించబడ్డాయి.","결과는 교육 목적으로만 AI가 생성합니다.","Los resultados son generados por IA solo con fines educativos.","結果は教育目的のみで AI が生成したものです。"],
+  "Always consult a licensed attorney for legal decisions.": ["कानूनी निर्णयों के लिए हमेशा लाइसेंस प्राप्त वकील से सलाह लें।","作出法律决定时，请务必咨询持牌律师。","న్యాయపరమైన నిర్ణయాల కోసం ఎల్లప్పుడూ లైసెన్స్ పొందిన న్యాయవాదిని సంప్రదించండి.","법적 결정을 내릴 때는 항상 자격을 갖춘 변호사와 상담하세요.","Consulta siempre a un abogado autorizado para tomar decisiones legales.","法的な判断をする際は、必ず資格を持つ弁護士に相談してください。"],
+  "EasyEnglish v3.0.0 — Anything you scan or paste is sent to Google AI to be explained. Do not include Social Security numbers, passwords, or bank, medical, or immigration details.": ["EasyEnglish v3.0.0 — आपके द्वारा स्कैन या पेस्ट की गई सामग्री को समझाने के लिए Google AI को भेजा जाता है। Social Security नंबर, पासवर्ड या बैंक, चिकित्सा या आव्रजन संबंधी जानकारी शामिल न करें।","EasyEnglish v3.0.0 — 您扫描或粘贴的任何内容都会发送给 Google AI 进行解释。请勿包含社会安全号码、密码或银行、医疗、移民信息。","EasyEnglish v3.0.0 — మీరు స్కాన్ చేసిన లేదా పేస్ట్ చేసిన ఏదైనా వివరించడానికి Google AIకి పంపబడుతుంది. Social Security నంబర్లు, పాస్‌వర్డ్‌లు లేదా బ్యాంక్, వైద్య, వలస వివరాలను చేర్చవద్దు.","EasyEnglish v3.0.0 — 스캔하거나 붙여넣은 내용은 설명을 위해 Google AI로 전송됩니다. 사회보장번호, 비밀번호, 은행·의료·이민 정보를 포함하지 마세요.","EasyEnglish v3.0.0 — Todo lo que escanees o pegues se envía a Google AI para explicarlo. No incluyas números de Seguro Social, contraseñas ni datos bancarios, médicos o migratorios.","EasyEnglish v3.0.0 — スキャンまたは貼り付けた内容は説明のため Google AI に送信されます。社会保障番号、パスワード、銀行・医療・移民に関する情報を含めないでください。"],
+  "What this actually means for you:": ["इसका आपके लिए असल मतलब:","这对你实际意味着：","దీని వల్ల మీకు నిజంగా అర్థమయ్యేది:","이것이 실제로 의미하는 바:","Lo que esto significa para ti:","あなたにとっての実際の意味:"],
+  "AI Confidence": ["AI का भरोसा स्तर","AI 置信度","AI విశ్వసనీయత","AI 신뢰도","Confianza de la IA","AI の信頼度"],
+  "Jargon Glossary — Friend-Speak": ["कठिन शब्दों की सूची — आसान भाषा","术语表 — 通俗解释","జార్గన్ పదకోశం — సులభమైన భాష","전문 용어 풀이 — 쉬운 말","Glosario de términos — en palabras sencillas","専門用語集 — わかりやすい説明"],
+  "Red Flags — Watch Out For These": ["चेतावनी के संकेत — ध्यान दें","风险提示 — 请留意","హెచ్చరిక సంకేతాలు — జాగ్రత్త","주의 신호 — 확인하세요","Señales de alerta — presta atención","注意すべき危険信号"],
+  "No major red flags found!": ["कोई बड़ा चेतावनी संकेत नहीं मिला!","未发现重大风险提示！","ప్రధాన హెచ్చరిక సంకేతాలు కనబడలేదు!","중요한 위험 신호가 발견되지 않았습니다!","¡No se encontraron señales de alerta importantes!","重大な注意事項は見つかりませんでした！"],
+  "This document looks pretty straightforward — nice.": ["यह दस्तावेज़ काफ़ी सीधा-सादा लगता है — अच्छा है।","这份文件看起来很清楚明了，不错。","ఈ పత్రం చాలా స్పష్టంగా ఉంది — బాగుంది.","이 문서는 꽤 명확해 보입니다. 좋습니다.","Este documento parece bastante claro. ¡Bien!","この書類はかなりわかりやすそうです。よかったです。"],
+  "Translation Map — Before & After": ["अनुवाद मानचित्र — पहले और बाद में","翻译对照 — 原文与译文","అనువాదం — ముందు మరియు తర్వాత","번역 비교 — 이전과 이후","Comparación de traducción — antes y después","翻訳マップ — 変換前と変換後"],
+  "Draft a Follow-Up Question": ["आगे पूछने के लिए सवाल लिखें","起草后续问题","తదుపరి ప్రశ్నను రూపొందించండి","후속 질문 작성","Redactar una pregunta de seguimiento","追加の質問を作成"],
+  "Share This Analysis": ["यह विश्लेषण साझा करें","分享此分析","ఈ విశ్లేషణను షేర్ చేయండి","이 분석 공유","Compartir este análisis","この分析を共有"],
+  "Save as Text File": ["टेक्स्ट फ़ाइल के रूप में सहेजें","保存为文本文件","టెక్స్ట్ ఫైల్‌గా సేవ్ చేయండి","텍스트 파일로 저장","Guardar como archivo de texto","テキストファイルとして保存"],
+  "Scan Another Document": ["दूसरा दस्तावेज़ स्कैन करें","扫描另一份文件","మరొక పత్రాన్ని స్కాన్ చేయండి","다른 문서 스캔","Escanear otro documento","別の書類をスキャン"],
+  "Original:": ["मूल:","原文：","అసలు:","원문:","Original:","原文:"],
+  "Plain English:": ["आसान अंग्रेज़ी:","通俗英语：","సరళమైన ఇంగ్లీష్:","쉬운 영어:","Inglés sencillo:","わかりやすい英語:"],
+  "Translate this saved result": ["इस सहेजे गए परिणाम का अनुवाद करें","翻译此保存的结果","ఈ సేవ్ చేసిన ఫలితాన్ని అనువదించండి","저장된 결과 번역","Traducir este resultado guardado","保存した結果を翻訳"],
+  "Translate saved result": ["सहेजे गए परिणाम का अनुवाद करें","翻译已保存的结果","సేవ్ చేసిన ఫలితాన్ని అనువదించండి","저장된 결과 번역","Traducir el resultado guardado","保存済みの結果を翻訳"],
+  "Cancel": ["रद्द करें","取消","రద్దు చేయండి","취소","Cancelar","キャンセル"],
+  "This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.": ["यह विश्लेषण {sourceLanguage} में बनाया गया था। इसे {targetLanguage} में दिखाने के लिए EasyEnglish इसके व्याख्या वाले हिस्से Google Gemini को फिर से भेजेगा। उनमें व्यक्तिगत जानकारी हो सकती है। केवल अपनी सहमति होने पर आगे बढ़ें।","此分析最初以{sourceLanguage}创建。若要以{targetLanguage}显示，EasyEnglish 会再次将解释内容发送给 Google Gemini。这些内容可能包含个人信息。请仅在您同意时继续。","ఈ విశ్లేషణ {sourceLanguage}లో రూపొందించబడింది. దీన్ని {targetLanguage}లో చూపించడానికి EasyEnglish వివరణ భాగాలను మళ్లీ Google Geminiకి పంపుతుంది. వాటిలో వ్యక్తిగత సమాచారం ఉండవచ్చు. మీరు అంగీకరిస్తేనే కొనసాగించండి.","이 저장된 분석은 {sourceLanguage}로 작성되었습니다. {targetLanguage}(으)로 표시하려면 EasyEnglish가 설명 내용을 Google Gemini에 다시 전송합니다. 개인 정보가 포함될 수 있으므로 동의하는 경우에만 계속하세요.","Este análisis se creó en {sourceLanguage}. Para mostrarlo en {targetLanguage}, EasyEnglish volverá a enviar los campos explicativos a Google Gemini. Podrían contener información personal. Continúa solo si lo autorizas.","この保存済み分析は{sourceLanguage}で作成されました。{targetLanguage}で表示するには、EasyEnglish が説明部分を Google Gemini に再送信します。個人情報が含まれる場合があります。同意する場合のみ続行してください。"],
+  "Saved result translated.": ["सहेजे गए परिणाम का अनुवाद हो गया।","已翻译保存的结果。","సేవ్ చేసిన ఫలితం అనువదించబడింది.","저장된 결과를 번역했습니다.","Resultado guardado traducido.","保存済みの結果を翻訳しました。"],
+  "Could not translate this saved result.": ["इस सहेजे गए परिणाम का अनुवाद नहीं हो सका।","无法翻译此保存的结果。","ఈ సేవ్ చేసిన ఫలితాన్ని అనువదించలేకపోయాం.","저장된 결과를 번역할 수 없습니다.","No se pudo traducir este resultado guardado.","保存済みの結果を翻訳できませんでした。"],
 };
 // Critical privacy and paste dialogs use bundled translations so they work without a server API key.
 const PRIVACY_SHIELD_I18N = {
@@ -1881,6 +1933,67 @@ Best,
 // ═══════════════════════════════════════════════════════════
 // ── RENDER RESULT ──
 // ═══════════════════════════════════════════════════════════
+function savedTranslationBanner(analysis) {
+  const source = LANGUAGES[analysis.lang] ? analysis.lang : "en";
+  const target = getLang();
+  if (source === target) return "";
+  const sourceName = LANGUAGES[source].name;
+  const targetName = LANGUAGES[target].name;
+  const message = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
+    .replace("{sourceLanguage}", sourceName).replace("{targetLanguage}", targetName);
+  return '<div class="saved-translation-notice" style="padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--card);font-size:.86rem;line-height:1.5;">' +
+    '<p>' + escHtml(message) + '</p>' +
+    '<button type="button" class="btn btn-primary" style="margin-top:10px;width:100%;" onclick="translateCurrentSavedResult()">' + escHtml(tx("Translate saved result")) + '</button></div>';
+}
+async function translateCurrentSavedResult() {
+  if (!currentAnalysis) return;
+  const target = getLang();
+  const targetName = LANGUAGES[target]?.name;
+  if (!targetName || target === "en") return;
+  const source = LANGUAGES[currentAnalysis.lang] ? currentAnalysis.lang : "en";
+  const sourceName = LANGUAGES[source].name;
+  const disclosure = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
+    .replace("{sourceLanguage}", sourceName).replace("{targetLanguage}", targetName);
+  if (!window.confirm(disclosure)) return;
+  const base = currentAnalysis;
+  const translated = { ...base };
+  const paths = [];
+  const add = (obj, key) => { if (obj && typeof obj[key] === "string" && obj[key].trim()) paths.push({obj,key,value:obj[key]}); };
+  add(translated,"headline"); add(translated,"bottomLine");
+  (translated.glossary || []).forEach(g => { add(g,"simple"); add(g,"explain"); });
+  (translated.redFlags || []).forEach(f => { add(f,"title"); add(f,"description"); });
+  (translated.translations || []).forEach(t => add(t,"simple"));
+  add(translated,"draftEmail");
+  if (!paths.length) return;
+  const button = document.querySelector(".saved-translation-notice button");
+  if (button) { button.disabled = true; button.textContent = tx("Loading…"); }
+  try {
+    const response = await fetch("/api/translate", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:targetName,strings:paths.map(p=>p.value)})
+    });
+    if (!response.ok) throw new Error("API " + response.status);
+    const data = await response.json();
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const values = JSON.parse(raw.replace(/^```json\s*/,"").replace(/\s*```$/,"").trim());
+    if (!Array.isArray(values) || values.length !== paths.length || values.some(v=>typeof v!=="string" || !v.trim())) throw new Error("Invalid translation response");
+    paths.forEach((p,i)=>{p.obj[p.key]=values[i];});
+    const version = { headline:translated.headline,bottomLine:translated.bottomLine,glossary:translated.glossary,redFlags:translated.redFlags,translations:translated.translations,draftEmail:translated.draftEmail };
+    const history = JSON.parse(localStorage.getItem("jl_history") || "[]");
+    const index = history.findIndex(item=>item.id===base.id);
+    if (index>=0) {
+      history[index] = {...history[index],translatedVersions:{...(history[index].translatedVersions||{}),[target]:version}};
+      localStorage.setItem("jl_history",JSON.stringify(history));
+    }
+    currentAnalysis = {...translated,lang:target};
+    renderResult(currentAnalysis);
+    showToast(tx("Saved result translated."));
+  } catch (error) {
+    EE_CORE.error("LANG","Saved result translation failed",error.message);
+    showToast(tx("Could not translate this saved result."));
+  }
+}
+
 function renderResult(r) {
   stopReadAloud();
   EE_CORE.info('RENDER', 'Rendering results to UI');
@@ -1889,6 +2002,7 @@ function renderResult(r) {
   const confLabel   = confScore >= 75 ? tx('High confidence') : confScore >= 50 ? tx('Moderate confidence') : tx('Low confidence — verify manually');
   const el = document.getElementById('screen-result');
   el.innerHTML = `
+    ${savedTranslationBanner(r)}
     <div class="result-headline fade-in">
       <div class="emoji">${r.emoji || '📋'}</div>
       <h2>${escHtml(r.headline)}</h2>
@@ -1949,8 +2063,8 @@ function renderResult(r) {
       <div class="translation-map" id="translations-section">
         ${r.translations.map(t => `
           <div class="translation-card">
-            <div class="translation-original">${escHtml(t.original)}</div>
-            <div class="translation-simple">${escHtml(t.simple)}</div>
+            <div class="translation-original"><strong>📜 ${escHtml(tx("Original:"))}</strong> ${escHtml(t.original)}</div>
+            <div class="translation-simple"><strong>✨ ${escHtml(tx("Plain English:"))}</strong> ${escHtml(t.simple)}</div>
           </div>`).join('')}
       </div>
     </div>` : ''}
@@ -2147,7 +2261,13 @@ function renderHistory() {
 function loadHistoryItem(id) {
   const history = JSON.parse(localStorage.getItem('jl_history') || '[]');
   const item = history.find(h => h.id === id);
-  if (item) { currentAnalysis = item; renderResult(item); navTo('result','nav-result'); }
+  if (item) {
+    const target = getLang();
+    const version = item.translatedVersions && item.translatedVersions[target];
+    currentAnalysis = version ? { ...item, ...version, lang: target } : item;
+    renderResult(currentAnalysis);
+    navTo('result','nav-result');
+  }
 }
 
 function deleteHistoryItem(id) {
@@ -2196,9 +2316,6 @@ function openSettings() {
     document.getElementById('settings-panel').classList.add('open');
     updateApiStatus();
 
-    // Push state so Android Back button closes settings instead of quitting app (M-06 Fix)
-    history.pushState({ modalOpen: true }, '');
-
     // Load saved Simple Word Mode state
     const savedSimpleMode = localStorage.getItem('simple-word-mode') === 'true';
     const simpleToggle = document.getElementById('simple-word-mode-toggle');
@@ -2209,17 +2326,7 @@ function openSettings() {
 
 function closeSettings() {
     document.getElementById('settings-panel').classList.remove('open');
-    if (history.state && history.state.modalOpen) {
-        history.back();
-    }
 }
-// Handle Android system back button/gesture for settings panel (M-06 Fix)
-window.addEventListener('popstate', (e) => {
-    const settingsPanel = document.getElementById('settings-panel');
-    if (settingsPanel && settingsPanel.classList.contains('open')) {
-        settingsPanel.classList.remove('open');
-    }
-});
 document.getElementById('history-toggle').addEventListener('change', function() {
   localStorage.setItem('history-toggle', this.checked);
 });
