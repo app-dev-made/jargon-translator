@@ -1858,9 +1858,13 @@ const EXAMPLES = {
 function loadExample(type) {
   const ex = EXAMPLES[type];
   if (!ex) return;
-  document.getElementById('paste-text').value = ex.text;
-  updateWordCount(document.getElementById('paste-text'));
+  // Open first: the Privacy Shield wrapper intentionally clears any old draft.
+  // Populate the example only after that reset so it is not immediately erased.
   openPasteModal();
+  const input = document.getElementById('paste-text');
+  input.value = ex.text;
+  updateWordCount(input);
+  if (typeof updatePastePrivacyStatus === 'function') updatePastePrivacyStatus(ex.text);
   EE_CORE.info('EXAMPLE', 'Loaded example: ' + type);
 }
 
