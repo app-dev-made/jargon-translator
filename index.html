@@ -857,10 +857,8 @@ const I18N = {
   'Clear all history? This cannot be undone.': ['सारा इतिहास मिटाएँ? इसे वापस नहीं किया जा सकता।','清除所有历史记录？此操作无法撤销。','మొత్తం చరిత్రను తొలగించాలా? దీన్ని రద్దు చేయలేరు.','모든 기록을 삭제할까요? 이 작업은 되돌릴 수 없습니다.','¿Borrar todo el historial? Esta acción no se puede deshacer.','履歴をすべて消去しますか？この操作は元に戻せません。'],
   'History cleared': ['इतिहास मिटा दिया गया','历史记录已清除','చరిత్ర తొలగించబడింది','기록이 삭제되었습니다','Historial borrado','履歴を消去しました'],
   'No history to export': ['एक्सपोर्ट करने के लिए कोई इतिहास नहीं है','没有可导出的历史记录','ఎగుమతి చేయడానికి చరిత్ర లేదు','내보낼 기록이 없습니다','No hay historial para exportar','エクスポートする履歴がありません'],
-  'Export failed': ['एक्सपोर्ट विफल हुआ','导出失败','ఎగుమతి విఫలమైంది','내보내기에 실패했습니다','Error al exportar','エクスポートに失敗しました']
-};
-// Critical privacy and paste dialogs use bundled translations so they work without a server API key.
-  "Settings": ["सेटिंग्स","设置","సెట్టింగ్‌లు","설정","Configuración","設定"],
+  'Export failed': ['एक्सपोर्ट विफल हुआ','导出失败','ఎగుమతి విఫలమైంది','내보내기에 실패했습니다','Error al exportar','エクスポートに失敗しました'],
+"Settings": ["सेटिंग्स","设置","సెట్టింగ్‌లు","설정","Configuración","設定"],
   "Gemini API Key": ["Gemini API कुंजी","Gemini API 密钥","Gemini API కీ","Gemini API 키","Clave de API de Gemini","Gemini API キー"],
   "Not set — using demo mode": ["सेट नहीं है — डेमो मोड का उपयोग हो रहा है","未设置 — 正在使用演示模式","సెట్ చేయలేదు — డెమో మోడ్ ఉపయోగంలో ఉంది","설정되지 않음 — 데모 모드 사용 중","No configurada: se usa el modo de demostración","未設定 — デモモードを使用中"],
   "App Theme": ["ऐप थीम","应用主题","యాప్ థీమ్","앱 테마","Tema de la aplicación","アプリのテーマ"],
@@ -1070,6 +1068,7 @@ function setLang(code) {
   localStorage.setItem('ee_lang', code);
   EE_CORE.info('LANG', 'Language set to ' + code);
   applyI18n();
+  if (currentAnalysis && document.getElementById("screen-result")?.classList.contains("active")) renderResult(currentAnalysis);
   ensureTranslations(code);
 }
 function initLanguage() {
