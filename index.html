@@ -1605,7 +1605,7 @@ function resetApiKey() {
 }
 function updateApiStatus() {
   const el = document.getElementById('api-key-status');
-  if (el) el.textContent = getApiKey() ? '✅ API key saved' : 'Not set — using demo mode';
+  if (el) el.textContent = getApiKey() ? '✅ ' + tx('API key saved!') : tx('Not set — using demo mode');
 }
 updateApiStatus();
 (function() {
@@ -2480,7 +2480,7 @@ function renderLogViewer() {
   const lv = document.getElementById('log-viewer');
   lv.innerHTML = EE_CORE.logs.slice(0, 50).map(l =>
     `<div class="log-entry log-${l.level}">[${l.level}][${l.module}] ${l.ts.slice(11,19)} ${escHtml(l.message)}</div>`
-  ).join('') || '<div class="log-entry">No logs yet.</div>';
+  ).join('') || '<div class="log-entry">' + escHtml(tx('No logs yet.')) + '</div>';
 }
 
 // ═══════════════════════════════════════════════════════════
