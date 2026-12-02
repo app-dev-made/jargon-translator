@@ -2416,16 +2416,28 @@ function showScreen(name) {
 // ═══════════════════════════════════════════════════════════
 // ── SETTINGS ──
 // ═══════════════════════════════════════════════════════════
+function syncSettingsControls() {
+  const historyToggle = document.getElementById('history-toggle');
+  const simpleToggle = document.getElementById('simple-toggle');
+  const enhanceToggle = document.getElementById('enhance-toggle');
+  const hapticToggle = document.getElementById('haptic-toggle');
+  if (historyToggle) historyToggle.checked = localStorage.getItem('history-toggle') !== 'false';
+  if (simpleToggle) simpleToggle.checked = localStorage.getItem('simple-word-mode') === 'true';
+  if (enhanceToggle) enhanceToggle.checked = localStorage.getItem('image-auto-enhance') !== 'false';
+  if (hapticToggle) hapticToggle.checked = localStorage.getItem('haptic-feedback') !== 'false';
+}
+function initSettingsPreferences() {
+  syncSettingsControls();
+  const simpleMode = localStorage.getItem('simple-word-mode') === 'true';
+  UI_SMART_MODE.active = simpleMode;
+  document.body.classList.toggle('simple-mode', simpleMode);
+  document.getElementById('simple-mode-badge')?.classList.toggle('show', simpleMode);
+  if (simpleMode) UI_SMART_MODE.applyToDOM();
+}
 function openSettings() {
-    document.getElementById('settings-panel').classList.add('open');
-    updateApiStatus();
-
-    // Load saved Simple Word Mode state
-    const savedSimpleMode = localStorage.getItem('simple-word-mode') === 'true';
-    const simpleToggle = document.getElementById('simple-word-mode-toggle');
-    if (simpleToggle) {
-        simpleToggle.checked = savedSimpleMode;
-    }
+  document.getElementById('settings-panel').classList.add('open');
+  updateApiStatus();
+  syncSettingsControls();
 }
 
 function closeSettings() {
@@ -2435,7 +2447,13 @@ document.getElementById('history-toggle').addEventListener('change', function() 
   localStorage.setItem('history-toggle', this.checked);
 });
 document.getElementById('simple-toggle').addEventListener('change', function () {
-    localStorage.setItem('simple-word-mode', this.checked);
+  localStorage.setItem('simple-word-mode', this.checked);
+});
+document.getElementById('enhance-toggle').addEventListener('change', function () {
+  localStorage.setItem('image-auto-enhance', this.checked);
+});
+document.getElementById('haptic-toggle').addEventListener('change', function () {
+  localStorage.setItem('haptic-feedback', this.checked);
 });
 
 function toggleLogViewer() {
@@ -2546,6 +2564,7 @@ EE_CORE.info('APP', `EasyEnglish v3.0.0 started`, {
 window.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initLanguage();
+    initSettingsPreferences();
     // Re-translate interface text whenever a screen, modal, or dynamic component is rendered.
     if (!window.__eeI18nObserver) {
       window.__eeI18nObserver = new MutationObserver(records => {
