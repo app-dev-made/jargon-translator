@@ -21,12 +21,27 @@ export default async function handler(req, res) {
     });
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 30000) {
-    return res.status(400).json({ error: "Invalid translation request." });
-  }
+  const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
   if (body.imageData) {
     return res.status(403).json({ error: "Image analysis is disabled until image redaction is supported." });
+  }
+
+  const allowedLanguages = ["Spanish", "Chinese", "Simplified Chinese", "Hindi", "Telugu", "Korean", "Japanese"];
+  const isUiTranslation = body.uiTranslation === true &&
+    allowedLanguages.includes(body.language) &&
+    Array.isArray(body.strings) && body.strings.length >= 1 && body.strings.length <= 40 &&
+    body.strings.every(value => typeof value === "string" && value.length <= 500);
+  const isSavedResultTranslation = body.savedResultTranslation === true &&
+    body.privacyShieldApproved === true &&
+    ["English", ...allowedLanguages].includes(body.language) &&
+    Array.isArray(body.strings) && body.strings.length >= 1 && body.strings.length <= 100 &&
+    body.strings.every(value => typeof value === "string" && value.trim() && value.length <= 3000);
+  const isAnalysis = typeof body.prompt === "string" &&
+    body.prompt.trim().length > 0 && body.prompt.length <= 30000 &&
+    body.privacyShieldApproved === true;
+
+  if (!isUiTranslation && !isSavedResultTranslation && !isAnalysis) {
+    return res.status(400).json({ error: "Invalid translation request." });
   }
 
   try {
