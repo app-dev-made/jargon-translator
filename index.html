@@ -1154,7 +1154,16 @@ function setLang(code) {
   localStorage.setItem('ee_lang', code);
   EE_CORE.info('LANG', 'Language set to ' + code);
   applyI18n();
-  if (currentAnalysis && document.getElementById("screen-result")?.classList.contains("active")) renderResult(currentAnalysis);
+  if (currentAnalysis && document.getElementById("screen-result")?.classList.contains("active")) {
+    if (currentAnalysis.id) {
+      try {
+        const saved = JSON.parse(localStorage.getItem("jl_history") || "[]").find(item => item.id === currentAnalysis.id);
+        const cached = saved && saved.translatedVersions && saved.translatedVersions[code];
+        if (cached) currentAnalysis = { ...saved, ...cached, lang: code };
+      } catch (_) {}
+    }
+    renderResult(currentAnalysis);
+  }
   ensureTranslations(code);
 }
 function initLanguage() {
@@ -2034,7 +2043,7 @@ async function translateCurrentSavedResult() {
   if (!currentAnalysis) return;
   const target = getLang();
   const targetName = LANGUAGES[target]?.name;
-  if (!targetName || target === "en") return;
+  if (!targetName) return;
   const source = LANGUAGES[currentAnalysis.lang] ? currentAnalysis.lang : "en";
   const sourceName = LANGUAGES[source].name;
   const disclosure = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
