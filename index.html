@@ -2089,6 +2089,7 @@ async function translateCurrentSavedResult() {
     showToast(tx("Saved result translated."));
   } catch (error) {
     EE_CORE.error("LANG","Saved result translation failed",error.message);
+    if (button) { button.disabled = false; button.textContent = tx("Translate saved result"); }
     showToast(tx("Could not translate this saved result."));
   }
 }
