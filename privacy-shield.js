@@ -6,6 +6,31 @@
   let customPhrases = [];
   let manualRedactions = [];
   let readyToSend = false;
+
+  const privacyStatusTranslations = {
+    "{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.": {
+      hi: "{count} संभावित आइटम मिले। ध्यान से जाँचें; पहचान की गारंटी नहीं है।",
+      zh: "当前文本中检测到 {count} 个可能项目。请仔细检查；检测结果并非保证。",
+      te: "ప్రస్తుతం చూపిన వచనంలో {count} అంశాలు ఉండవచ్చని గుర్తించాం. జాగ్రత్తగా సమీక్షించండి; గుర్తింపు హామీ కాదు.",
+      ko: "현재 표시된 텍스트에서 항목 {count}개가 감지되었습니다. 주의 깊게 검토하세요. 감지가 항상 정확한 것은 아닙니다.",
+      es: "Se detectaron {count} posibles elementos en el texto mostrado. Revísalos con cuidado; la detección no está garantizada.",
+      ja: "表示中の文章から {count} 件の候補が検出されました。検出は保証されないため、注意して確認してください."
+    },
+    "{count} possible personal-information item(s) found so far. Review them before sending.": {
+      hi: "अब तक व्यक्तिगत जानकारी के {count} संभावित आइटम मिले हैं। भेजने से पहले उनकी जाँच करें。",
+      zh: "目前发现 {count} 项可能的个人信息。发送前请检查。",
+      te: "ఇప్పటివరకు {count} వ్యక్తిగత సమాచారం అంశాలు ఉండవచ్చు. పంపే ముందు వాటిని పరిశీలించండి.",
+      ko: "현재까지 개인 정보로 보이는 항목 {count}개가 발견되었습니다. 보내기 전에 확인하세요.",
+      es: "Se encontraron {count} posibles elementos de información personal. Revísalos antes de enviar.",
+      ja: "個人情報の可能性がある項目が {count} 件見つかりました。送信前に確認してください."
+    }
+  };
+  function translatePrivacyStatus(template, count) {
+    const lang = typeof getLang === "function" ? getLang() : "en";
+    const translated = privacyStatusTranslations[template]?.[lang] || (typeof tx === "function" ? tx(template) : template);
+    return translated.replace("{count}", String(count));
+  }
+
   const types = {
     email: "Email address", phone: "Phone number", ssn: "Social Security number",
     payment: "Payment card number", person: "Person name", address: "Street address",
@@ -290,7 +315,7 @@
       list.append(label);
     });
     document.getElementById("privacy-scan-summary").textContent =
-      tx("{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.").replace("{count}", detections.length);
+      translatePrivacyStatus("{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.", detections.length);
     const override = document.getElementById("privacy-false-positive-confirm");
     override.checked = false;
     override.closest(".privacy-override").hidden = !detections.some(d => !d.selected);
@@ -326,7 +351,7 @@
     status.hidden = false;
     status.className = found.length ? "paste-privacy-status has-findings" : "paste-privacy-status is-ready";
     status.textContent = found.length
-      ? tx("{count} possible personal-information item(s) found so far. Review them before sending.").replace("{count}", found.length)
+      ? translatePrivacyStatus("{count} possible personal-information item(s) found so far. Review them before sending.", found.length)
       : tx("Looks good so far: no common identifier patterns found. This is not a guarantee—review the text carefully.");
   }
 
