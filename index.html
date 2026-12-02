@@ -995,6 +995,9 @@ const I18N = {
   "No {language} voice found. Add one in your phone's text-to-speech settings.": ["{language} की आवाज़ नहीं मिली। अपने फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में आवाज़ जोड़ें।","未找到{language}语音。请在手机的文字转语音设置中添加语音。","{language} వాయిస్ కనబడలేదు. మీ ఫోన్ టెక్స్ట్-టు-స్పీచ్ సెట్టింగ్‌లలో వాయిస్‌ను జోడించండి.","{language} 음성을 찾을 수 없습니다. 휴대전화의 텍스트 음성 변환 설정에서 음성을 추가하세요.","No se encontró una voz en {language}. Añádela en los ajustes de texto a voz de tu teléfono.","{language} の音声が見つかりません。スマートフォンの読み上げ設定で音声を追加してください。"],
   "Something unexpected happened ({message}). Your data is safe — tap Restart to continue.": ["कुछ अनपेक्षित हुआ ({message})। आपका डेटा सुरक्षित है — जारी रखने के लिए Restart दबाएँ।","发生了意外情况（{message}）。您的数据安全无虞 — 点击“重启”继续。","అనుకోని సమస్య ఎదురైంది ({message}). మీ డేటా సురక్షితం — కొనసాగించడానికి Restart నొక్కండి.","예기치 않은 문제가 발생했습니다({message}). 데이터는 안전합니다. 계속하려면 다시 시작을 누르세요.","Ocurrió algo inesperado ({message}). Tus datos están seguros. Pulsa Reiniciar para continuar.","予期しない問題が発生しました（{message}）。データは安全です。続けるには「再起動」を押してください。"],
   "FILE UPLOADS PAUSED": ["फ़ाइल अपलोड अभी उपलब्ध नहीं","文件上传已暂停","ఫైల్ అప్‌లోడ్‌లు నిలిపివేయబడ్డాయి","파일 업로드 일시 중지","CARGA DE ARCHIVOS EN PAUSA","ファイルのアップロードを一時停止中"],
+  "No logs yet.": ["अभी कोई लॉग नहीं है।","目前没有日志。","ఇంకా లాగ్‌లు లేవు.","아직 로그가 없습니다.","Aún no hay registros.","ログはまだありません。"],
+  "Button error": ["बटन में त्रुटि","按钮错误","బటన్ లోపం","버튼 오류","Error del botón","ボタンのエラー"],
+  "Error: currentAnalysis data is missing!": ["त्रुटि: वर्तमान विश्लेषण का डेटा उपलब्ध नहीं है!","错误：当前分析数据缺失！","లోపం: ప్రస్తుత విశ్లేషణ డేటా లేదు!","오류: 현재 분석 데이터가 없습니다!","Error: faltan los datos del análisis actual.","エラー：現在の分析データがありません！"],
 };
 // Critical privacy and paste dialogs use bundled translations so they work without a server API key.
 const PRIVACY_SHIELD_I18N = {
@@ -1454,7 +1457,7 @@ window.onerror = function(message, source, lineno, colno, error) {
   EE_CORE.error('CRASH', `Uncaught: ${message}`, { source, lineno, colno });
   const msgEl = document.getElementById('error-boundary-msg');
     if (msgEl) {
-        msgEl.textContent = tx('Something unexpected happened ({message}). Your data is safe — tap Restart to continue.').replace('{message}', String(message));
+        msgEl.textContent = tx('Something unexpected happened ({message}). Your data is safe — tap {restart} to continue.').replace('{message}', String(message)).replace('{restart}', tx('Restart App'));
     }
     const boundaryEl = document.getElementById('error-boundary');
     if (boundaryEl) {
@@ -1890,7 +1893,7 @@ async function runAnalysis(input) {
   } catch(e) {
     EE_CORE.error('ANALYSIS', 'Analysis failed', e.message);
     if (input.privacyShield) {
-      showToast('⚠️ Analysis failed: ' + String(e.message || 'Unknown error').slice(0, 110), 6500);
+      showToast('⚠️ ' + tx('Analysis failed') + ': ' + String(e.message || 'Unknown error').slice(0, 110), 6500);
       showScreen('capture');
       document.getElementById('nav-result')?.classList.remove('active');
       document.getElementById('nav-scan')?.classList.add('active');
