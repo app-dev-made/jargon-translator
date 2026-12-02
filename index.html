@@ -2322,14 +2322,18 @@ function renderHistory() {
     applyI18n();
     return;
   }
-  el.innerHTML = history.map(h => `
+  el.innerHTML = history.map(h => {
+    const localized = h.translatedVersions && h.translatedVersions[getLang()];
+    const preview = localized || h;
+    return `
     <div class="history-item" onclick="loadHistoryItem(${h.id})" role="button" tabindex="0"
          onkeydown="if(event.key==='Enter')loadHistoryItem(${h.id})">
       <button class="history-del" onclick="event.stopPropagation();deleteHistoryItem(${h.id})" aria-label="${escHtml(tx('Delete'))}">✕</button>
-      <h4>${escHtml(h.emoji || '📋')} ${escHtml(h.headline || h.label || tx('Analysis'))}</h4>
-      <p>${escHtml(h.bottomLine || tx('Tap to view details'))}</p>
+      <h4>${escHtml(h.emoji || '📋')} ${escHtml(preview.headline || h.label || tx('Analysis'))}</h4>
+      <p>${escHtml(preview.bottomLine || tx('Tap to view details'))}</p>
       <div class="history-date">${new Date(h.date).toLocaleDateString(({hi:'hi-IN',zh:'zh-CN',te:'te-IN',ko:'ko-KR',es:'es-ES',ja:'ja-JP'})[getLang()] || undefined, {month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   applyI18n();
 }
 
