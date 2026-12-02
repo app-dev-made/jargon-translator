@@ -1,15 +1,17 @@
 
-const CACHE_NAME = 'easyenglish-v14';
+const CACHE_NAME = 'easyenglish-v15';
+const APP_BASE = new URL(".", self.location.href);
 const STATIC_ASSETS = [
-  '/jargon-translator/',
-  '/jargon-translator/index.html',
-  '/jargon-translator/manifest.json',
-  '/jargon-translator/icons/icon-192x192.png',
-  '/jargon-translator/icons/icon-512x512.png',
-  '/jargon-translator/icons/maskable-icon-512x512.png',
-  '/jargon-translator/screenshots/mobile-home.png',
-  '/jargon-translator/screenshots/desktop-home.png'
-];
+  "",
+  "index.html",
+  "manifest.json",
+  "icons/icon-192x192.png",
+  "icons/icon-512x512.png",
+  "icons/maskable-icon-512x512.png",
+  "screenshots/mobile-home.png",
+  "screenshots/desktop-home.png",
+  "privacy-shield.js"
+].map(path => new URL(path, APP_BASE).toString());
 
 // 1. Install - Immediate Control
 self.addEventListener('install', (event) => {
@@ -39,8 +41,10 @@ self.addEventListener('activate', (event) => {
 // 3. Fetch - High-Performance Strategy
 // --- ENHANCED FETCH STRATEGY ---
 self.addEventListener('fetch', (event) => {
-  // We only want to handle standard GET requests
+  // Cache only same-origin page assets, never API or third-party responses.
   if (event.request.method !== 'GET') return;
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith(new URL("api/", APP_BASE).pathname)) return;
 
   event.respondWith(
     (async () => {
