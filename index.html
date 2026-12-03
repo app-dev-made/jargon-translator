@@ -1543,12 +1543,26 @@ function promptInstall() {
 (function handleStartupParams() {
   const params = new URLSearchParams(location.search);
   const action = params.get('action');
-  const text   = params.get('text');
-  if (text)              { setTimeout(() => { document.getElementById('paste-text').value = decodeURIComponent(text); openPasteModal(); }, 500); }
-  if (action === 'scan') { setTimeout(triggerCamera, 500); }
-  if (action === 'paste'){ setTimeout(openPasteModal, 500); }
-  if (action === 'history') { setTimeout(() => navTo('history','nav-history'), 300); }
-  EE_CORE.info('STARTUP', 'App initialized', { action, hasText: !!text });
+  const sharedTitle = params.get('title') || '';
+  const sharedText = params.get('text') || '';
+  const sharedUrl = params.get('url') || '';
+  const sharedContent = [sharedTitle, sharedText, sharedUrl].filter(Boolean).join('\\n\\n');
+  if (sharedContent) {
+    setTimeout(() => {
+      openPasteModal();
+      const input = document.getElementById('paste-text');
+      if (input) {
+        input.value = sharedContent;
+        window.updateWordCount?.(input);
+        window.updatePastePrivacyStatus?.(sharedContent);
+      }
+    }, 500);
+  } else if (action === 'paste') {
+    setTimeout(openPasteModal, 500);
+  }
+  if (action === 'scan') setTimeout(triggerCamera, 500);
+  if (action === 'history') setTimeout(() => navTo('history','nav-history'), 300);
+  EE_CORE.info('STARTUP', 'App initialized', { action, hasSharedContent: !!sharedContent });
 })();
 
 // ═══════════════════════════════════════════════════════════
