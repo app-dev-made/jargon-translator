@@ -1356,7 +1356,7 @@ const EE_CORE = {
       if (apiKeyInput) apiKeyInput.value = '';
       updateApiStatus();
       haptic.warning();
-      showToast('🔒 All your data has been completely deleted.');
+      showToast('🔒 EasyEnglish data stored on this device has been cleared.');
       navTo('capture', 'nav-scan');
       // Do not write a new diagnostic entry after the user explicitly wiped logs.
     } catch(e) {
