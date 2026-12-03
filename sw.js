@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'easyenglish-v15';
+const CACHE_NAME = 'easyenglish-v16';
 const APP_BASE = new URL(".", self.location.href);
 const STATIC_ASSETS = [
   "",
@@ -10,7 +10,8 @@ const STATIC_ASSETS = [
   "icons/maskable-icon-512x512.png",
   "screenshots/mobile-home.png",
   "screenshots/desktop-home.png",
-  "privacy-shield.js"
+  "privacy-shield.js",
+  "privacy-shield.css"
 ].map(path => new URL(path, APP_BASE).toString());
 
 // 1. Install - Immediate Control
@@ -67,7 +68,7 @@ self.addEventListener('fetch', (event) => {
 
         // 4. OFFLINE FALLBACK: If both fail and user is navigating, show the app
         if (event.request.mode === 'navigate') {
-          const fallback = await cache.match('/jargon-translator/index.html');
+          const fallback = await cache.match(new URL('index.html', APP_BASE).toString());
           return fallback;
         }
       }
@@ -86,8 +87,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification('EasyEnglish AI', {
       body: data,
-      icon: '/jargon-translator/icons/icon-192x192.png',
-      badge: '/jargon-translator/icons/icon-72x72.png'
+      icon: new URL('icons/icon-192x192.png', APP_BASE).toString(),
+      badge: new URL('icons/icon-72x72.png', APP_BASE).toString()
     })
   );
 });
