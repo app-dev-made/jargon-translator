@@ -2179,6 +2179,13 @@ async function translateCurrentSavedResult() {
 }
 
 function renderResult(r) {
+  try {
+    r = validateAnalysisResult(r);
+  } catch (error) {
+    EE_CORE.error('RENDER', 'Rejected malformed saved or AI result', error.message);
+    showToast(tx('Could not display this analysis. Please run it again.'));
+    return;
+  }
   stopReadAloud();
   EE_CORE.info('RENDER', 'Rendering results to UI');
   const confScore   = r.confidenceScore || 80;
@@ -2428,7 +2435,10 @@ function saveToHistory(analysis) {
 }
 
 function renderHistory() {
-  const history = JSON.parse(localStorage.getItem('jl_history') || '[]');
+  const storedHistory = JSON.parse(localStorage.getItem('jl_history') || '[]');
+  const history = Array.isArray(storedHistory)
+    ? storedHistory.filter(item => item && Number.isSafeInteger(item.id) && item.id > 0)
+    : [];
   const el = document.getElementById('history-list');
   if (!history.length) {
     el.innerHTML = '<div class="history-empty">📭<br/><br/>' + escHtml(tx('No analyses yet.')) + '<br/>' + escHtml(tx('Scan your first document to get started!')) + '</div>';
