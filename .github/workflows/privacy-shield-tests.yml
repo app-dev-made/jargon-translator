@@ -1,6 +1,7 @@
 name: Privacy Shield regression tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - privacy-shield-dev
@@ -15,5 +16,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: node --test tests/privacy-shield.test.cjs
