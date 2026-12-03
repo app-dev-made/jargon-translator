@@ -5,6 +5,7 @@ const STATIC_ASSETS = [
   "",
   "index.html",
   "manifest.json",
+  "icons/icon-72x72.png",
   "icons/icon-192x192.png",
   "icons/icon-512x512.png",
   "icons/maskable-icon-512x512.png",
@@ -56,10 +57,14 @@ self.addEventListener('fetch', (event) => {
         const networkResponse = await fetch(event.request);
         
         // 2. If it's a successful response, save a copy in the cache for next time
-        if (networkResponse.status === 200) {
-          cache.put(event.request, networkResponse.clone());
+        if (networkResponse.status === 200 && networkResponse.type !== 'opaque') {
+          try {
+            await cache.put(event.request, networkResponse.clone());
+          } catch (cacheError) {
+            console.warn('[Service Worker] Could not update cache:', cacheError);
+          }
         }
-        
+
         return networkResponse;
       } catch (error) {
         // 3. NETWORK FAILED: Try to serve from cache
@@ -69,7 +74,11 @@ self.addEventListener('fetch', (event) => {
         // 4. OFFLINE FALLBACK: If both fail and user is navigating, show the app
         if (event.request.mode === 'navigate') {
           const fallback = await cache.match(new URL('index.html', APP_BASE).toString());
-          return fallback;
+          if (fallback) return fallback;
+          return new Response('EasyEnglish is not available offline yet. Connect to the internet and reload once.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+          });
         }
       }
     })()
