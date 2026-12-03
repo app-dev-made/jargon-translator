@@ -1343,6 +1343,10 @@ const EE_CORE = {
       if (pt) pt.value = '';
       const resultScreen = document.getElementById('screen-result');
       if (resultScreen) resultScreen.replaceChildren();
+      const historyList = document.getElementById('history-list');
+      if (historyList) historyList.replaceChildren();
+      const logViewer = document.getElementById('log-viewer');
+      if (logViewer) logViewer.replaceChildren();
       const apiKeyInput = document.getElementById('api-key-input');
       if (apiKeyInput) apiKeyInput.value = '';
       updateApiStatus();
