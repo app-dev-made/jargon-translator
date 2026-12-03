@@ -264,23 +264,38 @@
     window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, countWords };
   }
 
+  function replaceWholePhrase(text, phrase, replacement) {
+    const escaped = String(phrase || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (!escaped) return String(text || "");
+    const pattern = new RegExp("(?<![\\p{L}\\p{N}_])" + escaped + "(?![\\p{L}\\p{N}_])", "giu");
+    return String(text || "").replace(pattern, replacement);
+  }
+
   function renderDetectionChecklist() {
     const list = document.getElementById("privacy-detections");
     list.replaceChildren();
-    detections.forEach(function (d, i) {
+    const grouped = new Map();
+    detections.forEach(function (d, index) {
+      const key = (d.manual ? "manual:" : String(d.type) + ":") + String(d.value).toLocaleLowerCase();
+      if (!grouped.has(key)) grouped.set(key, { item: d, indices: [] });
+      grouped.get(key).indices.push(index);
+    });
+    grouped.forEach(function (group) {
+      const item = group.item;
       const label = document.createElement("label");
       label.className = "privacy-detection";
       const cb = document.createElement("input");
       cb.type = "checkbox";
-      cb.checked = d.selected !== false;
+      cb.checked = group.indices.every(index => detections[index].selected !== false);
       cb.addEventListener("change", function () {
-        detections[i].selected = cb.checked;
-        if (detections[i].manual) {
-          const item = detections[i];
+        group.indices.forEach(index => { detections[index].selected = cb.checked; });
+        if (item.manual) {
           if (cb.checked) {
             const result = redactCustomPhrase(previewField.value, item.value);
-            if (!result.count) { cb.checked = false; item.selected = false; }
-            else {
+            if (!result.count) {
+              cb.checked = false;
+              group.indices.forEach(index => { detections[index].selected = false; });
+            } else {
               previewField.value = result.text;
               item.placeholder = result.placeholder;
               if (!customPhrases.some(value => value.toLocaleLowerCase() === item.value.toLocaleLowerCase())) customPhrases.push(item.value);
@@ -289,15 +304,10 @@
             previewField.value = previewField.value.split(item.placeholder).join(item.value);
             customPhrases = customPhrases.filter(value => value.toLocaleLowerCase() !== item.value.toLocaleLowerCase());
           }
-        } else {
-          const item = detections[i];
-          if (item.placeholder && cb.checked) {
-            const position = previewField.value.indexOf(item.value);
-            if (position !== -1) previewField.value = previewField.value.slice(0, position) + item.placeholder + previewField.value.slice(position + item.value.length);
-          } else if (item.placeholder && !cb.checked) {
-            const position = previewField.value.indexOf(item.placeholder);
-            if (position !== -1) previewField.value = previewField.value.slice(0, position) + item.value + previewField.value.slice(position + item.placeholder.length);
-          }
+        } else if (item.placeholder) {
+          previewField.value = cb.checked
+            ? replaceWholePhrase(previewField.value, item.value, item.placeholder)
+            : previewField.value.split(item.placeholder).join(item.value);
         }
         readyToSend = false;
         const approveButton = document.getElementById("privacy-approve");
@@ -306,11 +316,11 @@
         setReviewStatus(tx("Your review selections changed. Review the full text, then select Check to run the final scan."), false);
         const override = document.getElementById("privacy-false-positive-confirm");
         override.checked = false;
-        override.closest(".privacy-override").hidden = !detections.some(item => !item.selected);
+        override.closest(".privacy-override").hidden = !detections.some(detection => !detection.selected);
       });
       const text = document.createElement("span");
       text.className = "privacy-detection-value";
-      text.textContent = d.manual ? tx("Your requested redaction: ") + d.value : tx(types[d.type]) + ": " + d.value;
+      text.textContent = item.manual ? tx("Your requested redaction: ") + item.value : tx(types[item.type]) + ": " + item.value;
       label.append(cb, text);
       list.append(label);
     });
