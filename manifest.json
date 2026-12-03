@@ -69,13 +69,6 @@
   ],
   "shortcuts": [
     {
-      "name": "Scan Document",
-      "short_name": "Scan",
-      "description": "Scan physical documents using AI Vision",
-      "url": "./index.html?action=scan",
-      "icons": [{ "src": "./icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
       "name": "Paste Jargon",
       "short_name": "Paste",
       "description": "Instantly translate clipboard text",
@@ -88,16 +81,6 @@
       "description": "Access your previous translations",
       "url": "./index.html?action=history",
       "icons": [{ "src": "./icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
-    }
-  ],
-  "file_handlers": [
-    {
-      "action": "./index.html",
-      "accept": {
-        "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-        "application/pdf": [".pdf"],
-        "text/plain": [".txt"]
-      }
     }
   ],
   "share_target": {
