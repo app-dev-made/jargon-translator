@@ -1550,7 +1550,8 @@ function promptInstall() {
   const sharedTitle = params.get('title') || '';
   const sharedText = params.get('text') || '';
   const sharedUrl = params.get('url') || '';
-  const sharedContent = [sharedTitle, sharedText, sharedUrl].filter(Boolean).join('\\n\\n');
+  const sharedQuery = params.get('query') || '';
+  const sharedContent = [sharedTitle, sharedText, sharedUrl, sharedQuery].filter(Boolean).join('\\n\\n');
   if (sharedContent) {
     setTimeout(() => {
       openPasteModal();
