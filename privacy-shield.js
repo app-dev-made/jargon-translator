@@ -432,6 +432,12 @@
     if (summary) summary.textContent = "";
     const status = document.getElementById("privacy-review-status");
     if (status) status.textContent = "";
+    const pasteStatus = document.getElementById("paste-privacy-status");
+    if (pasteStatus) {
+      pasteStatus.textContent = "";
+      pasteStatus.hidden = true;
+      pasteStatus.className = "paste-privacy-status";
+    }
     const customStatus = document.getElementById("privacy-custom-status");
     if (customStatus) { customStatus.textContent = ""; customStatus.hidden = true; }
     const reviewModal = document.getElementById("privacy-review-modal");
