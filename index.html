@@ -1338,9 +1338,13 @@ const EE_CORE = {
       sessionStorage.removeItem('ee_draft');
       this.logs = [];
       currentAnalysis = null;
+      if (typeof window.clearPrivacyShieldState === 'function') window.clearPrivacyShieldState();
       const pt = document.getElementById('paste-text');
       if (pt) pt.value = '';
-      document.getElementById('api-key-input').value = '';
+      const resultScreen = document.getElementById('screen-result');
+      if (resultScreen) resultScreen.replaceChildren();
+      const apiKeyInput = document.getElementById('api-key-input');
+      if (apiKeyInput) apiKeyInput.value = '';
       updateApiStatus();
       haptic.warning();
       showToast('🔒 All your data has been completely deleted.');
@@ -2121,7 +2125,7 @@ function renderResult(r) {
   el.innerHTML = `
     ${savedTranslationBanner(r)}
     <div class="result-headline fade-in">
-      <div class="emoji">${r.emoji || '📋'}</div>
+      <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
       <h2>${escHtml(r.headline)}</h2>
       <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
       <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:12px" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
@@ -2347,9 +2351,13 @@ function startOver() {
 function saveToHistory(analysis) {
   try {
     const history = JSON.parse(localStorage.getItem('jl_history') || '[]');
-    history.unshift({ ...analysis, id: Date.now() });
+    let id = analysis.id || Date.now();
+    while (history.some(item => item.id === id)) id += 1;
+    const savedAnalysis = { ...analysis, id };
+    history.unshift(savedAnalysis);
     if (history.length > 50) history.splice(50);
     localStorage.setItem('jl_history', JSON.stringify(history));
+    analysis.id = id;
     EE_CORE.info('HISTORY', `Saved. Total: ${history.length}`);
   } catch(e) {
     EE_CORE.error('HISTORY', 'Save failed — storage may be full', e.message);
