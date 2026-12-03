@@ -1335,7 +1335,8 @@ const EE_CORE = {
       const wipeKeys = ['jl_api_key','jl_history','jl_demo_mode','history-toggle','jl_bookmarks','simple-word-mode','image-auto-enhance','haptic-feedback','app-theme','ee_lang'];
       wipeKeys.forEach(k => localStorage.removeItem(k));
       Object.keys(localStorage).filter(k => k.startsWith('ee_i18n_v2_')).forEach(k => localStorage.removeItem(k));
-      sessionStorage.removeItem('ee_draft');
+      Object.keys(sessionStorage).filter(k => k.startsWith('ee_')).forEach(k => sessionStorage.removeItem(k));
+      if (typeof eeMem !== 'undefined') Object.keys(eeMem).forEach(k => delete eeMem[k]);
       this.logs = [];
       currentAnalysis = null;
       if (typeof window.clearPrivacyShieldState === 'function') window.clearPrivacyShieldState();
@@ -1347,6 +1348,10 @@ const EE_CORE = {
       if (historyList) historyList.replaceChildren();
       const logViewer = document.getElementById('log-viewer');
       if (logViewer) logViewer.replaceChildren();
+      const draftText = document.getElementById('draft-text');
+      if (draftText) draftText.textContent = '';
+      const draftModal = document.getElementById('draft-modal');
+      if (draftModal) draftModal.classList.remove('open');
       const apiKeyInput = document.getElementById('api-key-input');
       if (apiKeyInput) apiKeyInput.value = '';
       updateApiStatus();
