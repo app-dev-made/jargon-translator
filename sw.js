@@ -75,12 +75,6 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-// 4. Background Sync for offline recovery
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-translations') {
-    event.waitUntil(console.log('[Service Worker] Syncing pending translations...'));
-  }
-});
 // 5. Push Notification Listener
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.text() : 'New translation ready!';
@@ -91,4 +85,15 @@ self.addEventListener('push', (event) => {
       badge: new URL('icons/icon-72x72.png', APP_BASE).toString()
     })
   );
+});
+
+// Open or focus EasyEnglish when the user selects a notification.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const appWindow = windows.find(client => client.url.startsWith(APP_BASE.origin + APP_BASE.pathname));
+    if (appWindow) return appWindow.focus();
+    return self.clients.openWindow(new URL('index.html', APP_BASE).toString());
+  })());
 });
