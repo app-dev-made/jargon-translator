@@ -1353,7 +1353,7 @@ const EE_CORE = {
       haptic.warning();
       showToast('🔒 All your data has been completely deleted.');
       navTo('capture', 'nav-scan');
-      this.info('PRIVACY', 'Wipe complete');
+      // Do not write a new diagnostic entry after the user explicitly wiped logs.
     } catch(e) {
       this.error('PRIVACY', 'Wipe error', e.message);
     }
