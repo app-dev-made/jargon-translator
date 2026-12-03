@@ -400,6 +400,36 @@
     pasteInput.focus();
   });
   const previewField = document.getElementById("privacy-redacted-preview");
+
+  // Clear all transient Privacy Shield state and visible text when the user wipes data.
+  window.clearPrivacyShieldState = function () {
+    sourceText = "";
+    detections = [];
+    customPhrases = [];
+    manualRedactions = [];
+    readyToSend = false;
+    previewField.value = "";
+    const pasteInput = document.getElementById("paste-text");
+    if (pasteInput) {
+      pasteInput.value = "";
+      window.updateWordCount(pasteInput);
+    }
+    const phraseInput = document.getElementById("privacy-custom-phrase");
+    if (phraseInput) phraseInput.value = "";
+    const list = document.getElementById("privacy-detections");
+    if (list) list.replaceChildren();
+    const summary = document.getElementById("privacy-scan-summary");
+    if (summary) summary.textContent = "";
+    const status = document.getElementById("privacy-review-status");
+    if (status) status.textContent = "";
+    const customStatus = document.getElementById("privacy-custom-status");
+    if (customStatus) { customStatus.textContent = ""; customStatus.hidden = true; }
+    const reviewModal = document.getElementById("privacy-review-modal");
+    if (reviewModal) reviewModal.classList.remove("open");
+    const pasteModal = document.getElementById("paste-modal");
+    if (pasteModal) pasteModal.classList.remove("open");
+    clearInlineReviewError();
+  };
   document.getElementById("privacy-custom-add").addEventListener("click", function () {
     const input = document.getElementById("privacy-custom-phrase");
     const status = document.getElementById("privacy-custom-status");
