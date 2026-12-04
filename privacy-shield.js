@@ -34,7 +34,7 @@
   const types = {
     email: "Email address", phone: "Phone number", ssn: "Social Security number",
     payment: "Payment card number", person: "Person name", address: "Street address",
-    dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase"
+    dob: "Date of birth", account: "Account or routing number", location: "City, state, or country", custom: "Custom phrase"
   };
 
   function countWords(text) { return String(text || "").trim().split(/\s+/).filter(Boolean).length; }
@@ -48,6 +48,9 @@
       ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
       // Detect street names when a sentence explicitly describes where someone lives, works, or is located, even without a street number.
       ["address", /\b(?:live|lives|living|reside|resides|residing|located|work|works|working|stay|staying|office\s+is|home\s+is)\s+(?:right\s+)?(?:on|near|at)\s+(?:the\s+)?((?:[A-Z0-9][\w.'-]*\s+){0,4}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln))\b/gi],
+      // Contextual geographic detection: deliberately limited to a maintained list
+      // of common place names to avoid treating every capitalized phrase as a location.
+      ["location", /\\b(?:live|lives|living|reside|resides|residing|grew\\s+up|born|based|located|work|works|working|study|studies|studying|attend|attends|attending|travel(?:ed|ling)?|moved|move|moving|from)\\s+(?:in|at|to|from)\\s+(?:the\\s+)?(San\\s+Jose|San\\s+Francisco|Los\\s+Angeles|New\\s+York(?:\\s+City)?|Chicago|Houston|Phoenix|Philadelphia|San\\s+Diego|Dallas|Austin|San\\s+Antonio|San\\s+Mateo|Oakland|Seattle|Portland|Boston|Miami|Atlanta|Denver|Las\\s+Vegas|Washington(?:,\\s*D\\.?C\\.?)?|London|Paris|Tokyo|Beijing|Shanghai|Hong\\s+Kong|Mumbai|Delhi|Bengaluru|Hyderabad|Singapore|Toronto|Vancouver|Montreal|Sydney|Melbourne|Auckland|Dublin|Berlin|Rome|Madrid|Barcelona|Amsterdam|Seoul|Mexico\\s+City|Dubai|Cairo|Johannesburg|California|Texas|New\\s+York|Florida|Illinois|Washington|Oregon|Arizona|Nevada|Colorado|Massachusetts|Georgia|Alaska|Hawaii|United\\s+States|United\\s+Kingdom|Canada|Mexico|India|China|Japan|South\\s+Korea|Australia|New\\s+Zealand|France|Germany|Italy|Spain|Ireland|Singapore|Brazil|South\\s+Africa)\\b/gi],
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{5,19}\b/gi],
       ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
@@ -161,7 +164,7 @@
       const key = d.type + ":" + d.value.toLowerCase();
       if (!placeholders[key]) {
         counts[d.type] = (counts[d.type] || 0) + 1;
-        const labels = { person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS", ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", custom: "CUSTOM" };
+        const labels = { person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS", location: "LOCATION", ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", custom: "CUSTOM" };
         placeholders[key] = "[" + (labels[d.type] || "PERSONAL_INFO") + "_" + counts[d.type] + "]";
       }
       d.placeholder = placeholders[key];
