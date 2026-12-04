@@ -282,6 +282,16 @@ test("does not flag street names mentioned without a personal-location context",
     "Wall Street is mentioned in the report.",
     "The meeting is on Monday."
   ]) {
-    assert.equal(scan(text).filter(item => item.type === "address").length, 0, "unexpected street detection in: " + text);
+    const matches = scan(text);
+    assert.equal(matches.filter(item => item.type === "address" || item.type === "person").length, 0, "unexpected street/person detection in: " + text);
   }
+});
+
+
+test("classifies Wall Street as an address only in personal-location context", () => {
+  const personal = scan("My name is Alex Rivera and I live on Wall Street.");
+  assert.ok(personal.some(item => item.type === "address" && item.value === "Wall Street"));
+  assert.equal(personal.some(item => item.type === "person" && item.value === "Wall Street"), false);
+  const general = scan("I read an article about Wall Street.");
+  assert.equal(general.some(item => item.value === "Wall Street"), false);
 });
