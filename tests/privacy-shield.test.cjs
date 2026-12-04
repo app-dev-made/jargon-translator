@@ -264,3 +264,24 @@ test("does not treat a lowercase ordinary sentence as a standalone name", () => 
   const text = "the meeting starts tomorrow. please bring the printed notes.";
   assert.equal(scan(text).filter(item => item.type === "person").length, 0);
 });
+
+test("detects standalone street names in explicit residence and location phrases", () => {
+  for (const text of [
+    "My name is Alex Rivera and I live on Wall Street.",
+    "My office is on Market Street.",
+    "I work near Oak Avenue.",
+    "We are located at Pine Road."
+  ]) {
+    assert.ok(scan(text).some(item => item.type === "address" && /(?:Street|St|Avenue|Ave|Road)$/i.test(item.value)), "missed street in: " + text);
+  }
+});
+
+test("does not flag street names mentioned without a personal-location context", () => {
+  for (const text of [
+    "The article discusses Wall Street.",
+    "Wall Street is mentioned in the report.",
+    "The meeting is on Monday."
+  ]) {
+    assert.equal(scan(text).filter(item => item.type === "address").length, 0, "unexpected street detection in: " + text);
+  }
+});
