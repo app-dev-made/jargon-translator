@@ -109,7 +109,7 @@
     });
     // Street-name phrases are locations, not person names. Keep the address
     // rule responsible for them, and only when personal-location context exists.
-    const streetSuffix = /\\b(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)$/i;
+    const streetSuffix = /\b(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)$/i;
     const filtered = found.filter(item => !(item.type === "person" && streetSuffix.test(item.value.trim())));
     filtered.sort((a,b) => a.start - b.start || b.end - a.end);
     const unique = filtered.filter((item, i, all) =>
