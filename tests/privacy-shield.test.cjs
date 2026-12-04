@@ -295,3 +295,26 @@ test("classifies Wall Street as an address only in personal-location context", (
   const general = scan("I read an article about Wall Street.");
   assert.equal(general.some(item => item.value === "Wall Street"), false);
 });
+
+
+test("detects city, state, and country only in personal-location context", () => {
+  for (const [text, expected] of [
+    ["I live in San Jose.", "San Jose"],
+    ["I grew up in Chicago.", "Chicago"],
+    ["I am based in California.", "California"],
+    ["I moved to Canada.", "Canada"]
+  ]) {
+    assert.ok(scan(text).some(item => item.type === "location" && item.value === expected), "missed location in: " + text);
+  }
+});
+
+test("does not flag cities, states, or countries in general discussion", () => {
+  for (const text of [
+    "San Jose has great weather.",
+    "I read an article about New York.",
+    "California has many national parks.",
+    "The report compares Canada and Mexico."
+  ]) {
+    assert.equal(scan(text).filter(item => item.type === "location").length, 0, "unexpected location detection in: " + text);
+  }
+});
