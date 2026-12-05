@@ -215,7 +215,15 @@ body.dark-mode {
     .proc-step:not(.done):not(.active) .step-icon::after { content:'⬜'; }
     /* ── SCREEN 3: CLARITY DASHBOARD ── */
     #screen-result { gap:16px; padding-bottom:110px; }
-    .result-headline {
+    .redaction-key-panel{margin:14px 0;padding:14px;border:1px solid var(--border-color,rgba(120,140,160,.35));border-radius:14px;background:var(--card-bg,rgba(120,140,160,.07))}
+.redaction-key-panel summary{cursor:pointer;font-weight:750}
+.redaction-key-panel>p,.redaction-key-panel>small{display:block;color:var(--text-secondary,#667085);margin:9px 0;font-size:.88rem}
+.redaction-key-list{display:grid;gap:8px;margin:12px 0}
+.redaction-key-row{display:grid;grid-template-columns:auto minmax(90px,.6fr) minmax(0,1.4fr);gap:9px;align-items:center;padding:9px;border-radius:9px;background:rgba(120,140,160,.09);overflow-wrap:anywhere}
+.redaction-key-placeholder{font-weight:800;font-size:.85rem}
+.redaction-key-type{font-size:.8rem;color:var(--text-secondary,#667085)}
+@media(max-width:480px){.redaction-key-row{grid-template-columns:1fr 1fr}.redaction-key-row strong{grid-column:1/-1}}
+.result-headline {
       background:linear-gradient(135deg, rgba(108,99,255,.2), rgba(0,212,170,.15));
       border:1px solid var(--border); border-radius:var(--radius);
       padding:20px; text-align:center;
@@ -891,7 +899,7 @@ const I18N = {
   "Red Flags — Watch Out For These": ["चेतावनी के संकेत — ध्यान दें","风险提示 — 请留意","హెచ్చరిక సంకేతాలు — జాగ్రత్త","주의 신호 — 확인하세요","Señales de alerta — presta atención","注意すべき危険信号"],
   "No major red flags found!": ["कोई बड़ा चेतावनी संकेत नहीं मिला!","未发现重大风险提示！","ప్రధాన హెచ్చరిక సంకేతాలు కనబడలేదు!","중요한 위험 신호가 발견되지 않았습니다!","¡No se encontraron señales de alerta importantes!","重大な注意事項は見つかりませんでした！"],
   "This document looks pretty straightforward — nice.": ["यह दस्तावेज़ काफ़ी सीधा-सादा लगता है — अच्छा है।","这份文件看起来很清楚明了，不错。","ఈ పత్రం చాలా స్పష్టంగా ఉంది — బాగుంది.","이 문서는 꽤 명확해 보입니다. 좋습니다.","Este documento parece bastante claro. ¡Bien!","この書類はかなりわかりやすそうです。よかったです。"],
-  "Translation Map — Before & After": ["अनुवाद मानचित्र — पहले और बाद में","翻译对照 — 原文与译文","అనువాదం — ముందు మరియు తర్వాత","번역 비교 — 이전과 이후","Comparación de traducción — antes y después","翻訳マップ — 変換前と変換後"],
+  "Translation Map — Before & After", "Redaction key", "These labels replace personal information in the text sent for analysis.", "Original text", "Redacted label", "This key is saved only in your on-device history and is not sent to the AI.", "Person name", "Email address", "Phone number", "Street address", "City, state, or country", "Social Security number", "Payment card number", "Date of birth", "Account or routing number", "Custom phrase": ["अनुवाद मानचित्र — पहले और बाद में","翻译对照 — 原文与译文","అనువాదం — ముందు మరియు తర్వాత","번역 비교 — 이전과 이후","Comparación de traducción — antes y después","翻訳マップ — 変換前と変換後"],
   "Draft a Follow-Up Question": ["आगे पूछने के लिए सवाल लिखें","起草后续问题","తదుపరి ప్రశ్నను రూపొందించండి","후속 질문 작성","Redactar una pregunta de seguimiento","追加の質問を作成"],
   "Share This Analysis": ["यह विश्लेषण साझा करें","分享此分析","ఈ విశ్లేషణను షేర్ చేయండి","이 분석 공유","Compartir este análisis","この分析を共有"],
   "Save as Text File": ["टेक्स्ट फ़ाइल के रूप में सहेजें","保存为文本文件","టెక్స్ట్ ఫైల్‌గా సేవ్ చేయండి","텍스트 파일로 저장","Guardar como archivo de texto","テキストファイルとして保存"],
@@ -1956,7 +1964,7 @@ async function runAnalysis(input) {
   document.getElementById('processing-percent').textContent = '100%';
   await delay(400);
 
-  currentAnalysis = { ...result, label: input.label, date: new Date().toISOString(), elapsed, lang: result.lang || getLang() };
+  currentAnalysis = { ...result, label: input.label, date: new Date().toISOString(), elapsed, lang: result.lang || getLang(), redactionMap: Array.isArray(input.redactionMap) ? input.redactionMap : [] };
   if (localStorage.getItem('history-toggle') !== 'false') saveToHistory(currentAnalysis);
 
   renderResult(currentAnalysis);
@@ -2006,7 +2014,8 @@ function validateAnalysisResult(value) {
     ...value,
     emoji: typeof value.emoji === 'string' ? value.emoji.slice(0, 8) : '📋',
     confidenceScore: Math.max(0, Math.min(100, Number.isFinite(value.confidenceScore) ? value.confidenceScore : 80)),
-    draftEmail: typeof value.draftEmail === 'string' ? value.draftEmail : ''
+    draftEmail: typeof value.draftEmail === 'string' ? value.draftEmail : '',
+    redactionMap: Array.isArray(value.redactionMap) ? value.redactionMap.filter(item => item && typeof item.placeholder === 'string' && typeof item.value === 'string' && typeof item.typeLabel === 'string') : []
   };
 }
 
@@ -2194,6 +2203,20 @@ function renderResult(r) {
   const el = document.getElementById('screen-result');
   el.innerHTML = `
     ${savedTranslationBanner(r)}
+    ${Array.isArray(r.redactionMap) && r.redactionMap.length ? `
+    <details class="redaction-key-panel fade-in" open>
+      <summary>🔐 ${escHtml(tx('Redaction key'))} (${r.redactionMap.length})</summary>
+      <p>${escHtml(tx('These labels replace personal information in the text sent for analysis.'))}</p>
+      <div class="redaction-key-list">
+        ${r.redactionMap.map(item => `
+          <div class="redaction-key-row">
+            <span class="redaction-key-placeholder">${escHtml(item.placeholder)}</span>
+            <span class="redaction-key-type">${escHtml(tx(item.typeLabel))}</span>
+            <strong>${escHtml(item.value)}</strong>
+          </div>`).join('')}
+      </div>
+      <small>${escHtml(tx('This key is saved only in your on-device history and is not sent to the AI.'))}</small>
+    </details>` : ''}
     <div class="result-headline fade-in">
       <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
       <h2>${escHtml(r.headline)}</h2>
