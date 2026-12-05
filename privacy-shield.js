@@ -113,7 +113,15 @@
     // Street-name phrases are locations, not person names. Keep the address
     // rule responsible for them, and only when personal-location context exists.
     const streetSuffix = /\b(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)$/i;
-    const filtered = found.filter(item => !(item.type === "person" && streetSuffix.test(item.value.trim())));
+    // A known place name should not be reclassified as a person merely because
+    // it appears in title case (for example, "San Jose has great weather").
+    const locationDetector = patterns.find(pair => pair[0] === "location")?.[1];
+    const isKnownPlace = value => {
+      if (!locationDetector) return false;
+      locationDetector.lastIndex = 0;
+      return locationDetector.test("I live in " + value);
+    };
+    const filtered = found.filter(item => !(item.type === "person" && (streetSuffix.test(item.value.trim()) || isKnownPlace(item.value.trim()))));
     filtered.sort((a,b) => a.start - b.start || b.end - a.end);
     const unique = filtered.filter((item, i, all) =>
       !all.slice(0, i).some(prior => item.start < prior.end && item.end > prior.start)
