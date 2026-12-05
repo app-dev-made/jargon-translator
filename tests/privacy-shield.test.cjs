@@ -318,3 +318,11 @@ test("does not flag cities, states, or countries in general discussion", () => {
     assert.equal(scan(text).filter(item => item.type === "location").length, 0, "unexpected location detection in: " + text);
   }
 });
+
+
+test("does not classify a known city as a person in ordinary discussion", () => {
+  const text = "San Jose has great weather.";
+  const matches = scan(text);
+  assert.equal(matches.some(item => item.value === "San Jose" && item.type === "person"), false);
+  assert.equal(matches.some(item => item.value === "San Jose" && item.type === "location"), false);
+});
