@@ -551,7 +551,12 @@
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
-    runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "...", privacyShield: true });
+    const redactionLabels = { person: "Person name", email: "Email address", phone: "Phone number", address: "Street address", location: "City, state, or country", ssn: "Social Security number", payment: "Payment card number", dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase" };
+    const redactionMap = [];
+    detections.filter(item => item.selected !== false && item.placeholder && item.value).forEach(item => {
+      if (!redactionMap.some(entry => entry.placeholder === item.placeholder)) redactionMap.push({ placeholder: item.placeholder, value: String(item.value), typeLabel: redactionLabels[item.type] || "Personal information" });
+    });
+    runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "...", privacyShield: true, redactionMap });
     sourceText = ""; detections = []; customPhrases = []; readyToSend = false;
   });
 
