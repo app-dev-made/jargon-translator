@@ -320,6 +320,19 @@ test("does not flag cities, states, or countries in general discussion", () => {
 });
 
 
+test("builds a deduplicated local key for selected redactions only", () => {
+  const items = [
+    { type: "person", value: "Alex Rivera", placeholder: "[NAME_1]", selected: true },
+    { type: "person", value: "Alex Rivera", placeholder: "[NAME_1]", selected: true },
+    { type: "location", value: "San Jose", placeholder: "[LOCATION_1]", selected: true },
+    { type: "email", value: "not-shared@example.com", placeholder: "[EMAIL_1]", selected: false }
+  ];
+  assert.deepEqual(buildRedactionMap(items), [
+    { placeholder: "[NAME_1]", value: "Alex Rivera", typeLabel: "Person name" },
+    { placeholder: "[LOCATION_1]", value: "San Jose", typeLabel: "City, state, or country" }
+  ]);
+});
+
 test("detects both origin and destination in a movement sentence", () => {
   const matches = scan("I moved from New York to Chicago.");
   assert.ok(matches.some(item => item.type === "location" && item.value === "New York"));
