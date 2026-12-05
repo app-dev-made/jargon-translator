@@ -2222,7 +2222,7 @@ function renderResult(r) {
   el.innerHTML = `
     ${savedTranslationBanner(r)}
     ${Array.isArray(r.redactionMap) && r.redactionMap.length ? `
-    <details class="redaction-key-panel fade-in" open>
+    <details class="redaction-key-panel fade-in">
       <summary>🔐 ${escHtml(tx('Redaction key'))} (${r.redactionMap.length})</summary>
       <p>${escHtml(tx('These labels replace personal information in the text sent for analysis.'))}</p>
       <div class="redaction-key-row redaction-key-header"><span>${escHtml(tx("Redacted label"))}</span><span>${escHtml(tx("Type"))}</span><span>${escHtml(tx("Original text"))}</span></div>
