@@ -221,6 +221,7 @@ body.dark-mode {
 .redaction-key-list{display:grid;gap:8px;margin:12px 0}
 .redaction-key-row{display:grid;grid-template-columns:auto minmax(90px,.6fr) minmax(0,1.4fr);gap:9px;align-items:center;padding:9px;border-radius:9px;background:rgba(120,140,160,.09);overflow-wrap:anywhere}
 .redaction-key-placeholder{font-weight:800;font-size:.85rem}
+.redaction-key-header{font-size:.75rem;font-weight:750;color:var(--text-secondary,#667085);background:transparent!important;padding:0 9px!important}
 .redaction-key-type{font-size:.8rem;color:var(--text-secondary,#667085)}
 @media(max-width:480px){.redaction-key-row{grid-template-columns:1fr 1fr}.redaction-key-row strong{grid-column:1/-1}}
 .result-headline {
@@ -2224,6 +2225,7 @@ function renderResult(r) {
     <details class="redaction-key-panel fade-in" open>
       <summary>🔐 ${escHtml(tx('Redaction key'))} (${r.redactionMap.length})</summary>
       <p>${escHtml(tx('These labels replace personal information in the text sent for analysis.'))}</p>
+      <div class="redaction-key-row redaction-key-header"><span>${escHtml(tx("Redacted label"))}</span><span>${escHtml(tx("Type"))}</span><span>${escHtml(tx("Original text"))}</span></div>
       <div class="redaction-key-list">
         ${r.redactionMap.map(item => `
           <div class="redaction-key-row">
