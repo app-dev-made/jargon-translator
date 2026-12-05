@@ -320,6 +320,18 @@ test("does not flag cities, states, or countries in general discussion", () => {
 });
 
 
+test("detects both origin and destination in a movement sentence", () => {
+  const matches = scan("I moved from New York to Chicago.");
+  assert.ok(matches.some(item => item.type === "location" && item.value === "New York"));
+  assert.ok(matches.some(item => item.type === "location" && item.value === "Chicago"));
+});
+
+test("recognizes a slightly incomplete street suffix in personal-location context", () => {
+  const matches = scan("I live on Wall Stree.");
+  assert.ok(matches.some(item => item.type === "address" && item.value === "Wall Stree"));
+  assert.equal(matches.some(item => item.type === "person" && item.value === "Wall Stree"), false);
+});
+
 test("does not classify a known city as a person in ordinary discussion", () => {
   const text = "San Jose has great weather.";
   const matches = scan(text);
