@@ -183,6 +183,17 @@
     return out;
   }
 
+  function buildRedactionMap(items) {
+    const labels = { person: "Person name", email: "Email address", phone: "Phone number", address: "Street address", location: "City, state, or country", ssn: "Social Security number", payment: "Payment card number", dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase" };
+    const result = [];
+    (items || []).filter(item => item && item.selected !== false && item.placeholder && item.value).forEach(item => {
+      if (!result.some(entry => entry.placeholder === item.placeholder)) {
+        result.push({ placeholder: String(item.placeholder), value: String(item.value), typeLabel: labels[item.type] || "Personal information" });
+      }
+    });
+    return result;
+  }
+
   function getResidualMatches(text, detectedItems) {
     const allowed = [];
     for (const item of (detectedItems || [])) {
@@ -280,7 +291,7 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, replaceWholePhrase, countWords };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
@@ -551,11 +562,7 @@
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
-    const redactionLabels = { person: "Person name", email: "Email address", phone: "Phone number", address: "Street address", location: "City, state, or country", ssn: "Social Security number", payment: "Payment card number", dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase" };
-    const redactionMap = [];
-    detections.filter(item => item.selected !== false && item.placeholder && item.value).forEach(item => {
-      if (!redactionMap.some(entry => entry.placeholder === item.placeholder)) redactionMap.push({ placeholder: item.placeholder, value: String(item.value), typeLabel: redactionLabels[item.type] || "Personal information" });
-    });
+    const redactionMap = buildRedactionMap(detections);
     runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "...", privacyShield: true, redactionMap });
     sourceText = ""; detections = []; customPhrases = []; readyToSend = false;
   });
