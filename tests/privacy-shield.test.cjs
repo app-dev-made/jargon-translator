@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, replaceWholePhrase, countWords } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -327,7 +327,7 @@ test("builds a deduplicated local key for selected redactions only", () => {
     { type: "location", value: "San Jose", placeholder: "[LOCATION_1]", selected: true },
     { type: "email", value: "not-shared@example.com", placeholder: "[EMAIL_1]", selected: false }
   ];
-  assert.deepEqual(buildRedactionMap(items), [
+  assert.deepEqual(JSON.parse(JSON.stringify(buildRedactionMap(items))), [
     { placeholder: "[NAME_1]", value: "Alex Rivera", typeLabel: "Person name" },
     { placeholder: "[LOCATION_1]", value: "San Jose", typeLabel: "City, state, or country" }
   ]);
