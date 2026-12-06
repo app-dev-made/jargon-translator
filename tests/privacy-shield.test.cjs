@@ -441,3 +441,13 @@ test("unchecked suggestions remain unredacted without a separate blocking confir
   assert.doesNotMatch(script, /Confirm that every unchecked suggestion is a false positive/);
   assert.doesNotMatch(html, /privacy-false-positive-confirm/);
 });
+
+
+test("all inline application scripts parse without syntax errors", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const inlineScripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  assert.ok(inlineScripts.length > 0, "inline application scripts were found");
+  inlineScripts.forEach((match, index) => {
+    assert.doesNotThrow(() => new vm.Script(match[1]), "inline script " + index + " should parse");
+  });
+});
