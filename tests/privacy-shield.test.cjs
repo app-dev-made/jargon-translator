@@ -416,6 +416,18 @@ test("all file-review interface and extraction-error strings have six static tra
   }
 });
 
+test("PDF pages with embedded images also receive OCR and preserve selectable text", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  for (const required of [
+    "page.getOperatorList()",
+    "pdfjs.OPS.paintImageXObject",
+    "pdfjs.OPS.paintInlineImageXObject",
+    "pageText.length < 80 || pageHasImages",
+    "const ocrText = String(result?.data?.text || '').trim()",
+    "pageText = [pageText, ocrText].filter(Boolean).join"
+  ]) assert.ok(html.includes(required), "missing mixed PDF OCR safeguard: " + required);
+});
+
 test("PDF intake uses a patched PDF.js release and disables executable PDF features", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   for (const required of [
