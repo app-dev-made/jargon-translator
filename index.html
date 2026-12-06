@@ -1121,6 +1121,7 @@ const PRIVACY_SHIELD_I18N = {
   "The document contains too much text to review safely. Split it into smaller sections.": ["सुरक्षित रूप से समीक्षा करने के लिए दस्तावेज़ में बहुत अधिक टेक्स्ट है। इसे छोटे हिस्सों में बाँटें।","文档文本过多，无法安全地进行审核。请将其拆分为较小的部分。","సురక్షితంగా సమీక్షించడానికి పత్రంలో చాలా ఎక్కువ వచనం ఉంది. దాన్ని చిన్న భాగాలుగా విభజించండి.","안전하게 검토하기에는 문서 텍스트가 너무 많습니다. 더 작은 부분으로 나누세요.","El documento contiene demasiado texto para revisarlo de forma segura. Divídelo en secciones más pequeñas.","文書のテキストが多すぎて安全に確認できません。小さなセクションに分けてください。"],
   "File is too large. Please upload a file smaller than 15 MB.": ["फ़ाइल बहुत बड़ी है। कृपया 15 MB से छोटी फ़ाइल अपलोड करें।","文件太大。请上传小于 15 MB 的文件。","ఫైల్ చాలా పెద్దది. 15 MB కంటే చిన్న ఫైల్‌ను అప్‌లోడ్ చేయండి.","파일이 너무 큽니다. 15MB보다 작은 파일을 업로드하세요.","El archivo es demasiado grande. Sube un archivo de menos de 15 MB.","ファイルが大きすぎます。15 MB 未満のファイルをアップロードしてください。"],
   "Image dimensions are too large to process safely. Please use a smaller image or crop it.": ["तस्वीर का आकार सुरक्षित रूप से संसाधित करने के लिए बहुत बड़ा है। छोटी तस्वीर का उपयोग करें या उसे क्रॉप करें।","图片尺寸过大，无法安全处理。请使用较小的图片或裁剪图片。","చిత్ర పరిమాణం సురక్షితంగా ప్రాసెస్ చేయడానికి చాలా పెద్దది. చిన్న చిత్రాన్ని ఉపయోగించండి లేదా క్రాప్ చేయండి.","이미지 크기가 너무 커서 안전하게 처리할 수 없습니다. 더 작은 이미지를 사용하거나 자르세요.","Las dimensiones de la imagen son demasiado grandes para procesarlas de forma segura. Usa una imagen más pequeña o recórtala.","画像サイズが大きすぎて安全に処理できません。小さい画像を使うか、トリミングしてください。"],
+  "Could not read that file. Please try another.": ["फ़ाइल पढ़ी नहीं जा सकी। कृपया दूसरी फ़ाइल आज़माएँ।","无法读取该文件。请尝试其他文件。","ఆ ఫైల్‌ను చదవలేకపోయాం. మరో ఫైల్‌ను ప్రయత్నించండి.","파일을 읽을 수 없습니다. 다른 파일을 사용해 보세요.","No se pudo leer el archivo. Prueba con otro archivo.","ファイルを読み取れませんでした。別のファイルをお試しください。"],
   "The image could not be decoded. Try a JPEG, PNG, or WebP image.": ["तस्वीर पढ़ी नहीं जा सकी। JPEG, PNG या WebP तस्वीर आज़माएँ।","无法解码此图片。请尝试 JPEG、PNG 或 WebP 图片。","చిత్రాన్ని చదవలేకపోయాం. JPEG, PNG లేదా WebP చిత్రాన్ని ప్రయత్నించండి.","이미지를 디코딩할 수 없습니다. JPEG, PNG 또는 WebP 이미지를 사용하세요.","No se pudo decodificar la imagen. Prueba con una imagen JPEG, PNG o WebP.","画像を読み取れませんでした。JPEG、PNG、または WebP 画像をお試しください。"],
   "Your requested redaction:": ["आपके अनुरोध पर छिपाया गया:","您请求隐藏的内容：","మీరు కోరిన దాచివేత:","요청한 가림 처리:","Redacción solicitada:","指定した伏せ字："],
   "Document language (for photo/PDF text reading)": ["दस्तावेज़ की भाषा (तस्वीर/PDF का टेक्स्ट पढ़ने के लिए)","文档语言（用于读取照片/PDF 中的文字）","పత్ర భాష (ఫోటో/PDFలోని వచనాన్ని చదవడానికి)","문서 언어(사진/PDF 텍스트 읽기용)","Idioma del documento (para leer texto de fotos/PDF)","文書の言語（写真/PDF の文字読み取り用）"],
@@ -1863,8 +1864,24 @@ async function processImageFile(file) {
     const safeLabel = isPdf ? 'Uploaded PDF' : isImage ? 'Uploaded image' : 'Uploaded text file';
     window.beginPrivacyFileReview(extracted, safeLabel);
   } catch (e) {
-    EE_CORE.error('PRIVACY', 'Local file extraction failed', String(e.message || 'Unknown error'));
-    showToast('⚠️ ' + tx(String(e.message || 'Could not read that file. Please try another.')).slice(0, 180), 6500);
+    const rawMessage = String(e.message || '');
+    EE_CORE.error('PRIVACY', 'Local file extraction failed', rawMessage || 'Unknown error');
+    const knownFileErrors = new Set([
+      'PDF support did not load. Please try again.',
+      'For safety and reliability, upload a PDF with 20 pages or fewer.',
+      'PDF reader is unavailable.',
+      'OCR library did not load.',
+      'Could not load the local OCR library.',
+      'This file type is not supported. Choose an image, PDF, or text file.',
+      'No readable text was found. Try a clearer image or a text-based PDF.',
+      'Privacy review is unavailable. Please reload the app.',
+      'File is too large. Please upload a file smaller than 15 MB.',
+      'Image dimensions are too large to process safely. Please use a smaller image or crop it.',
+      'The image could not be decoded. Try a JPEG, PNG, or WebP image.',
+      'The document contains too much text to review safely. Split it into smaller sections.'
+    ]);
+    const userMessage = knownFileErrors.has(rawMessage) ? tx(rawMessage) : tx('Could not read that file. Please try another.');
+    showToast('⚠️ ' + userMessage.slice(0, 180), 6500);
   } finally {
     const camera = document.getElementById('camera-input');
     const upload = document.getElementById('file-input');
