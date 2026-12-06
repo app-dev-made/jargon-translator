@@ -1693,9 +1693,14 @@ function loadPrivacyOcr() {
   });
   return privacyOcrPromise;
 }
+function getPrivacyOcrLanguages() {
+  const languageByAppCode = { en: 'eng', hi: 'hin', zh: 'chi_sim', te: 'tel', ko: 'kor', es: 'spa', ja: 'jpn' };
+  const selected = languageByAppCode[typeof getLang === 'function' ? getLang() : 'en'] || 'eng';
+  return selected === 'eng' ? 'eng' : 'eng+' + selected;
+}
 async function extractImageTextLocally(file) {
   const Tesseract = await loadPrivacyOcr();
-  const result = await Tesseract.recognize(file, 'eng');
+  const result = await Tesseract.recognize(file, getPrivacyOcrLanguages());
   return String(result?.data?.text || '').trim();
 }
 async function extractPdfTextLocally(file) {
@@ -1717,7 +1722,7 @@ async function extractPdfTextLocally(file) {
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      const result = await ocr.recognize(canvas, 'eng');
+      const result = await ocr.recognize(canvas, getPrivacyOcrLanguages());
       pageText = String(result?.data?.text || '').trim();
       canvas.width = 0;
       canvas.height = 0;
