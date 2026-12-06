@@ -423,3 +423,11 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
 });
+
+
+test("account-number detection does not consume words after the identifier", () => {
+  const text = "Account number: 123456789 is active and ready.";
+  const match = scan(text).find(item => item.type === "account");
+  assert.ok(match);
+  assert.equal(match.value, "123456789");
+});
