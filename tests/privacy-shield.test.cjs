@@ -351,3 +351,75 @@ test("does not classify a known city as a person in ordinary discussion", () => 
   assert.equal(matches.some(item => item.value === "San Jose" && item.type === "person"), false);
   assert.equal(matches.some(item => item.value === "San Jose" && item.type === "location"), false);
 });
+
+
+test("detects the previously reported person-name examples without swallowing adjacent names", () => {
+  const text = "My friend is Taylor Morgan. Jordan Lee will attend with Manuel Lee.";
+  const names = scan(text).filter(item => item.type === "person").map(item => item.value);
+  for (const name of ["Taylor Morgan", "Jordan Lee", "Manuel Lee"]) {
+    assert.ok(names.includes(name), "missing " + name);
+  }
+});
+
+test("does not mistake month names or weekdays in ordinary date and schedule text for people", () => {
+  const text = "The meeting is Friday, April 14. We moved it to Monday in May.";
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
+
+test("keeps the explicit April personal-name case while avoiding ordinary month references", () => {
+  assert.ok(scan("My friend is April. Please contact her tomorrow.").some(item =>
+    item.type === "person" && item.value === "April"));
+  assert.equal(scan("The April report is due Monday.").filter(item => item.type === "person").length, 0);
+});
+
+test("all file-review interface and extraction-error strings have six static translations", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const dictionaryStart = html.indexOf("const PRIVACY_SHIELD_I18N = {");
+  const dictionaryEnd = html.indexOf("\n};", dictionaryStart);
+  assert.ok(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart, "Privacy Shield translation dictionary is present");
+  const dictionary = html.slice(dictionaryStart, dictionaryEnd);
+  const uiStart = html.indexOf("const UI_STRINGS = [");
+  const uiEnd = html.indexOf("];", uiStart);
+  assert.ok(uiStart >= 0 && uiEnd > uiStart, "UI string registry is present");
+  const uiStrings = html.slice(uiStart, uiEnd);
+  const required = [
+    "LOCAL FILE REVIEW",
+    "File text is reviewed before analysis",
+    "Images and PDFs are converted to text in your browser. The original file is not sent for analysis. Review the extracted text and choose what to redact before anything is sent to EasyEnglish.",
+    "OCR can miss or misread information. Check the extracted text carefully. Only the text you approve after redaction is sent for analysis.",
+    "PDF support did not load. Please try again.",
+    "For safety and reliability, upload a PDF with 20 pages or fewer.",
+    "PDF reader is unavailable.",
+    "OCR library did not load.",
+    "Could not load the local OCR library.",
+    "This file type is not supported. Choose an image, PDF, or text file.",
+    "No readable text was found. Try a clearer image or a text-based PDF.",
+    "Privacy review is unavailable. Please reload the app.",
+    "The extracted text is too short to analyze safely.",
+    "File is too large. Please upload a file smaller than 15 MB.",
+    "Image dimensions are too large to process safely. Please use a smaller image or crop it.",
+    "The image could not be decoded. Try a JPEG, PNG, or WebP image.",
+    "Document language (for photo/PDF text reading)",
+    "Same as explanation language",
+    "Choose the language used in the document. This does not change the language of the explanation."
+  ];
+  for (const key of required) {
+    const encodedKey = JSON.stringify(key).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const entry = dictionary.match(new RegExp("^\\s*" + encodedKey + ":\\s*(\\[[^\\n]*\\])", "m"));
+    assert.ok(entry, "missing static translation: " + key);
+    const translations = JSON.parse(entry[1]);
+    assert.equal(translations.length, 6, "wrong language count for: " + key);
+    assert.ok(translations.every(value => typeof value === "string" && value.trim()), "empty translation for: " + key);
+    assert.ok(uiStrings.includes(JSON.stringify(key)), "missing from dynamic translation registry: " + key);
+  }
+});
+
+test("file intake has separate document OCR language mapping and does not tie it to explanation output", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /id="privacy-ocr-language"/);
+  assert.match(html, /function getPrivacyOcrLanguages\(\)/);
+  assert.match(html, /languageControl\.value !== 'app'/);
+  assert.match(html, /const safeLabel = isPdf \? 'Uploaded PDF' : isImage \? 'Uploaded image' : 'Uploaded text file'/);
+  assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
+  assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
+});
