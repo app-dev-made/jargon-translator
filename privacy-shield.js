@@ -305,7 +305,7 @@
     preview.scrollIntoView({ behavior: "smooth", block: "center" });
     readyToSend = false;
     const button = document.getElementById("privacy-approve");
-    if (button) button.textContent = "Check";
+    if (button) button.textContent = tx("Check");
   }
 
   function clearInlineReviewError() {
@@ -375,7 +375,7 @@
         }
         readyToSend = false;
         const approveButton = document.getElementById("privacy-approve");
-        if (approveButton) approveButton.textContent = "Check";
+        if (approveButton) approveButton.textContent = tx("Check");
         clearInlineReviewError();
         setReviewStatus(tx("Your review selections changed. Review the full text, then select Check to run the final scan."), false);
       });
@@ -395,7 +395,7 @@
     readyToSend = false;
     clearInlineReviewError();
     const button = document.getElementById("privacy-approve");
-    if (button) button.textContent = "Check";
+    if (button) button.textContent = tx("Check");
     renderDetectionChecklist();
     setReviewStatus(
       detections.length
@@ -530,7 +530,7 @@
     renderDetectionChecklist();
     readyToSend = false;
     const approveButton = document.getElementById("privacy-approve");
-    if (approveButton) approveButton.textContent = "Check";
+    if (approveButton) approveButton.textContent = tx("Check");
     clearInlineReviewError();
     status.textContent = tx("Added to the checklist and replaced {count} occurrence(s) with {placeholder}. Uncheck it to restore the original phrase.").replace("{count}", result.count).replace("{placeholder}", result.placeholder);
     setReviewStatus(tx("Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check."), false);
@@ -552,7 +552,7 @@
     renderDetectionChecklist();
     readyToSend = false;
     const button = document.getElementById("privacy-approve");
-    if (button) button.textContent = "Check";
+    if (button) button.textContent = tx("Check");
     clearInlineReviewError();
     setReviewStatus(
       detections.length
@@ -567,9 +567,9 @@
     if (!reviewed) return;
     if (countWords(reviewed) < 5) {
       readyToSend = false;
-      this.textContent = "Check";
+      this.textContent = tx("Check");
       setReviewStatus(tx("Please keep at least five words in the text before sending it for analysis."), false);
-      showToast("Please enter at least 5 words.");
+      showToast(tx("Please enter at least 5 words."));
       return;
     }
     const matches = getResidualMatches(reviewed, detections);
@@ -582,12 +582,12 @@
     if (!readyToSend) {
       readyToSend = true;
       setReviewStatus(tx("Looks good: no remaining patterns from the current checks were found. Please review the full text once more, then select Confirm & send."), true);
-      this.textContent = "Confirm & send";
+      this.textContent = tx("Confirm & send");
       return;
     }
     if (getResidualMatches(previewField.value.trim(), detections).length) {
       readyToSend = false;
-      this.textContent = "Check";
+      this.textContent = tx("Check");
       setReviewStatus(tx("A possible identifier was found. Review the text before sending."), false);
       return;
     }
