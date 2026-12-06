@@ -594,17 +594,22 @@
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
     const redactionMap = buildRedactionMap(detections);
-    const analysisLabel = reviewOrigin === "file" ? (pendingFileLabel || "Uploaded document") : reviewed.slice(0, 60) + "...";
+    const analysisLabel = reviewOrigin === "file" ? (pendingFileLabel || "Uploaded document") : "Pasted text";
     runAnalysis({ type: "text", text: reviewed, label: analysisLabel, privacyShield: true, redactionMap });
     sourceText = ""; detections = []; customPhrases = []; readyToSend = false;
     reviewOrigin = "paste"; pendingFileLabel = "";
   });
 
   window.callGeminiText = async function (text) {
+    const prompt = buildPrompt(text);
+    const promptBytes = new TextEncoder().encode(prompt).byteLength;
+    if (promptBytes > 95000) {
+      throw new Error(tx("The document is too long to analyze safely. Split it into smaller sections."));
+    }
     const response = await fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: buildPrompt(text), privacyShieldApproved: true }),
+      body: JSON.stringify({ prompt, privacyShieldApproved: true }),
       cache: "no-store"
     });
 
