@@ -659,10 +659,10 @@ body.dark-mode {
 <div class="modal-overlay privacy-overlay" id="privacy-image-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-image-title">
   <div class="modal-sheet privacy-sheet">
     <div class="modal-handle"></div>
-    <div class="privacy-kicker">🛡️ FILE UPLOADS PAUSED</div>
-    <h2 class="modal-title" id="privacy-image-title">File redaction isn't ready yet</h2>
-    <p class="privacy-intro">EasyEnglish will not upload or analyze this file. Privacy Shield does not yet support safe extraction and redaction for images, PDFs, or text-file uploads.</p>
-    <p class="privacy-caveat">For now, paste fictional or non-sensitive text for review. Do not paste confidential or personal records.</p>
+    <div class="privacy-kicker">🛡️ LOCAL FILE REVIEW</div>
+    <h2 class="modal-title" id="privacy-image-title">File text is reviewed before analysis</h2>
+    <p class="privacy-intro">Images and PDFs are converted to text in your browser. The original file is not sent for analysis. Review the extracted text and choose what to redact before anything is sent to EasyEnglish.</p>
+    <p class="privacy-caveat">OCR can miss or misread information. Check the extracted text carefully. Only the text you approve after redaction is sent for analysis.</p>
     <div class="modal-actions privacy-actions">
       <button class="btn btn-primary" id="privacy-image-dismiss">Got it</button>
     </div>
@@ -1679,38 +1679,81 @@ document.getElementById('file-input').addEventListener('change', function() {
   if (this.files[0]) processImageFile(this.files[0]);
 });
 
-// ── ASYNC UPGRADE + 2. VISION PREFLIGHT OPTIMIZATION ENGINE ──
-async function processImageFile(file) {
-  EE_CORE.info('VISION', `File received: ${file.name} (${(file.size/1024).toFixed(1)}KB, ${file.type})`);
-  try {
-    const reader = new FileReader();
-    const base64Raw = await new Promise((res, rej) => {
-      reader.onload  = e => res(e.target.result);
-      reader.onerror = e => rej(e);
-      reader.readAsDataURL(file);
-    });
-    const mimeType = file.type || 'image/jpeg';
-    const rawBase64 = base64Raw.split(',')[1];
-    let finalBase64 = rawBase64;
-    let finalMime   = mimeType;
-
-    // Run VisionPreflight if image and enhance setting is on
-    const enhanceOn = document.getElementById('enhance-toggle')?.checked !== false;
-    if (mimeType.startsWith('image/') && enhanceOn) {
-      EE_CORE.info('VISION', 'Starting preflight optimization');
-      showPreflightBar();
-      const optimized = await VisionPreflight.optimize(rawBase64, mimeType);
-      finalBase64 = optimized.base64;
-      finalMime   = optimized.mimeType;
-      hidePreflightBar();
-      EE_CORE.info('VISION', `Preflight done: ${optimized.width}x${optimized.height}px`);
+// Privacy Shield file intake: extract text locally, then use the same review/redaction
+// screen as pasted text. Original image/PDF bytes are never sent for analysis.
+let privacyOcrPromise = null;
+function loadPrivacyOcr() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (!privacyOcrPromise) privacyOcrPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR library did not load'));
+    script.onerror = () => reject(new Error('Could not load the local OCR library'));
+    document.head.appendChild(script);
+  });
+  return privacyOcrPromise;
+}
+async function extractImageTextLocally(file) {
+  const Tesseract = await loadPrivacyOcr();
+  const result = await Tesseract.recognize(file, 'eng');
+  return String(result?.data?.text || '').trim();
+}
+async function extractPdfTextLocally(file) {
+  if (!window.pdfjsLib) throw new Error('PDF reader is unavailable');
+  const pdfjs = window.pdfjsLib;
+  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  if (pdf.numPages > 20) throw new Error('For safety and reliability, upload a PDF with 20 pages or fewer.');
+  const pages = [];
+  let ocr = null;
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    let pageText = content.items.map(item => item.str || '').join(' ').replace(/\\s+/g, ' ').trim();
+    if (pageText.length < 30) {
+      if (!ocr) ocr = await loadPrivacyOcr();
+      const viewport = page.getViewport({ scale: 1.6 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const result = await ocr.recognize(canvas, 'eng');
+      pageText = String(result?.data?.text || '').trim();
+      canvas.width = 0;
+      canvas.height = 0;
     }
-
-    runAnalysis({ type: 'image', base64: finalBase64, mimeType: finalMime, label: file.name });
-  } catch(e) {
-    EE_CORE.error('VISION', 'File processing failed', e.message);
-    hidePreflightBar();
-    showToast('⚠️ Could not read that file. Please try another.');
+    if (pageText) pages.push(pageText);
+  }
+  return pages.join('\\n\\n').trim();
+}
+async function processImageFile(file) {
+  if (!file) return;
+  EE_CORE.info('PRIVACY', `File received for local text extraction: ${file.name} (${(file.size/1024).toFixed(1)}KB, ${file.type})`);
+  try {
+    let extracted = '';
+    if (file.type === 'application/pdf' || /\\.pdf$/i.test(file.name)) {
+      if (!window.pdfjsLib) throw new Error('PDF support did not load. Please try again.');
+      extracted = await extractPdfTextLocally(file);
+    } else if (file.type.startsWith('image/')) {
+      extracted = await extractImageTextLocally(file);
+    } else if (file.type.startsWith('text/')) {
+      extracted = await file.text();
+    } else {
+      throw new Error('This file type is not supported. Choose an image, PDF, or text file.');
+    }
+    if (!extracted || extracted.replace(/\\s/g, '').length < 20) {
+      throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
+    }
+    if (typeof window.beginPrivacyFileReview !== 'function') throw new Error('Privacy review is unavailable. Please reload the app.');
+    window.beginPrivacyFileReview(extracted, file.name);
+  } catch (e) {
+    EE_CORE.error('PRIVACY', 'Local file extraction failed', e.message);
+    showToast('⚠️ ' + String(e.message || 'Could not read that file.').slice(0, 150), 6500);
+  } finally {
+    const camera = document.getElementById('camera-input');
+    const upload = document.getElementById('file-input');
+    if (camera) camera.value = '';
+    if (upload) upload.value = '';
   }
 }
 
@@ -2820,6 +2863,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
-  <script src="privacy-shield.js?v=privacy-shield-5"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>\n  <script src="privacy-shield.js?v=privacy-shield-5"></script>
 </body>
 </html>
