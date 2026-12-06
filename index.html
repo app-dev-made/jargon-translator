@@ -1760,10 +1760,10 @@ async function extractPdfTextLocally(file) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
       let pageText = content.items
-        .map(item => String(item.str || '') + (item.hasEOL ? '\\n' : ' '))
+        .map(item => String(item.str || '') + (item.hasEOL ? '\n' : ' '))
         .join('')
-        .replace(/[ \\t]+/g, ' ')
-        .replace(/ *\\n */g, '\\n')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/ *\n */g, '\n')
         .trim();
       if (pageText.length < 30) {
         if (!ocrWorker) {
@@ -1789,7 +1789,7 @@ async function extractPdfTextLocally(file) {
       }
       if (pageText) pages.push(pageText);
     }
-    return pages.join('\\n\\n').trim();
+    return pages.join('\n\n').trim();
   } finally {
     if (ocrWorker) {
       try { await ocrWorker.terminate(); } catch (_) {}
@@ -1801,9 +1801,9 @@ async function processImageFile(file) {
   if (!file) return;
   const fileType = String(file.type || '').toLowerCase();
   const fileName = String(file.name || '');
-  const isPdf = fileType === 'application/pdf' || /\\.pdf$/i.test(fileName);
+  const isPdf = fileType === 'application/pdf' || /\.pdf$/i.test(fileName);
   const isImage = fileType.startsWith('image/');
-  const isText = fileType.startsWith('text/') || /\\.(txt|csv|md)$/i.test(fileName);
+  const isText = fileType.startsWith('text/') || /\.(txt|csv|md)$/i.test(fileName);
   try {
     if (!Number.isFinite(file.size) || file.size <= 0) {
       throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
@@ -1825,7 +1825,7 @@ async function processImageFile(file) {
     } else {
       throw new Error('This file type is not supported. Choose an image, PDF, or text file.');
     }
-    if (!extracted || extracted.replace(/\\s/g, '').length < 20) {
+    if (!extracted || extracted.replace(/\s/g, '').length < 20) {
       throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
     }
     if (typeof window.beginPrivacyFileReview !== 'function') {
