@@ -446,6 +446,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /const safeLabel = isPdf \? 'Uploaded PDF' : isImage \? 'Uploaded image' : 'Uploaded text file'/);
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
+  assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
 });
 
 
