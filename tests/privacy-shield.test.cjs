@@ -479,6 +479,20 @@ test("every literal Privacy Shield tx() message has a bundled translation key", 
   }
 });
 
+test("Privacy Shield action buttons and validation toasts use translated labels", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const dictionaryStart = html.indexOf("const PRIVACY_SHIELD_I18N = {");
+  const dictionaryEnd = html.indexOf("\\n};", dictionaryStart);
+  const dictionary = html.slice(dictionaryStart, dictionaryEnd);
+  for (const key of ["Check", "Confirm & send", "Please enter at least 5 words."]) {
+    assert.ok(dictionary.includes(JSON.stringify(key)), "missing translation for action label: " + key);
+  }
+  assert.doesNotMatch(script, /textContent = "Check"/);
+  assert.doesNotMatch(script, /textContent = "Confirm & send"/);
+  assert.doesNotMatch(script, /showToast\\("Please enter at least 5 words\\."\\)/);
+});
+
 test("all inline application scripts parse without syntax errors", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
