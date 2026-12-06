@@ -1792,7 +1792,7 @@ async function extractPdfTextLocally(file) {
         .replace(/[ \t]+/g, ' ')
         .replace(/ *\n */g, '\n')
         .trim();
-      if (pageText.length < 30) {
+      if (pageText.length < 80) {
         if (!ocrWorker) {
           const Tesseract = await loadPrivacyOcr();
           ocrWorker = await Tesseract.createWorker(getPrivacyOcrLanguages());
