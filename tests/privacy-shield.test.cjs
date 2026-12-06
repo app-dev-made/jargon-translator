@@ -488,3 +488,14 @@ test("manual redaction supports names written in Chinese and Japanese scripts", 
   assert.equal(japanese.count, 2);
   assert.equal(japanese.text, "[CUSTOM_1]さんに連絡してください。[CUSTOM_1]さんが来ます。");
 });
+
+
+test("custom CJK phrase rules find phrases next to other CJK characters", () => {
+  const found = scan("请联系张伟。张伟会参加会议。", ["张伟"]);
+  assert.equal(found.filter(item => item.type === "custom" && item.value === "张伟").length, 2);
+});
+
+test("re-checking a CJK phrase after restoring it replaces the phrase again", () => {
+  const restored = "请联系张伟。";
+  assert.equal(replaceWholePhrase(restored, "张伟", "[CUSTOM_1]"), "请联系[CUSTOM_1]。");
+});
