@@ -401,7 +401,7 @@
   };
   window.openPasteModal = function () {
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
-    detections = []; customPhrases = []; manualRedactions = []; sourceText = ""; readyToSend = false;
+    detections = []; customPhrases = []; manualRedactions = []; sourceText = ""; readyToSend = false; reviewOrigin = "paste"; pendingFileLabel = "";
     const input = document.getElementById("paste-text");
     input.value = "";
     window.updateWordCount(input);
@@ -431,11 +431,16 @@
     sourceText = "";
     readyToSend = false;
     previewField.value = "";
+    clearInlineReviewError();
+    if (reviewOrigin === "file") {
+      pendingFileLabel = "";
+      reviewOrigin = "paste";
+      return;
+    }
     const pasteInput = document.getElementById("paste-text");
     pasteInput.value = "";
     window.updateWordCount(pasteInput);
     updatePastePrivacyStatus("");
-    clearInlineReviewError();
     originalOpen();
     pasteInput.focus();
   });
@@ -448,6 +453,8 @@
     customPhrases = [];
     manualRedactions = [];
     readyToSend = false;
+    reviewOrigin = "paste";
+    pendingFileLabel = "";
     previewField.value = "";
     const pasteInput = document.getElementById("paste-text");
     if (pasteInput) {
@@ -563,8 +570,10 @@
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
     const redactionMap = buildRedactionMap(detections);
-    runAnalysis({ type: "text", text: reviewed, label: reviewed.slice(0, 60) + "...", privacyShield: true, redactionMap });
+    const analysisLabel = reviewOrigin === "file" ? (pendingFileLabel || "Uploaded document") : reviewed.slice(0, 60) + "...";
+    runAnalysis({ type: "text", text: reviewed, label: analysisLabel, privacyShield: true, redactionMap });
     sourceText = ""; detections = []; customPhrases = []; readyToSend = false;
+    reviewOrigin = "paste"; pendingFileLabel = "";
   });
 
   window.callGeminiText = async function (text) {
@@ -589,12 +598,24 @@
     return JSON.parse(raw.replace(/^```json\s*/, "").replace(/\s*```$/, "").trim());
   };
 
-  // Image OCR and irreversible image redaction are not implemented yet.
-  // Fail closed: never send an original image through this prototype.
+  let reviewOrigin = "paste";
+  let pendingFileLabel = "";
+  window.beginPrivacyFileReview = function (text, label) {
+    const cleaned = String(text || "").trim();
+    if (countWords(cleaned) < 5) {
+      showToast(tx("The extracted text is too short to analyze safely."));
+      return;
+    }
+    sourceText = cleaned;
+    pendingFileLabel = String(label || "Uploaded document").slice(0, 180);
+    reviewOrigin = "file";
+    customPhrases = [];
+    manualRedactions = [];
+    detections = scan(sourceText);
+    readyToSend = false;
+    showReview();
+  };
   document.getElementById("privacy-image-dismiss").addEventListener("click", function () {
     document.getElementById("privacy-image-modal").classList.remove("open");
   });
-  window.processImageFile = function () {
-    document.getElementById("privacy-image-modal").classList.add("open");
-  };
 })();
