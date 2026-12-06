@@ -432,3 +432,12 @@ test("account-number detection does not consume words after the identifier", () 
   assert.ok(match);
   assert.equal(match.value, "123456789");
 });
+
+
+test("unchecked suggestions remain unredacted without a separate blocking confirmation", () => {
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.doesNotMatch(script, /privacy-false-positive-confirm/);
+  assert.doesNotMatch(script, /Confirm that every unchecked suggestion is a false positive/);
+  assert.doesNotMatch(html, /privacy-false-positive-confirm/);
+});
