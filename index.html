@@ -1898,7 +1898,7 @@ async function processImageFile(file) {
     window.beginPrivacyFileReview(extracted, safeLabel);
   } catch (e) {
     const rawMessage = String(e.message || '');
-    EE_CORE.error('PRIVACY', 'Local file extraction failed', rawMessage || 'Unknown error');
+    EE_CORE.error('PRIVACY', 'Local file extraction failed', e && e.name ? String(e.name) : 'Error');
     const knownFileErrors = new Set([
       'PDF support did not load. Please try again.',
       'For safety and reliability, upload a PDF with 20 pages or fewer.',
@@ -2174,7 +2174,7 @@ async function runAnalysis(input) {
       result = getDemoResult(input.label);
     }
   } catch(e) {
-    EE_CORE.error('ANALYSIS', 'Analysis failed', e.message);
+    EE_CORE.error('ANALYSIS', 'Analysis failed', input.privacyShield ? 'Privacy Shield analysis request failed' : e.message);
     if (input.privacyShield) {
       showToast('⚠️ ' + tx('Analysis failed') + ': ' + String(e.message || 'Unknown error').slice(0, 110), 6500);
       showScreen('capture');
