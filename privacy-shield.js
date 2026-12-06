@@ -37,7 +37,19 @@
     dob: "Date of birth", account: "Account or routing number", location: "City, state, or country", custom: "Custom phrase"
   };
 
-  function countWords(text) { return String(text || "").trim().split(/\s+/).filter(Boolean).length; }
+  function countWords(text) {
+    const value = String(text || "").trim();
+    if (!value) return 0;
+    const tokens = value.match(/[\p{L}\p{N}]+/gu) || [];
+    const cjkCharacters = value.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || [];
+    if (cjkCharacters.length) {
+      const nonCjkWords = tokens.filter(token =>
+        !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(token)
+      );
+      return cjkCharacters.length + nonCjkWords.length;
+    }
+    return tokens.length;
+  }
 
   function scan(text, phraseRules) {
     const found = [];
@@ -390,7 +402,7 @@
   }
 
   window.updateWordCount = function (el) {
-    const n = el.value.trim().split(/\s+/).filter(Boolean).length;
+    const n = countWords(el.value);
     document.getElementById("word-count").textContent = tx("{count} words").replace("{count}", n);
   };
   window.openPasteModal = function () {
@@ -405,7 +417,7 @@
   };
   window.analyzeText = function () {
     const text = document.getElementById("paste-text").value.trim();
-    if (text.split(/\s+/).filter(Boolean).length < 5) {
+    if (countWords(text) < 5) {
       showToast(tx("Please enter at least 5 words.")); return;
     }
     sourceText = text;
