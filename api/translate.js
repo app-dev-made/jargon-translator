@@ -37,7 +37,7 @@ export default async function handler(req, res) {
     Array.isArray(body.strings) && body.strings.length >= 1 && body.strings.length <= 100 &&
     body.strings.every(value => typeof value === "string" && value.trim() && value.length <= 3000);
   const isAnalysis = typeof body.prompt === "string" &&
-    body.prompt.trim().length > 0 && body.prompt.length <= 30000 &&
+    body.prompt.trim().length > 0 && Buffer.byteLength(body.prompt, "utf8") <= 95000 &&
     body.privacyShieldApproved === true;
 
   if (!isUiTranslation && !isSavedResultTranslation && !isAnalysis) {
