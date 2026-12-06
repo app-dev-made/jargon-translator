@@ -88,7 +88,8 @@
       while ((at = lowerText.indexOf(lowerPhrase, cursor)) !== -1) {
         const before = at > 0 ? text[at - 1] : "";
         const after = text[at + phrase.length] || "";
-        if (!isWordChar(before) && !isWordChar(after)) {
+        const phraseHasCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(phrase);
+        if (phraseHasCjk || (!isWordChar(before) && !isWordChar(after))) {
           found.push({ type: "custom", value: text.slice(at, at + phrase.length), start: at, end: at + phrase.length, selected: true });
         }
         cursor = at + Math.max(1, phrase.length);
@@ -153,12 +154,13 @@
     const lowerText = text.toLocaleLowerCase();
     const lowerTarget = target.toLocaleLowerCase();
     const isWordChar = character => !!character && /[\p{L}\p{N}_]/u.test(character);
+    const phraseHasCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(target);
     const positions = [];
     let cursor = 0, at;
     while ((at = lowerText.indexOf(lowerTarget, cursor)) !== -1) {
       const before = at > 0 ? text[at - 1] : "";
       const after = text[at + target.length] || "";
-      if (!isWordChar(before) && !isWordChar(after)) positions.push(at);
+      if (phraseHasCjk || (!isWordChar(before) && !isWordChar(after))) positions.push(at);
       cursor = at + Math.max(1, target.length);
     }
     if (!positions.length) return { text, count: 0, placeholder: "" };
@@ -309,7 +311,10 @@
   function replaceWholePhrase(text, phrase, replacement) {
     const escaped = String(phrase || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (!escaped) return String(text || "");
-    const pattern = new RegExp("(?<![\\p{L}\\p{N}_])" + escaped + "(?![\\p{L}\\p{N}_])", "giu");
+    const hasCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(String(phrase || ""));
+    const pattern = hasCjk
+      ? new RegExp(escaped, "giu")
+      : new RegExp("(?<![\\p{L}\\p{N}_])" + escaped + "(?![\\p{L}\\p{N}_])", "giu");
     return String(text || "").replace(pattern, replacement);
   }
 
