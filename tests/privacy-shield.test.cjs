@@ -465,3 +465,16 @@ test("all inline application scripts parse without syntax errors", () => {
     assert.doesNotThrow(() => new vm.Script(match[1]), "inline script " + index + " should parse");
   });
 });
+
+
+test("minimum-length checks count Chinese and Japanese characters instead of treating each passage as one word", () => {
+  assert.equal(countWords("你好世界您好"), 6);
+  assert.equal(countWords("こんにちは世界"), 7);
+  assert.ok(countWords("你好世界您好") >= 5);
+  assert.ok(countWords("こんにちは世界") >= 5);
+});
+
+test("word counting still handles space-separated English and Hindi text", () => {
+  assert.equal(countWords("Please contact Jordan Lee about the meeting."), 7);
+  assert.equal(countWords("मेरा नाम राहुल है"), 4);
+});
