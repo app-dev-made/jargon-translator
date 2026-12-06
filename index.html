@@ -2515,7 +2515,7 @@ async function translateHistoryPreview(id) {
     if (!response.ok) throw new Error("API " + response.status);
     const data = await response.json();
     const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const values = JSON.parse(raw.replace(/^\`\`\`json\s*/,"").replace(/\s*\`\`\`$/,"").trim());
+    const values = JSON.parse(raw.replace(/^```json\s*/,"").replace(/\s*```$/,"").trim());
     if (!Array.isArray(values) || values.length !== fields.length || values.some(value => typeof value !== "string" || !value.trim())) throw new Error("Invalid translation response");
     const versions = {...(saved.translatedPreviews || {})};
     const translated = {...(versions[target] || {})};
