@@ -1744,7 +1744,7 @@ function loadPrivacyOcr() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   if (!privacyOcrPromise) privacyOcrPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
     script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR library did not load.'));
     script.onerror = () => reject(new Error('Could not load the local OCR library.'));
     document.head.appendChild(script);
