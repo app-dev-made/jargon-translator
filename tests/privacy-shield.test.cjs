@@ -513,6 +513,18 @@ test("Privacy Shield enforces the UTF-8 request size limit before sending and in
   assert.ok(html.includes('The document is too long to analyze safely. Split it into smaller sections.'));
 });
 
+test("upload picker and parser accept only supported image and plain-text types", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(html.includes('accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,application/pdf,text/plain,text/csv,text/markdown"'));
+  assert.ok(html.includes("const isText = fileType === 'text/plain' || fileType === 'text/csv' || fileType === 'text/markdown'"));
+});
+
+test("Privacy Shield diagnostic logs avoid raw error messages", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(html.includes("input.privacyShield ? 'Privacy Shield analysis request failed' : e.message"));
+  assert.ok(html.includes("e && e.name ? String(e.name) : 'Error'"));
+});
+
 test("all inline application scripts parse without syntax errors", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
