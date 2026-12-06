@@ -564,8 +564,8 @@ body.dark-mode {
     <!-- Populated by JS from expanded EXAMPLES library -->
   </div>
 
-  <input type="file" id="camera-input" accept="image/*" capture="environment"/>
-  <input type="file" id="file-input" accept="image/*,application/pdf,text/*"/>
+  <input type="file" id="camera-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" capture="environment"/>
+  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,application/pdf,text/plain,text/csv,text/markdown"/>
   <div class="privacy-ocr-language-setting">
     <label for="privacy-ocr-language">Document language (for photo/PDF text reading)</label>
     <select id="privacy-ocr-language">
@@ -1864,7 +1864,7 @@ async function processImageFile(file) {
   const fileName = String(file.name || '');
   const isPdf = fileType === 'application/pdf' || /\.pdf$/i.test(fileName);
   const isImage = fileType === 'image/jpeg' || fileType === 'image/png' || fileType === 'image/webp' || fileType === 'image/bmp' || fileType === 'image/gif' || /\.(?:jpe?g|png|webp|bmp|gif)$/i.test(fileName);
-  const isText = fileType.startsWith('text/') || /\.(txt|csv|md)$/i.test(fileName);
+  const isText = fileType === 'text/plain' || fileType === 'text/csv' || fileType === 'text/markdown' || /\.(txt|csv|md)$/i.test(fileName);
   try {
     if (!Number.isFinite(file.size) || file.size <= 0) {
       throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
