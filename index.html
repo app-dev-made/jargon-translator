@@ -1817,7 +1817,16 @@ async function extractPdfTextLocally(file) {
           .replace(/[ \t]+/g, ' ')
           .replace(/ *\n */g, '\n')
           .trim();
-        if (pageText.length < 80) {
+        const imageOps = new Set([
+          pdfjs.OPS.paintImageXObject,
+          pdfjs.OPS.paintInlineImageXObject,
+          pdfjs.OPS.paintImageMaskXObject,
+          pdfjs.OPS.paintImageMaskXObjectGroup,
+          pdfjs.OPS.paintJpegXObject
+        ].filter(Number.isInteger));
+        const operatorList = await page.getOperatorList();
+        const pageHasImages = operatorList.fnArray.some(operator => imageOps.has(operator));
+        if (pageText.length < 80 || pageHasImages) {
           if (!ocrWorker) {
             const Tesseract = await loadPrivacyOcr();
             ocrWorker = await Tesseract.createWorker(getPrivacyOcrLanguages());
@@ -1833,7 +1842,10 @@ async function extractPdfTextLocally(file) {
           try {
             await page.render({ canvasContext: context, viewport }).promise;
             const result = await ocrWorker.recognize(canvas);
-            pageText = String(result?.data?.text || '').trim();
+            const ocrText = String(result?.data?.text || '').trim();
+            if (ocrText && !pageText.toLocaleLowerCase().includes(ocrText.toLocaleLowerCase())) {
+              pageText = [pageText, ocrText].filter(Boolean).join('\n');
+            }
           } finally {
             canvas.width = 0;
             canvas.height = 0;
