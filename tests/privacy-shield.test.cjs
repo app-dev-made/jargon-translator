@@ -436,7 +436,7 @@ test("PDF intake uses a patched PDF.js release and disables executable PDF featu
     "isEvalSupported: false",
     "enableScripting: false",
     "enableXfa: false",
-    "maxImageSize: 10_000_000",
+    "maxImageSize: 20_000_000",
     "totalCharacters > MAX_PRIVACY_EXTRACTED_CHARS",
     "page.cleanup()"
   ]) assert.ok(html.includes(required), "missing PDF hardening: " + required);
@@ -459,6 +459,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-11"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
