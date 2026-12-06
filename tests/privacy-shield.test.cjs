@@ -396,6 +396,7 @@ test("all file-review interface and extraction-error strings have six static tra
     "No readable text was found. Try a clearer image or a text-based PDF.",
     "Privacy review is unavailable. Please reload the app.",
     "The extracted text is too short to analyze safely.",
+    "The document contains too much text to review safely. Split it into smaller sections.",
     "File is too large. Please upload a file smaller than 15 MB.",
     "Image dimensions are too large to process safely. Please use a smaller image or crop it.",
     "The image could not be decoded. Try a JPEG, PNG, or WebP image.",
