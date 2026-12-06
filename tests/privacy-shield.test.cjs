@@ -493,6 +493,25 @@ test("Privacy Shield action buttons and validation toasts use translated labels"
   assert.ok(!script.includes('showToast("Please enter at least 5 words.")'));
 });
 
+test("Privacy Shield does not log or save the first part of pasted text as a history label", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.ok(html.includes('input.privacyShield ? "Privacy Shield-approved text" : input.label'));
+  assert.ok(script.includes('reviewOrigin === "file" ? (pendingFileLabel || "Uploaded document") : "Pasted text"'));
+  assert.ok(!script.includes('reviewed.slice(0, 60)'));
+});
+
+test("Privacy Shield enforces the UTF-8 request size limit before sending and in the preview proxy", () => {
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(script.includes('new TextEncoder().encode(prompt).byteLength'));
+  assert.ok(script.includes('promptBytes > 95000'));
+  assert.ok(proxy.includes('Buffer.byteLength(body.prompt, "utf8") <= 95000'));
+  assert.ok(html.includes('MAX_PRIVACY_EXTRACTED_CHARS = 90_000'));
+  assert.ok(html.includes('The document is too long to analyze safely. Split it into smaller sections.'));
+});
+
 test("all inline application scripts parse without syntax errors", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
