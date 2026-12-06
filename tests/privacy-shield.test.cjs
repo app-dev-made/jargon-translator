@@ -443,6 +443,19 @@ test("unchecked suggestions remain unredacted without a separate blocking confir
 });
 
 
+test("every literal Privacy Shield tx() message has a bundled translation key", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const dictionaryStart = html.indexOf("const PRIVACY_SHIELD_I18N = {");
+  const dictionaryEnd = html.indexOf("\\n};", dictionaryStart);
+  const dictionary = html.slice(dictionaryStart, dictionaryEnd);
+  const messages = [...script.matchAll(/\\btx\\(\\s*(["'])(.*?)\\1\\s*\\)/gs)]
+    .map(match => match[2].replace(/\\s+/g, " ").trim());
+  for (const message of new Set(messages)) {
+    assert.ok(dictionary.includes(JSON.stringify(message)), "missing bundled translation key: " + message);
+  }
+});
+
 test("all inline application scripts parse without syntax errors", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
