@@ -344,9 +344,6 @@
         if (approveButton) approveButton.textContent = "Check";
         clearInlineReviewError();
         setReviewStatus(tx("Your review selections changed. Review the full text, then select Check to run the final scan."), false);
-        const override = document.getElementById("privacy-false-positive-confirm");
-        override.checked = false;
-        override.closest(".privacy-override").hidden = !detections.some(detection => !detection.selected);
       });
       const text = document.createElement("span");
       text.className = "privacy-detection-value";
@@ -356,9 +353,6 @@
     });
     document.getElementById("privacy-scan-summary").textContent =
       translatePrivacyStatus("{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.", detections.length);
-    const override = document.getElementById("privacy-false-positive-confirm");
-    override.checked = false;
-    override.closest(".privacy-override").hidden = !detections.some(d => !d.selected);
   }
 
   function showReview() {
@@ -543,10 +537,6 @@
       setReviewStatus(tx("Please keep at least five words in the text before sending it for analysis."), false);
       showToast("Please enter at least 5 words.");
       return;
-    }
-    const unchecked = detections.filter(d => !d.selected);
-    if (unchecked.length && !document.getElementById("privacy-false-positive-confirm").checked) {
-      showToast(tx("Confirm that every unchecked suggestion is a false positive.")); return;
     }
     const matches = getResidualMatches(reviewed, detections);
     if (matches.length) {
