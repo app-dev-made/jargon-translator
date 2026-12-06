@@ -1829,7 +1829,7 @@ async function processImageFile(file) {
   const fileType = String(file.type || '').toLowerCase();
   const fileName = String(file.name || '');
   const isPdf = fileType === 'application/pdf' || /\.pdf$/i.test(fileName);
-  const isImage = fileType.startsWith('image/');
+  const isImage = fileType.startsWith('image/') || /\\.(?:jpe?g|png|webp|bmp|gif|tiff?|heic)$/i.test(fileName);
   const isText = fileType.startsWith('text/') || /\.(txt|csv|md)$/i.test(fileName);
   try {
     if (!Number.isFinite(file.size) || file.size <= 0) {
