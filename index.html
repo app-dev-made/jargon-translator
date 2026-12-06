@@ -1714,6 +1714,7 @@ document.getElementById('file-input').addEventListener('change', function() {
 // Privacy Shield file intake: extract text locally, then use the same review/redaction
 // screen as pasted text. Original image/PDF bytes are never sent for analysis.
 const MAX_PRIVACY_FILE_BYTES = 15 * 1024 * 1024;
+const MAX_PRIVACY_EXTRACTED_CHARS = 100_000;
 const MAX_PRIVACY_IMAGE_PIXELS = 20_000_000;
 const MAX_PRIVACY_PDF_RENDER_EDGE = 2200;
 let privacyOcrPromise = null;
@@ -1849,6 +1850,9 @@ async function processImageFile(file) {
     }
     if (!extracted || extracted.replace(/\s/g, '').length < 20) {
       throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
+    }
+    if (extracted.length > MAX_PRIVACY_EXTRACTED_CHARS) {
+      throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
     }
     if (typeof window.beginPrivacyFileReview !== 'function') {
       throw new Error('Privacy review is unavailable. Please reload the app.');
