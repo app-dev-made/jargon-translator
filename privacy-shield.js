@@ -81,8 +81,8 @@
     ];
     // Context-led name patterns for the app's non-Latin OCR languages.
     patterns.push(
-      ["person", /(?:मेरा नाम(?: है)?)\s+([\p{Script=Devanagari}]{2,20}(?:\s+(?!है\b|हूँ\b|हैं\b|और\b|को\b|से\b)[\p{Script=Devanagari}]{2,20}){0,2})/g],
-      ["person", /ना పేరు\s+([\p{Script=Telugu}]{2,20}(?:\s+(?!అని\b|మరియు\b)[\p{Script=Telugu}]{2,20}){0,2})/g],
+      ["person", /(?:मेरा नाम(?: है)?)\s+([\p{Script=Devanagari}]{2,20}(?:\s+(?!है(?:\s|[।,.]|$)|हूँ(?:\s|[।,.]|$)|हैं(?:\s|[।,.]|$)|और(?:\s|[।,.]|$)|को(?:\s|[।,.]|$)|से(?:\s|[।,.]|$))[\p{Script=Devanagari}]{2,20}){0,2})/g],
+      ["person", /నా పేరు\s+([\p{Script=Telugu}]{2,20}(?:\s+(?!అని(?:\s|[।,.]|$)|మరియు(?:\s|[।,.]|$))[\p{Script=Telugu}]{2,20}){0,2})/g],
       ["person", /(?:我的名字是|我叫)\s*([\p{Script=Han}]{2,4})(?=[，。,.、\s]|$)/g],
       ["person", /(?:私の名前は|名前は)\s*([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,6}?)(?=(?:です|だ|[。,.，、\s]|$))/g],
       ["person", /(?:제 이름은|이름은)\s*([\p{Script=Hangul}]{2,4})(?=(?:입니다|이에요|예요|[.!?。,\s]|$))/g]
