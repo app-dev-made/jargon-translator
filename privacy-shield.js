@@ -40,11 +40,11 @@
   function countWords(text) {
     const value = String(text || "").trim();
     if (!value) return 0;
-    const cjkCharacters = value.match(/[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}]/gu) || [];
+    const cjkCharacters = value.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || [];
     if (cjkCharacters.length) {
-      const tokens = value.match(/[\\p{L}\\p{M}\\p{N}]+/gu) || [];
+      const tokens = value.match(/[\p{L}\p{M}\p{N}]+/gu) || [];
       const nonCjkWords = tokens.filter(token =>
-        !/[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}]/u.test(token)
+        !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(token)
       );
       return cjkCharacters.length + nonCjkWords.length;
     }
@@ -56,7 +56,7 @@
       }
       return count;
     }
-    return (value.match(/[\\p{L}\\p{M}\\p{N}]+/gu) || []).length;
+    return (value.match(/[\p{L}\p{M}\p{N}]+/gu) || []).length;
   }
 
   function scan(text, phraseRules) {
