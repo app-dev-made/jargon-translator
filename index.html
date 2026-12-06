@@ -2476,6 +2476,59 @@ function saveToHistory(analysis) {
   }
 }
 
+function historyPreviewNotice(analysis) {
+  const source = LANGUAGES[analysis.lang] ? analysis.lang : "en";
+  const target = getLang();
+  const localized = analysis.translatedVersions && analysis.translatedVersions[target];
+  if (source === target || (localized && localized.headline && localized.bottomLine)) return "";
+  const message = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
+    .replace("{sourceLanguage}", LANGUAGES[source].name)
+    .replace("{targetLanguage}", LANGUAGES[target].name);
+  return '<div class="saved-translation-notice" style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);font-size:.78rem;line-height:1.45;" onclick="event.stopPropagation()">' +
+    '<p>' + escHtml(message) + '</p>' +
+    '<button type="button" class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="event.stopPropagation();translateHistoryPreview(' + analysis.id + ')">' + escHtml(tx("Translate saved result")) + '</button></div>';
+}
+
+async function translateHistoryPreview(id) {
+  const history = JSON.parse(localStorage.getItem("jl_history") || "[]");
+  const index = history.findIndex(item => item && item.id === id);
+  if (index < 0) return;
+  const saved = history[index];
+  const target = getLang();
+  const source = LANGUAGES[saved.lang] ? saved.lang : "en";
+  if (source === target) return;
+  const disclosure = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
+    .replace("{sourceLanguage}", LANGUAGES[source].name)
+    .replace("{targetLanguage}", LANGUAGES[target].name);
+  if (!window.confirm(disclosure)) return;
+  const strings = [saved.headline || saved.label || "", saved.bottomLine || ""];
+  const fields = strings.map((value, i) => ({key: i === 0 ? "headline" : "bottomLine", value})).filter(item => item.value.trim());
+  if (!fields.length) return;
+  try {
+    const response = await fetch("/api/translate", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:LANGUAGES[target].name,strings:fields.map(item=>item.value)})
+    });
+    if (!response.ok) throw new Error("API " + response.status);
+    const data = await response.json();
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const values = JSON.parse(raw.replace(/^\`\`\`json\\s*/,"").replace(/\\s*\`\`\`$/,"").trim());
+    if (!Array.isArray(values) || values.length !== fields.length || values.some(value => typeof value !== "string" || !value.trim())) throw new Error("Invalid translation response");
+    const versions = {...(saved.translatedVersions || {})};
+    const translated = {...(versions[target] || {})};
+    fields.forEach((field, i) => { translated[field.key] = values[i]; });
+    versions[target] = translated;
+    history[index] = {...saved, translatedVersions:versions};
+    localStorage.setItem("jl_history", JSON.stringify(history));
+    renderHistory();
+    showToast(tx("Saved result translated."));
+  } catch (error) {
+    EE_CORE.error("HISTORY", "Preview translation failed", error.message);
+    showToast(tx("Could not translate this saved result."));
+  }
+}
+
 function renderHistory() {
   const storedHistory = JSON.parse(localStorage.getItem('jl_history') || '[]');
   const history = Array.isArray(storedHistory)
@@ -2497,6 +2550,7 @@ function renderHistory() {
       <h4>${escHtml(h.emoji || '📋')} ${escHtml(preview.headline || h.label || tx('Analysis'))}</h4>
       <p>${escHtml(preview.bottomLine || tx('Tap to view details'))}</p>
       <div class="history-date">${new Date(h.date).toLocaleDateString(({hi:'hi-IN',zh:'zh-CN',te:'te-IN',ko:'ko-KR',es:'es-ES',ja:'ja-JP'})[getLang()] || undefined, {month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      ${historyPreviewNotice(h)}
     </div>`;
   }).join('');
   applyI18n();
