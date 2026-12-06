@@ -400,6 +400,7 @@ test("all file-review interface and extraction-error strings have six static tra
     "File is too large. Please upload a file smaller than 15 MB.",
     "Image dimensions are too large to process safely. Please use a smaller image or crop it.",
     "The image could not be decoded. Try a JPEG, PNG, or WebP image.",
+    "Could not read that file. Please try another.",
     "Document language (for photo/PDF text reading)",
     "Same as explanation language",
     "Choose the language used in the document. This does not change the language of the explanation."
