@@ -2480,8 +2480,9 @@ function saveToHistory(analysis) {
 function historyPreviewNotice(analysis) {
   const source = LANGUAGES[analysis.lang] ? analysis.lang : "en";
   const target = getLang();
-  const localized = analysis.translatedVersions && analysis.translatedVersions[target];
-  if (source === target || (localized && localized.headline && localized.bottomLine)) return "";
+  const localizedPreview = analysis.translatedPreviews && analysis.translatedPreviews[target];
+  const localizedFull = analysis.translatedVersions && analysis.translatedVersions[target];
+  if (source === target || (localizedPreview && localizedPreview.headline && localizedPreview.bottomLine) || (localizedFull && localizedFull.headline && localizedFull.bottomLine)) return "";
   const message = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
     .replace("{sourceLanguage}", LANGUAGES[source].name)
     .replace("{targetLanguage}", LANGUAGES[target].name);
@@ -2516,11 +2517,11 @@ async function translateHistoryPreview(id) {
     const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const values = JSON.parse(raw.replace(/^\`\`\`json\s*/,"").replace(/\s*\`\`\`$/,"").trim());
     if (!Array.isArray(values) || values.length !== fields.length || values.some(value => typeof value !== "string" || !value.trim())) throw new Error("Invalid translation response");
-    const versions = {...(saved.translatedVersions || {})};
+    const versions = {...(saved.translatedPreviews || {})};
     const translated = {...(versions[target] || {})};
     fields.forEach((field, i) => { translated[field.key] = values[i]; });
     versions[target] = translated;
-    history[index] = {...saved, translatedVersions:versions};
+    history[index] = {...saved, translatedPreviews:versions};
     localStorage.setItem("jl_history", JSON.stringify(history));
     renderHistory();
     showToast(tx("Saved result translated."));
@@ -2542,8 +2543,9 @@ function renderHistory() {
     return;
   }
   el.innerHTML = history.map(h => {
-    const localized = h.translatedVersions && h.translatedVersions[getLang()];
-    const preview = localized || h;
+    const localizedPreview = h.translatedPreviews && h.translatedPreviews[getLang()];
+    const localizedFull = h.translatedVersions && h.translatedVersions[getLang()];
+    const preview = localizedPreview || localizedFull || h;
     return `
     <div class="history-item" onclick="loadHistoryItem(${h.id})" role="button" tabindex="0"
          onkeydown="if(event.key==='Enter')loadHistoryItem(${h.id})">
