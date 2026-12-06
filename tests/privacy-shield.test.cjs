@@ -505,6 +505,7 @@ test("re-checking a CJK phrase after restoring it replaces the phrase again", ()
 test("detects names after clear self-identification phrases in all six non-English languages", () => {
   const examples = [
     ["मेरा नाम राहुल शर्मा है। मुझे मदद चाहिए।", "राहुल शर्मा"],
+    ["Me llamo José García. Necesito ayuda.", "José García"],
     ["నా పేరు రాహుల్ శర్మ. నాకు సహాయం కావాలి.", "రాహుల్ శర్మ"],
     ["我叫张伟，请帮我。", "张伟"],
     ["私の名前は山田太郎です。助けてください。", "山田太郎"],
