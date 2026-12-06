@@ -1696,15 +1696,21 @@ document.getElementById('file-input').addEventListener('change', function() {
 
 // Privacy Shield file intake: extract text locally, then use the same review/redaction
 // screen as pasted text. Original image/PDF bytes are never sent for analysis.
+const MAX_PRIVACY_FILE_BYTES = 15 * 1024 * 1024;
+const MAX_PRIVACY_IMAGE_PIXELS = 20_000_000;
+const MAX_PRIVACY_PDF_RENDER_EDGE = 2200;
 let privacyOcrPromise = null;
 function loadPrivacyOcr() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   if (!privacyOcrPromise) privacyOcrPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR library did not load'));
-    script.onerror = () => reject(new Error('Could not load the local OCR library'));
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR library did not load.'));
+    script.onerror = () => reject(new Error('Could not load the local OCR library.'));
     document.head.appendChild(script);
+  }).catch(error => {
+    privacyOcrPromise = null;
+    throw error;
   });
   return privacyOcrPromise;
 }
@@ -1713,62 +1719,123 @@ function getPrivacyOcrLanguages() {
   const selected = languageByAppCode[typeof getLang === 'function' ? getLang() : 'en'] || 'eng';
   return selected === 'eng' ? 'eng' : 'eng+' + selected;
 }
+async function validatePrivacyImage(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const dimensions = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = () => reject(new Error('The image could not be decoded. Try a JPEG, PNG, or WebP image.'));
+      image.src = objectUrl;
+    });
+    if (!dimensions.width || !dimensions.height ||
+        dimensions.width * dimensions.height > MAX_PRIVACY_IMAGE_PIXELS) {
+      throw new Error('Image dimensions are too large to process safely. Please use a smaller image or crop it.');
+    }
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 async function extractImageTextLocally(file) {
+  await validatePrivacyImage(file);
   const Tesseract = await loadPrivacyOcr();
   const result = await Tesseract.recognize(file, getPrivacyOcrLanguages());
   return String(result?.data?.text || '').trim();
 }
 async function extractPdfTextLocally(file) {
-  if (!window.pdfjsLib) throw new Error('PDF reader is unavailable');
+  if (!window.pdfjsLib) throw new Error('PDF reader is unavailable.');
   const pdfjs = window.pdfjsLib;
   pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-  if (pdf.numPages > 20) throw new Error('For safety and reliability, upload a PDF with 20 pages or fewer.');
+  let ocrWorker = null;
   const pages = [];
-  let ocr = null;
-  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-    const page = await pdf.getPage(pageNumber);
-    const content = await page.getTextContent();
-    let pageText = content.items.map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
-    if (pageText.length < 30) {
-      if (!ocr) ocr = await loadPrivacyOcr();
-      const viewport = page.getViewport({ scale: 1.6 });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      const result = await ocr.recognize(canvas, getPrivacyOcrLanguages());
-      pageText = String(result?.data?.text || '').trim();
-      canvas.width = 0;
-      canvas.height = 0;
+  try {
+    if (!Number.isInteger(pdf.numPages) || pdf.numPages < 1) {
+      throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
     }
-    if (pageText) pages.push(pageText);
+    if (pdf.numPages > 20) {
+      throw new Error('For safety and reliability, upload a PDF with 20 pages or fewer.');
+    }
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      let pageText = content.items
+        .map(item => String(item.str || '') + (item.hasEOL ? '\\n' : ' '))
+        .join('')
+        .replace(/[ \\t]+/g, ' ')
+        .replace(/ *\\n */g, '\\n')
+        .trim();
+      if (pageText.length < 30) {
+        if (!ocrWorker) {
+          const Tesseract = await loadPrivacyOcr();
+          ocrWorker = await Tesseract.createWorker(getPrivacyOcrLanguages());
+        }
+        const baseViewport = page.getViewport({ scale: 1 });
+        const scale = Math.min(1.6, MAX_PRIVACY_PDF_RENDER_EDGE / Math.max(baseViewport.width, baseViewport.height));
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.ceil(viewport.width));
+        canvas.height = Math.max(1, Math.ceil(viewport.height));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('PDF reader is unavailable.');
+        await page.render({ canvasContext: context, viewport }).promise;
+        try {
+          const result = await ocrWorker.recognize(canvas);
+          pageText = String(result?.data?.text || '').trim();
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      }
+      if (pageText) pages.push(pageText);
+    }
+    return pages.join('\\n\\n').trim();
+  } finally {
+    if (ocrWorker) {
+      try { await ocrWorker.terminate(); } catch (_) {}
+    }
+    try { await pdf.destroy(); } catch (_) {}
   }
-  return pages.join('\n\n').trim();
 }
 async function processImageFile(file) {
   if (!file) return;
-  EE_CORE.info('PRIVACY', `File received for local text extraction: ${file.name} (${(file.size/1024).toFixed(1)}KB, ${file.type})`);
+  const fileType = String(file.type || '').toLowerCase();
+  const fileName = String(file.name || '');
+  const isPdf = fileType === 'application/pdf' || /\\.pdf$/i.test(fileName);
+  const isImage = fileType.startsWith('image/');
+  const isText = fileType.startsWith('text/') || /\\.(txt|csv|md)$/i.test(fileName);
   try {
+    if (!Number.isFinite(file.size) || file.size <= 0) {
+      throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
+    }
+    if (file.size > MAX_PRIVACY_FILE_BYTES) {
+      throw new Error('File is too large. Please upload a file smaller than 15 MB.');
+    }
+    // Never put a user-supplied filename into diagnostics or saved history labels.
+    EE_CORE.info('PRIVACY', 'File received for local extraction (' +
+      (file.size / 1024).toFixed(1) + ' KB; ' + (fileType || 'unknown file type') + ').');
     let extracted = '';
-    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    if (isPdf) {
       if (!window.pdfjsLib) throw new Error('PDF support did not load. Please try again.');
       extracted = await extractPdfTextLocally(file);
-    } else if (file.type.startsWith('image/')) {
+    } else if (isImage) {
       extracted = await extractImageTextLocally(file);
-    } else if (file.type.startsWith('text/')) {
+    } else if (isText) {
       extracted = await file.text();
     } else {
       throw new Error('This file type is not supported. Choose an image, PDF, or text file.');
     }
-    if (!extracted || extracted.replace(/\s/g, '').length < 20) {
+    if (!extracted || extracted.replace(/\\s/g, '').length < 20) {
       throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
     }
-    if (typeof window.beginPrivacyFileReview !== 'function') throw new Error('Privacy review is unavailable. Please reload the app.');
-    window.beginPrivacyFileReview(extracted, file.name);
+    if (typeof window.beginPrivacyFileReview !== 'function') {
+      throw new Error('Privacy review is unavailable. Please reload the app.');
+    }
+    const safeLabel = isPdf ? 'Uploaded PDF' : isImage ? 'Uploaded image' : 'Uploaded text file';
+    window.beginPrivacyFileReview(extracted, safeLabel);
   } catch (e) {
-    EE_CORE.error('PRIVACY', 'Local file extraction failed', e.message);
-    showToast('⚠️ ' + String(e.message || 'Could not read that file.').slice(0, 150), 6500);
+    EE_CORE.error('PRIVACY', 'Local file extraction failed', String(e.message || 'Unknown error'));
+    showToast('⚠️ ' + tx(String(e.message || 'Could not read that file. Please try another.')).slice(0, 180), 6500);
   } finally {
     const camera = document.getElementById('camera-input');
     const upload = document.getElementById('file-input');
