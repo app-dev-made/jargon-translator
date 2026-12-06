@@ -79,6 +79,14 @@
 ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,3})\b/g],
       ["person", /\b(?!(?:The|This|That|These|Those|It|We|They|He|She|I|You|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,2})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
     ];
+    // Context-led name patterns for the app's non-Latin OCR languages.
+    patterns.push(
+      ["person", /(?:मेरा नाम(?: है)?)\s+([\p{Script=Devanagari}]{2,20}(?:\s+(?!है\b|हूँ\b|हैं\b|और\b|को\b|से\b)[\p{Script=Devanagari}]{2,20}){0,2})/g],
+      ["person", /ना పేరు\s+([\p{Script=Telugu}]{2,20}(?:\s+(?!అని\b|మరియు\b)[\p{Script=Telugu}]{2,20}){0,2})/g],
+      ["person", /(?:我的名字是|我叫)\s*([\p{Script=Han}]{2,4})(?=[，。,.、\s]|$)/g],
+      ["person", /(?:私の名前は|名前は)\s*([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,6}?)(?=(?:です|だ|[。,.，、\s]|$))/g],
+      ["person", /(?:제 이름은|이름은)\s*([\p{Script=Hangul}]{2,4})(?=(?:입니다|이에요|예요|[.!?。,\s]|$))/g]
+    );
     (phraseRules || customPhrases).forEach(function (phrase) {
       if (!phrase) return;
       const lowerText = text.toLocaleLowerCase();
