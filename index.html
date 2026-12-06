@@ -1794,7 +1794,7 @@ async function extractPdfTextLocally(file) {
     isEvalSupported: false,
     enableScripting: false,
     enableXfa: false,
-    maxImageSize: 10_000_000
+    maxImageSize: 20_000_000
   });
   const pdf = await loadingTask.promise;
   let ocrWorker = null;
@@ -3042,6 +3042,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
-  <script src="privacy-shield.js?v=privacy-shield-10"></script>
+  <script src="privacy-shield.js?v=privacy-shield-11"></script>
 </body>
 </html>
