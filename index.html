@@ -565,6 +565,20 @@ body.dark-mode {
 
   <input type="file" id="camera-input" accept="image/*" capture="environment"/>
   <input type="file" id="file-input" accept="image/*,application/pdf,text/*"/>
+  <div class="privacy-ocr-language-setting">
+    <label for="privacy-ocr-language">Document language (for photo/PDF text reading)</label>
+    <select id="privacy-ocr-language">
+      <option value="app">Same as explanation language</option>
+      <option value="eng">English</option>
+      <option value="hin">हिन्दी</option>
+      <option value="chi_sim">中文</option>
+      <option value="tel">తెలుగు</option>
+      <option value="kor">한국어</option>
+      <option value="spa">Español</option>
+      <option value="jpn">日本語</option>
+    </select>
+    <p>Choose the language used in the document. This does not change the language of the explanation.</p>
+  </div>
 </section>
 
 <!-- ── SCREEN 2: PROCESSING ── -->
@@ -1716,7 +1730,12 @@ function loadPrivacyOcr() {
 }
 function getPrivacyOcrLanguages() {
   const languageByAppCode = { en: 'eng', hi: 'hin', zh: 'chi_sim', te: 'tel', ko: 'kor', es: 'spa', ja: 'jpn' };
-  const selected = languageByAppCode[typeof getLang === 'function' ? getLang() : 'en'] || 'eng';
+  const languageControl = document.getElementById('privacy-ocr-language');
+  const requested = languageControl && languageControl.value !== 'app'
+    ? languageControl.value
+    : languageByAppCode[typeof getLang === 'function' ? getLang() : 'en'] || 'eng';
+  const supported = new Set(['eng', 'hin', 'chi_sim', 'tel', 'kor', 'spa', 'jpn']);
+  const selected = supported.has(requested) ? requested : 'eng';
   return selected === 'eng' ? 'eng' : 'eng+' + selected;
 }
 async function validatePrivacyImage(file) {
