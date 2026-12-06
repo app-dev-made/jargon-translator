@@ -132,3 +132,38 @@
   color: var(--text);
   font-size: .82rem;
 }
+
+
+/* Document OCR language is separate from the explanation language. */
+.privacy-ocr-language-setting {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.privacy-ocr-language-setting label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 750;
+}
+.privacy-ocr-language-setting select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg2);
+  color: var(--text);
+  font: inherit;
+}
+.privacy-ocr-language-setting p {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: .75rem;
+  line-height: 1.4;
+}
