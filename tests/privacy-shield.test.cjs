@@ -499,3 +499,17 @@ test("re-checking a CJK phrase after restoring it replaces the phrase again", ()
   const restored = "请联系张伟。";
   assert.equal(replaceWholePhrase(restored, "张伟", "[CUSTOM_1]"), "请联系[CUSTOM_1]。");
 });
+
+
+test("detects names after clear self-identification phrases in all six non-English languages", () => {
+  const examples = [
+    ["मेरा नाम राहुल शर्मा है। मुझे मदद चाहिए।", "राहुल शर्मा"],
+    ["నా పేరు రాహుల్ శర్మ. నాకు సహాయం కావాలి.", "రాహుల్ శర్మ"],
+    ["我叫张伟，请帮我。", "张伟"],
+    ["私の名前は山田太郎です。助けてください。", "山田太郎"],
+    ["제 이름은 민수입니다. 도와주세요.", "민수"]
+  ];
+  for (const [text, name] of examples) {
+    assert.ok(scan(text).some(item => item.type === "person" && item.value === name), "missed multilingual name: " + name);
+  }
+});
