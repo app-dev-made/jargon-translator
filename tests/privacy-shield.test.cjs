@@ -478,3 +478,13 @@ test("word counting still handles space-separated English and Hindi text", () =>
   assert.equal(countWords("Please contact Jordan Lee about the meeting."), 7);
   assert.equal(countWords("मेरा नाम राहुल है"), 4);
 });
+
+
+test("manual redaction supports names written in Chinese and Japanese scripts", () => {
+  const chinese = redactCustomPhrase("请联系张伟。张伟会参加会议。", "张伟");
+  assert.equal(chinese.count, 2);
+  assert.equal(chinese.text, "请联系[CUSTOM_1]。[CUSTOM_1]会参加会议。");
+  const japanese = redactCustomPhrase("山田太郎さんに連絡してください。山田太郎さんが来ます。", "山田太郎");
+  assert.equal(japanese.count, 2);
+  assert.equal(japanese.text, "[CUSTOM_1]さんに連絡してください。[CUSTOM_1]さんが来ます。");
+});
