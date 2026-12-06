@@ -477,6 +477,7 @@ test("minimum-length checks count Chinese and Japanese characters instead of tre
 test("word counting still handles space-separated English and Hindi text", () => {
   assert.equal(countWords("Please contact Jordan Lee about the meeting."), 7);
   assert.equal(countWords("मेरा नाम राहुल है"), 4);
+  assert.equal(countWords("నా పేరు రాహుల్ శర్మ"), 4);
 });
 
 
