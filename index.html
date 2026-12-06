@@ -1583,7 +1583,7 @@ function promptInstall() {
   const sharedText = params.get('text') || '';
   const sharedUrl = params.get('url') || '';
   const sharedQuery = params.get('query') || '';
-  const sharedContent = [sharedTitle, sharedText, sharedUrl, sharedQuery].filter(Boolean).join('\\n\\n');
+  const sharedContent = [sharedTitle, sharedText, sharedUrl, sharedQuery].filter(Boolean).join('\n\n');
   if (sharedContent) {
     setTimeout(() => {
       openPasteModal();
@@ -1709,7 +1709,7 @@ async function extractPdfTextLocally(file) {
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
     const page = await pdf.getPage(pageNumber);
     const content = await page.getTextContent();
-    let pageText = content.items.map(item => item.str || '').join(' ').replace(/\\s+/g, ' ').trim();
+    let pageText = content.items.map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
     if (pageText.length < 30) {
       if (!ocr) ocr = await loadPrivacyOcr();
       const viewport = page.getViewport({ scale: 1.6 });
@@ -1724,14 +1724,14 @@ async function extractPdfTextLocally(file) {
     }
     if (pageText) pages.push(pageText);
   }
-  return pages.join('\\n\\n').trim();
+  return pages.join('\n\n').trim();
 }
 async function processImageFile(file) {
   if (!file) return;
   EE_CORE.info('PRIVACY', `File received for local text extraction: ${file.name} (${(file.size/1024).toFixed(1)}KB, ${file.type})`);
   try {
     let extracted = '';
-    if (file.type === 'application/pdf' || /\\.pdf$/i.test(file.name)) {
+    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
       if (!window.pdfjsLib) throw new Error('PDF support did not load. Please try again.');
       extracted = await extractPdfTextLocally(file);
     } else if (file.type.startsWith('image/')) {
@@ -1741,7 +1741,7 @@ async function processImageFile(file) {
     } else {
       throw new Error('This file type is not supported. Choose an image, PDF, or text file.');
     }
-    if (!extracted || extracted.replace(/\\s/g, '').length < 20) {
+    if (!extracted || extracted.replace(/\s/g, '').length < 20) {
       throw new Error('No readable text was found. Try a clearer image or a text-based PDF.');
     }
     if (typeof window.beginPrivacyFileReview !== 'function') throw new Error('Privacy review is unavailable. Please reload the app.');
