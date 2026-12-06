@@ -418,21 +418,24 @@ test("all file-review interface and extraction-error strings have six static tra
 
 test("PDF intake uses a patched PDF.js release and disables executable PDF features", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /pdfjs-dist@6\\.5\\.438\\/build\\/pdf\\.mjs/);
-  assert.match(html, /pdfjs-dist@6\\.5\\.438\\/build\\/pdf\\.worker\\.mjs/);
-  assert.doesNotMatch(html, /pdf\\.js\\/3\\.11\\.174/);
-  assert.match(html, /isEvalSupported:\\s*false/);
-  assert.match(html, /enableScripting:\\s*false/);
-  assert.match(html, /enableXfa:\\s*false/);
-  assert.match(html, /maxImageSize:\\s*10_000_000/);
-  assert.match(html, /totalCharacters > MAX_PRIVACY_EXTRACTED_CHARS/);
-  assert.match(html, /page\\.cleanup\\(\\)/);
+  for (const required of [
+    "pdfjs-dist@6.5.438/build/pdf.mjs",
+    "pdfjs-dist@6.5.438/build/pdf.worker.mjs",
+    "isEvalSupported: false",
+    "enableScripting: false",
+    "enableXfa: false",
+    "maxImageSize: 10_000_000",
+    "totalCharacters > MAX_PRIVACY_EXTRACTED_CHARS",
+    "page.cleanup()"
+  ]) assert.ok(html.includes(required), "missing PDF hardening: " + required);
+  assert.ok(!html.includes("pdf.js/3.11.174"), "vulnerable legacy PDF.js is not referenced");
 });
 
 test("image fallback recognizes supported raster extensions without accepting SVG by MIME wildcard", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /fileType === 'image\\/jpeg'.*fileType === 'image\\/gif'.*jpe\\?g\\|png\\|webp\\|bmp\\|gif/);
-  assert.doesNotMatch(html, /const isImage = fileType\\.startsWith\\('image\\/'\\)/);
+  assert.ok(html.includes("const isImage = fileType === 'image/jpeg'"));
+  assert.ok(html.includes("jpe?g|png|webp|bmp|gif"));
+  assert.ok(!html.includes("fileType.startsWith('image/')"), "SVG and arbitrary image MIME types are not automatically accepted");
 });
 
 test("file intake has separate document OCR language mapping and does not tie it to explanation output", () => {
