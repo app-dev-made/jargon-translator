@@ -604,7 +604,7 @@ test("document language selector remains scrollable above the fixed bottom navig
   assert.match(css, /#screen-capture\s*\{[^}]*justify-content:\s*flex-start/s);
   assert.match(css, /#screen-capture\s*\{[^}]*padding-bottom:\s*calc\(156px\s*\+\s*var\(--safe-bottom\)\)/s);
   assert.match(css, /#screen-capture \.privacy-ocr-language-setting\s*\{[^}]*flex:\s*0 0 auto/s);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-2/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-3/);
 });
 
 test("document language selector uses compact translated layout", () => {
