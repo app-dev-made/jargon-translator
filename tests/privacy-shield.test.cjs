@@ -596,3 +596,13 @@ test("detects names after clear self-identification phrases in all six non-Engli
     assert.ok(scan(text).some(item => item.type === "person" && item.value === name), "missed multilingual name: " + name);
   }
 });
+
+
+test("document language selector remains scrollable above the fixed bottom navigation", () => {
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(css, /#screen-capture\s*\{[^}]*justify-content:\s*flex-start/s);
+  assert.match(css, /#screen-capture\s*\{[^}]*padding-bottom:\s*calc\(156px\s*\+\s*var\(--safe-bottom\)\)/s);
+  assert.match(css, /#screen-capture \.privacy-ocr-language-setting\s*\{[^}]*flex:\s*0 0 auto/s);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-2/);
+});
