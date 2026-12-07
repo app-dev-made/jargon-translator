@@ -167,3 +167,22 @@
   font-size: .75rem;
   line-height: 1.4;
 }
+
+
+/* Keep the document-language selector reachable above the fixed bottom nav.
+   The capture screen can exceed short viewports; centering an overflowing flex
+   column can also make its end awkward to reach on mobile. */
+#screen-capture {
+  justify-content: flex-start;
+  padding-bottom: calc(156px + var(--safe-bottom));
+  scroll-padding-bottom: calc(156px + var(--safe-bottom));
+}
+#screen-capture .privacy-ocr-language-setting {
+  flex: 0 0 auto;
+  width: min(100%, 340px);
+  margin: 8px auto 20px;
+}
+#screen-capture .privacy-ocr-language-setting label,
+#screen-capture .privacy-ocr-language-setting p {
+  overflow-wrap: anywhere;
+}
