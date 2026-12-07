@@ -401,9 +401,9 @@ test("all file-review interface and extraction-error strings have six static tra
     "Image dimensions are too large to process safely. Please use a smaller image or crop it.",
     "The image could not be decoded. Try a JPEG, PNG, or WebP image.",
     "Could not read that file. Please try another.",
-    "Document language (for photo/PDF text reading)",
+    "Document language",
     "Same as explanation language",
-    "Choose the language used in the document. This does not change the language of the explanation."
+    "Choose the language in your photo or PDF. This helps text recognition."
   ];
   for (const key of required) {
     const encodedKey = JSON.stringify(key).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
