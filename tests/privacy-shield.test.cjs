@@ -606,3 +606,13 @@ test("document language selector remains scrollable above the fixed bottom navig
   assert.match(css, /#screen-capture \.privacy-ocr-language-setting\s*\{[^}]*flex:\s*0 0 auto/s);
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-2/);
 });
+
+test("document language selector uses compact translated layout", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(html, /privacy-ocr-language-row/);
+  assert.match(html, /Choose the language in your photo or PDF\. This helps text recognition\./);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-3/);
+  assert.match(css, /\.privacy-ocr-language-row\s*\{/);
+  assert.match(css, /width:\s*min\(58%,\s*205px\)/);
+});
