@@ -134,40 +134,43 @@
 }
 
 
-/* Document OCR language is separate from the explanation language. */
+/* Compact OCR language control: useful, but secondary to Scan / Upload. */
 .privacy-ocr-language-setting {
   width: 100%;
   max-width: 340px;
-  margin: 0 auto;
-  padding: 11px 13px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
+  margin: 4px auto 0;
+  padding: 0;
+}
+.privacy-ocr-language-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 .privacy-ocr-language-setting label {
   display: block;
-  margin-bottom: 6px;
-  color: var(--text);
-  font-size: .82rem;
-  font-weight: 750;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-weight: 650;
 }
 .privacy-ocr-language-setting select {
-  width: 100%;
+  width: min(58%, 205px);
   min-width: 0;
-  padding: 9px 10px;
+  padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg2);
   color: var(--text);
   font: inherit;
+  font-size: .84rem;
 }
 .privacy-ocr-language-setting p {
-  margin-top: 6px;
+  margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: .75rem;
-  line-height: 1.4;
+  font-size: .7rem;
+  line-height: 1.35;
 }
-
 
 /* Keep the document-language selector reachable above the fixed bottom nav.
    The capture screen can exceed short viewports; centering an overflowing flex
@@ -180,7 +183,7 @@
 #screen-capture .privacy-ocr-language-setting {
   flex: 0 0 auto;
   width: min(100%, 340px);
-  margin: 8px auto 20px;
+  margin: 4px auto 20px;
 }
 #screen-capture .privacy-ocr-language-setting label,
 #screen-capture .privacy-ocr-language-setting p {
