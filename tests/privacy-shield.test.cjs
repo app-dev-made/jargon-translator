@@ -624,10 +624,7 @@ test("document language selector has accessible help text and unique privacy tra
   assert.ok(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart, "privacy translation dictionary exists");
   const dictionary = html.slice(dictionaryStart, dictionaryEnd);
   for (const key of ["Document language", "Same as explanation language", "Choose the language in your photo or PDF. This helps text recognition."]) {
-    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\  const keys = [...dictionary.matchAll(/^\s*"((?:[^"\\]|\\.)+)"\s*:/gm)].map(match => match[1]);
-  assert.equal(keys.length, new Set(keys).size, "privacy translation dictionary must not contain duplicate keys");");
-    const occurrences = [...dictionary.matchAll(new RegExp('^\\s*"' + escaped + '"\\s*:', "gm"))];
-    assert.equal(occurrences.length, 1, "expected exactly one translation entry for " + key);
+    assert.equal(dictionary.split('"' + key + '"').length - 1, 1, "expected exactly one translation entry for " + key);
   }
   assert.match(html, /<select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">/);
   assert.match(html, /<p id="privacy-ocr-language-help">Choose the language in your photo or PDF\. This helps text recognition\.<\/p>/);
