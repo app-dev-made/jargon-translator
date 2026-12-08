@@ -604,7 +604,7 @@ test("document language selector remains scrollable above the fixed bottom navig
   assert.match(css, /#screen-capture\s*\{[^}]*justify-content:\s*flex-start/s);
   assert.match(css, /#screen-capture\s*\{[^}]*padding-bottom:\s*calc\(156px\s*\+\s*var\(--safe-bottom\)\)/s);
   assert.match(css, /#screen-capture \.privacy-ocr-language-setting\s*\{[^}]*flex:\s*0 0 auto/s);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-3/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-4/);
 });
 
 test("document language selector uses compact translated layout", () => {
@@ -612,7 +612,7 @@ test("document language selector uses compact translated layout", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   assert.match(html, /privacy-ocr-language-row/);
   assert.match(html, /Choose the language in your photo or PDF\. This helps text recognition\./);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-3/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-4/);
   assert.match(css, /\.privacy-ocr-language-row\s*\{/);
   assert.match(css, /width:\s*min\(58%,\s*205px\)/);
 });
@@ -623,8 +623,12 @@ test("document language selector has accessible help text and unique privacy tra
   const dictionaryEnd = html.indexOf("\n};", dictionaryStart);
   assert.ok(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart, "privacy translation dictionary exists");
   const dictionary = html.slice(dictionaryStart, dictionaryEnd);
-  const keys = [...dictionary.matchAll(/^\s*"((?:[^"\\]|\\.)+)"\s*:/gm)].map(match => match[1]);
-  assert.equal(keys.length, new Set(keys).size, "privacy translation dictionary must not contain duplicate keys");
+  for (const key of ["Document language", "Same as explanation language", "Choose the language in your photo or PDF. This helps text recognition."]) {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\  const keys = [...dictionary.matchAll(/^\s*"((?:[^"\\]|\\.)+)"\s*:/gm)].map(match => match[1]);
+  assert.equal(keys.length, new Set(keys).size, "privacy translation dictionary must not contain duplicate keys");");
+    const occurrences = [...dictionary.matchAll(new RegExp('^\\s*"' + escaped + '"\\s*:', "gm"))];
+    assert.equal(occurrences.length, 1, "expected exactly one translation entry for " + key);
+  }
   assert.match(html, /<select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">/);
   assert.match(html, /<p id="privacy-ocr-language-help">Choose the language in your photo or PDF\. This helps text recognition\.<\/p>/);
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-4/);
