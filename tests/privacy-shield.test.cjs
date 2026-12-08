@@ -616,3 +616,16 @@ test("document language selector uses compact translated layout", () => {
   assert.match(css, /\.privacy-ocr-language-row\s*\{/);
   assert.match(css, /width:\s*min\(58%,\s*205px\)/);
 });
+
+test("document language selector has accessible help text and unique privacy translation keys", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const dictionaryStart = html.indexOf("const PRIVACY_SHIELD_I18N = {");
+  const dictionaryEnd = html.indexOf("\n};", dictionaryStart);
+  assert.ok(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart, "privacy translation dictionary exists");
+  const dictionary = html.slice(dictionaryStart, dictionaryEnd);
+  const keys = [...dictionary.matchAll(/^\s*"((?:[^"\\]|\\.)+)"\s*:/gm)].map(match => match[1]);
+  assert.equal(keys.length, new Set(keys).size, "privacy translation dictionary must not contain duplicate keys");
+  assert.match(html, /<select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">/);
+  assert.match(html, /<p id="privacy-ocr-language-help">Choose the language in your photo or PDF\. This helps text recognition\.<\/p>/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-4/);
+});
