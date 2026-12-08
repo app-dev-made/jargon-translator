@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-ocr-3"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-ocr-4"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -569,7 +569,7 @@ body.dark-mode {
   <div class="privacy-ocr-language-setting">
     <div class="privacy-ocr-language-row">
       <label for="privacy-ocr-language">Document language</label>
-      <select id="privacy-ocr-language">
+      <select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">
         <option value="app">Same as explanation language</option>
         <option value="eng">English</option>
         <option value="hin">हिन्दी</option>
@@ -580,7 +580,7 @@ body.dark-mode {
         <option value="jpn">日本語</option>
       </select>
     </div>
-    <p>Choose the language in your photo or PDF. This helps text recognition.</p>
+    <p id="privacy-ocr-language-help">Choose the language in your photo or PDF. This helps text recognition.</p>
   </div>
 </section>
 
@@ -1136,7 +1136,6 @@ const PRIVACY_SHIELD_I18N = {
 
 
   "Document language": ["दस्तावेज़ की भाषा", "文档语言", "పత్రం భాష", "문서 언어", "Idioma del documento", "文書の言語"],
-  "Same as explanation language": ["व्याख्या की भाषा जैसी", "与说明语言相同", "వివరణ భాషే", "설명 언어와 동일", "Igual que el idioma de la explicación", "説明と同じ言語"],
   "Choose the language in your photo or PDF. This helps text recognition.": ["अपनी फ़ोटो या PDF की भाषा चुनें। इससे टेक्स्ट पहचानने में मदद मिलती है।", "选择照片或 PDF 中使用的语言，这有助于识别文字。", "మీ ఫోటో లేదా PDFలోని భాషను ఎంచుకోండి. ఇది వచనాన్ని గుర్తించడంలో సహాయపడుతుంది.", "사진 또는 PDF에 사용된 언어를 선택하세요. 텍스트 인식에 도움이 됩니다.", "Elige el idioma de tu foto o PDF. Esto ayuda a reconocer el texto.", "写真または PDF の言語を選択してください。テキスト認識の精度が上がります。"],
 
 };
