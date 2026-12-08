@@ -134,18 +134,19 @@
 }
 
 
-/* Compact OCR language control: useful, but secondary to Scan / Upload. */
+/* Compact OCR language control: useful, but secondary to Scan / Upload.
+   Give the longest option enough room to remain readable without clipping. */
 .privacy-ocr-language-setting {
   width: 100%;
-  max-width: 340px;
+  max-width: 420px;
   margin: 4px auto 0;
   padding: 0;
 }
 .privacy-ocr-language-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
 }
 .privacy-ocr-language-setting label {
   display: block;
@@ -155,15 +156,16 @@
   font-weight: 650;
 }
 .privacy-ocr-language-setting select {
-  width: min(58%, 205px);
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg2);
   color: var(--text);
   font: inherit;
-  font-size: .84rem;
+  font-size: .9rem;
 }
 .privacy-ocr-language-setting p {
   margin: 5px 0 0;
@@ -182,7 +184,7 @@
 }
 #screen-capture .privacy-ocr-language-setting {
   flex: 0 0 auto;
-  width: min(100%, 340px);
+  width: min(100%, 420px);
   margin: 4px auto 20px;
 }
 #screen-capture .privacy-ocr-language-setting label,
