@@ -198,15 +198,14 @@
     return result;
   }
 
-  function redact(text) {
-    const counts = {}, placeholders = {};
-    let out = text;
-    detections.filter(d => d.selected).slice().sort((a,b) => b.start - a.start).forEach(function (d) {
+  function redact(text, items = detections) {
+    const placeholders = {};
+    let out = String(text || "");
+    (items || []).filter(d => d && d.selected).slice().sort((a,b) => b.start - a.start).forEach(function (d) {
       const key = d.type + ":" + d.value.toLowerCase();
       if (!placeholders[key]) {
-        counts[d.type] = (counts[d.type] || 0) + 1;
-        const labels = { person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS", location: "LOCATION", ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", custom: "CUSTOM" };
-        placeholders[key] = "[" + (labels[d.type] || "PERSONAL_INFO") + "_" + counts[d.type] + "]";
+        // Avoid colliding with placeholder-like text already present in the source.
+        placeholders[key] = placeholderForType(d.type, out);
       }
       d.placeholder = placeholders[key];
       out = out.slice(0, d.start) + placeholders[key] + out.slice(d.end);
@@ -322,7 +321,7 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
