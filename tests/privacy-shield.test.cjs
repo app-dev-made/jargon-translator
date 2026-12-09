@@ -631,3 +631,15 @@ test("document language selector has accessible help text and unique privacy tra
   assert.match(html, /<p id="privacy-ocr-language-help">Choose the language in your photo or PDF\. This helps text recognition\.<\/p>/);
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-5/);
 });
+
+
+test("PDF loading task is disposed when document initialization fails before a PDF proxy exists", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const start = html.indexOf("async function extractPdfTextLocally(file)");
+  const end = html.indexOf("\\nasync function processImageFile(file)", start);
+  assert.ok(start >= 0 && end > start, "PDF extraction function is present");
+  const extraction = html.slice(start, end);
+  assert.match(extraction, /let pdf = null;/);
+  assert.match(extraction, /pdf = await loadingTask\\.promise;/);
+  assert.match(extraction, /if \\(pdf\\) await pdf\\.destroy\\(\\);\\s*else await loadingTask\\.destroy\\(\\);/);
+});
