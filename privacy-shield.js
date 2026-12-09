@@ -547,6 +547,14 @@
     if (pasteModal) pasteModal.classList.remove("open");
     clearInlineReviewError();
   };
+  window.restorePrivacyReviewAfterFailure = function () {
+    readyToSend = false;
+    const button = document.getElementById("privacy-approve");
+    if (button) button.textContent = tx("Check");
+    setReviewStatus(tx("Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself."), false);
+    const reviewModal = document.getElementById("privacy-review-modal");
+    if (reviewModal) reviewModal.classList.add("open");
+  };
   document.getElementById("privacy-custom-add").addEventListener("click", function () {
     const input = document.getElementById("privacy-custom-phrase");
     const status = document.getElementById("privacy-custom-status");
@@ -628,9 +636,9 @@
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
     const redactionMap = buildRedactionMap(detections);
     const analysisLabel = reviewOrigin === "file" ? (pendingFileLabel || "Uploaded document") : "Pasted text";
+    // Keep the review state until analysis succeeds so a network/API failure
+    // can return the user to the same reviewed text without losing their work.
     runAnalysis({ type: "text", text: reviewed, label: analysisLabel, privacyShield: true, redactionMap });
-    sourceText = ""; detections = []; customPhrases = []; readyToSend = false;
-    reviewOrigin = "paste"; pendingFileLabel = "";
   });
 
   window.callGeminiText = async function (text) {
