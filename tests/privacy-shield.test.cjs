@@ -612,9 +612,10 @@ test("document language selector uses compact translated layout", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   assert.match(html, /privacy-ocr-language-row/);
   assert.match(html, /Choose the language in your photo or PDF\. This helps text recognition\./);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-4/);
-  assert.match(css, /\.privacy-ocr-language-row\s*\{/);
-  assert.match(css, /width:\s*min\(58%,\s*205px\)/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-5/);
+  assert.match(css, /\.privacy-ocr-language-row\s*\{[^}]*flex-direction:\s*column/s);
+  assert.match(css, /\.privacy-ocr-language-setting\s*\{[^}]*max-width:\s*420px/s);
+  assert.match(css, /\.privacy-ocr-language-setting select\s*\{[^}]*width:\s*100%/s);
 });
 
 test("document language selector has accessible help text and unique privacy translation keys", () => {
