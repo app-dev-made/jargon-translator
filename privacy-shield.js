@@ -200,14 +200,22 @@
 
   function redact(text, items = detections) {
     const placeholders = {};
-    let out = String(text || "");
-    (items || []).filter(d => d && d.selected).slice().sort((a,b) => b.start - a.start).forEach(function (d) {
+    const selected = (items || []).filter(d => d && d.selected).slice().sort((a,b) => a.start - b.start);
+    const original = String(text || "");
+    let reservedText = original;
+    selected.forEach(function (d) {
       const key = d.type + ":" + d.value.toLowerCase();
       if (!placeholders[key]) {
-        // Avoid colliding with placeholder-like text already present in the source.
-        placeholders[key] = placeholderForType(d.type, out);
+        // Avoid collisions with placeholder-like text already present in the source
+        // or with labels assigned earlier in this pass.
+        placeholders[key] = placeholderForType(d.type, reservedText);
+        reservedText += " " + placeholders[key];
       }
       d.placeholder = placeholders[key];
+    });
+    let out = original;
+    selected.slice().sort((a,b) => b.start - a.start).forEach(function (d) {
+      const key = d.type + ":" + d.value.toLowerCase();
       out = out.slice(0, d.start) + placeholders[key] + out.slice(d.end);
     });
     return out;
