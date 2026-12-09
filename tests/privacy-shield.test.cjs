@@ -544,6 +544,15 @@ test("upload picker and parser accept only supported image and plain-text types"
   assert.ok(html.includes("const isText = fileType === 'text/plain' || fileType === 'text/csv' || fileType === 'text/markdown'"));
 });
 
+test("failed Privacy Shield analysis keeps the reviewed text available for retry", () => {
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(script, /window\.restorePrivacyReviewAfterFailure = function \(\)/);
+  assert.match(script, /Keep the review state until analysis succeeds/);
+  assert.match(html, /window\.restorePrivacyReviewAfterFailure\(\)/);
+  assert.match(html, /Clear sensitive review text only after a successful Privacy Shield analysis/);
+});
+
 test("Privacy Shield diagnostic logs avoid raw error messages", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.ok(html.includes("input.privacyShield ? 'Privacy Shield analysis request failed' : e.message"));
