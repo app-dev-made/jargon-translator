@@ -640,6 +640,7 @@ test("PDF loading task is disposed when document initialization fails before a P
   assert.ok(start >= 0 && end > start, "PDF extraction function is present");
   const extraction = html.slice(start, end);
   assert.match(extraction, /let pdf = null;/);
-  assert.match(extraction, /pdf = await loadingTask\\.promise;/);
-  assert.match(extraction, /if \\(pdf\\) await pdf\\.destroy\\(\\);\\s*else await loadingTask\\.destroy\\(\\);/);
+  assert.ok(extraction.includes("pdf = await loadingTask.promise;"));
+  assert.ok(extraction.includes("if (pdf) await pdf.destroy();"));
+  assert.ok(extraction.includes("else await loadingTask.destroy();"));
 });
