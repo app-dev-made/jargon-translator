@@ -2207,6 +2207,9 @@ async function runAnalysis(input) {
       showScreen('capture');
       document.getElementById('nav-result')?.classList.remove('active');
       document.getElementById('nav-scan')?.classList.add('active');
+      if (typeof window.restorePrivacyReviewAfterFailure === 'function') {
+        window.restorePrivacyReviewAfterFailure();
+      }
       return;
     }
     result = getDemoResult(input.label);
@@ -2215,6 +2218,11 @@ async function runAnalysis(input) {
 
   const elapsed = Math.round(performance.now() - t0);
   EE_CORE.info('ANALYSIS', `Analysis complete in ${elapsed}ms`);
+
+  // Clear sensitive review text only after a successful Privacy Shield analysis.
+  if (input.privacyShield && typeof window.clearPrivacyShieldState === 'function') {
+    window.clearPrivacyShieldState();
+  }
 
   steps.forEach(s => { document.getElementById(s).className = 'proc-step done'; });
   document.getElementById('processing-percent').textContent = '100%';
