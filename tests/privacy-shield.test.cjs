@@ -137,7 +137,7 @@ test("unchecked occurrence remains exempt when a nearby selected email is redact
   const redacted = redact(original, detected);
   person.selected = false;
   const reviewed = redacted.split(person.placeholder).join(person.value);
-  assert.match(reviewed, /\\[EMAIL_1\\]/);
+  assert.match(reviewed, /\[EMAIL_1\]/);
   assert.equal(getResidualMatches(reviewed, detected).length, 0);
 });
 
@@ -685,7 +685,7 @@ test("editing reviewed text preserves explanation keys for visible automatic red
   const original = "Alex Rivera will attend the meeting tomorrow.";
   const detected = scan(original);
   const redacted = redact(original, detected);
-  assert.match(redacted, /\\[NAME_1\\]/);
+  assert.match(redacted, /\[NAME_1\]/);
   const edited = redacted.replace("tomorrow", "next week");
   const retained = retainVisibleRedactions(scan(edited), detected, edited);
   const key = buildRedactionMap(retained);
