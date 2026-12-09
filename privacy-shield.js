@@ -262,6 +262,24 @@
     return getResidualMatches(text, detectedItems)[0] || null;
   }
 
+  // Keep the explanation metadata for selected redactions while their
+  // placeholders remain visible after the user edits the reviewed text.
+  function retainVisibleRedactions(currentItems, previousItems, text) {
+    const current = currentItems || [];
+    const existingKeys = new Set(current.map(item =>
+      String(item.type || "unknown") + ":" + String(item.value || "").toLocaleLowerCase()
+    ));
+    const retained = (previousItems || []).filter(item => {
+      if (!item || item.selected === false || !item.placeholder || !item.value) return false;
+      if (!String(text || "").includes(item.placeholder)) return false;
+      const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
+      if (existingKeys.has(key)) return false;
+      existingKeys.add(key);
+      return true;
+    });
+    return current.concat(retained);
+  }
+
   function placeholderForType(type, text) {
     const labels = {
       person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS",
@@ -329,7 +347,7 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
@@ -545,7 +563,6 @@
   previewField.addEventListener("input", function () {
     const previousUnchecked = detections.filter(item => item.selected === false);
     const current = scan(previewField.value);
-    const stillVisibleManual = manualRedactions.filter(item => previewField.value.includes(item.placeholder));
     current.forEach(function (item) {
       const prior = previousUnchecked.find(function (old) {
         return old.type === item.type && old.value.toLocaleLowerCase() === item.value.toLocaleLowerCase() &&
@@ -553,9 +570,7 @@
       });
       if (prior) item.selected = false;
     });
-    detections = current.concat(stillVisibleManual.filter(manual =>
-      !current.some(item => item.type === "custom" && item.value.toLocaleLowerCase() === manual.value.toLocaleLowerCase())
-    ));
+    detections = retainVisibleRedactions(current, detections, previewField.value);
     renderDetectionChecklist();
     readyToSend = false;
     const button = document.getElementById("privacy-approve");
