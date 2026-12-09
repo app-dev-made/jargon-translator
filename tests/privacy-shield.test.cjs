@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -643,4 +643,19 @@ test("PDF loading task is disposed when document initialization fails before a P
   assert.ok(extraction.includes("pdf = await loadingTask.promise;"));
   assert.ok(extraction.includes("if (pdf) await pdf.destroy();"));
   assert.ok(extraction.includes("else await loadingTask.destroy();"));
+});
+
+
+test("generated redaction placeholders do not collide with labels already in the source", () => {
+  const text = "Existing label [NAME_1]. Alex Rivera met Taylor Morgan.";
+  const alexStart = text.indexOf("Alex Rivera");
+  const taylorStart = text.indexOf("Taylor Morgan");
+  const items = [
+    { type: "person", value: "Alex Rivera", start: alexStart, end: alexStart + "Alex Rivera".length, selected: true },
+    { type: "person", value: "Taylor Morgan", start: taylorStart, end: taylorStart + "Taylor Morgan".length, selected: true }
+  ];
+  const result = redact(text, items);
+  assert.equal(result, "Existing label [NAME_1]. [NAME_2] met [NAME_3].");
+  assert.equal(items[0].placeholder, "[NAME_2]");
+  assert.equal(items[1].placeholder, "[NAME_3]");
 });
