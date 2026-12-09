@@ -115,6 +115,18 @@ test("final review catches a newly added email and phone number", () => {
   }
 });
 
+test("unchecked occurrence remains exempt when a nearby selected email is redacted", () => {
+  const original = "Alex Rivera emailed jane@example.com about the meeting tomorrow.";
+  const detected = scan(original);
+  const person = detected.find(item => item.type === "person" && item.value === "Alex Rivera");
+  assert.ok(person);
+  const redacted = redact(original, detected);
+  person.selected = false;
+  const reviewed = redacted.split(person.placeholder).join(person.value);
+  assert.match(reviewed, /\\[EMAIL_1\\]/);
+  assert.equal(getResidualMatches(reviewed, detected).length, 0);
+});
+
 test("an explicitly unchecked contextual false positive is allowed once", () => {
   const text = "My friend is Monday.";
   const unchecked = { ...scan(text)[0], selected: false };
