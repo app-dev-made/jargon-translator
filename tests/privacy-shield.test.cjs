@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -113,6 +113,20 @@ test("final review catches a newly added email and phone number", () => {
     assert.ok(match);
     assert.equal(match.type, expected);
   }
+});
+
+test("editing nearby text does not reset an unchecked suggestion", () => {
+  const original = "Alex Rivera emailed jane@example.com about the meeting tomorrow.";
+  const previous = scan(original);
+  const alex = previous.find(item => item.type === "person" && item.value === "Alex Rivera");
+  assert.ok(alex);
+  const redacted = redact(original, previous);
+  alex.selected = false;
+  const reviewed = redacted.split(alex.placeholder).join(alex.value).replace("about the meeting", "about tomorrow");
+  const current = scan(reviewed);
+  preserveUncheckedSelections(current, [alex]);
+  const currentAlex = current.find(item => item.type === "person" && item.value === "Alex Rivera");
+  assert.equal(currentAlex.selected, false);
 });
 
 test("unchecked occurrence remains exempt when a nearby selected email is redacted", () => {
