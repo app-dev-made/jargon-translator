@@ -558,6 +558,11 @@ test("upload picker and parser accept only supported image and plain-text types"
   assert.ok(html.includes("const isText = fileType === 'text/plain' || fileType === 'text/csv' || fileType === 'text/markdown'"));
 });
 
+test("Privacy Shield validates the AI response schema before rendering results", () => {
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.ok(script.includes("return validateAnalysisResult(JSON.parse(raw.replace("));
+});
+
 test("failed Privacy Shield analysis keeps the reviewed text available for retry", () => {
   const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
