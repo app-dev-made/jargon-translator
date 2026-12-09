@@ -158,11 +158,18 @@
     const unique = filtered.filter((item, i, all) =>
       !all.slice(0, i).some(prior => item.start < prior.end && item.end > prior.start)
     );
-    return unique.map(item => ({
-      ...item,
-      prefix: text.slice(Math.max(0, item.start - 18), item.start),
-      suffix: text.slice(item.end, Math.min(text.length, item.end + 18))
-    }));
+    const occurrenceCounts = new Map();
+    return unique.map(item => {
+      const key = String(item.type || "unknown") + ":" + String(item.value || "").toLocaleLowerCase();
+      const occurrenceIndex = occurrenceCounts.get(key) || 0;
+      occurrenceCounts.set(key, occurrenceIndex + 1);
+      return {
+        ...item,
+        occurrenceIndex,
+        prefix: text.slice(Math.max(0, item.start - 18), item.start),
+        suffix: text.slice(item.end, Math.min(text.length, item.end + 18))
+      };
+    });
   }
 
   function redactCustomPhrase(text, phrase) {
@@ -238,6 +245,7 @@
       if (!item.value || item.selected !== false) continue;
       allowed.push({
         key: String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase(),
+        occurrenceIndex: Number.isInteger(item.occurrenceIndex) ? item.occurrenceIndex : null,
         prefix: item.prefix || "",
         suffix: item.suffix || ""
       });
@@ -246,6 +254,9 @@
       const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
       const matchIndex = allowed.findIndex(function (candidate) {
         if (candidate.key !== key) return false;
+        // Prefer the occurrence's ordinal position: nearby redactions can change
+        // its context without changing which occurrence the user unchecked.
+        if (candidate.occurrenceIndex !== null) return candidate.occurrenceIndex === item.occurrenceIndex;
         const originalContext = candidate.prefix + item.value + candidate.suffix;
         const contextStart = text.indexOf(originalContext);
         return contextStart !== -1 && contextStart + candidate.prefix.length === item.start;
