@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -645,6 +645,21 @@ test("PDF loading task is disposed when document initialization fails before a P
   assert.ok(extraction.includes("else await loadingTask.destroy();"));
 });
 
+
+test("editing reviewed text preserves explanation keys for visible automatic redactions", () => {
+  const original = "Alex Rivera will attend the meeting tomorrow.";
+  const detected = scan(original);
+  const redacted = redact(original, detected);
+  assert.match(redacted, /\\[NAME_1\\]/);
+  const edited = redacted.replace("tomorrow", "next week");
+  const retained = retainVisibleRedactions(scan(edited), detected, edited);
+  const key = buildRedactionMap(retained);
+  assert.equal(key.length, 1);
+  assert.deepEqual(
+    { placeholder: key[0].placeholder, value: key[0].value },
+    { placeholder: "[NAME_1]", value: "Alex Rivera" }
+  );
+});
 
 test("generated redaction placeholders do not collide with labels already in the source", () => {
   const text = "Existing label [NAME_1]. Alex Rivera met Taylor Morgan.";
