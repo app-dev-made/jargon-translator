@@ -636,7 +636,7 @@ test("document language selector has accessible help text and unique privacy tra
 test("PDF loading task is disposed when document initialization fails before a PDF proxy exists", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const start = html.indexOf("async function extractPdfTextLocally(file)");
-  const end = html.indexOf("\\nasync function processImageFile(file)", start);
+  const end = html.indexOf("async function processImageFile(file)", start);
   assert.ok(start >= 0 && end > start, "PDF extraction function is present");
   const extraction = html.slice(start, end);
   assert.match(extraction, /let pdf = null;/);
