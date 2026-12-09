@@ -676,7 +676,7 @@
       data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
       data.candidates[0].content.parts[0].text;
     if (!raw) throw new Error("The API returned no analysis text.");
-    return JSON.parse(raw.replace(/^```json\s*/, "").replace(/\s*```$/, "").trim());
+    return validateAnalysisResult(JSON.parse(raw.replace(/^```json\s*/, "").replace(/\s*```$/, "").trim()));
   };
 
   let reviewOrigin = "paste";
