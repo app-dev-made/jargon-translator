@@ -275,6 +275,23 @@
 
   // Keep the explanation metadata for selected redactions while their
   // placeholders remain visible after the user edits the reviewed text.
+  function preserveUncheckedSelections(currentItems, previousItems) {
+    const current = currentItems || [];
+    const previous = previousItems || [];
+    current.forEach(item => {
+      const prior = previous.find(old => {
+        if (old.selected !== false || old.type !== item.type ||
+            String(old.value || "").toLocaleLowerCase() !== String(item.value || "").toLocaleLowerCase()) return false;
+        if (Number.isInteger(old.occurrenceIndex) && Number.isInteger(item.occurrenceIndex)) {
+          return old.occurrenceIndex === item.occurrenceIndex;
+        }
+        return old.prefix === item.prefix && old.suffix === item.suffix;
+      });
+      if (prior) item.selected = false;
+    });
+    return current;
+  }
+
   function retainVisibleRedactions(currentItems, previousItems, text) {
     const current = currentItems || [];
     const existingKeys = new Set(current.map(item =>
@@ -358,7 +375,7 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions };
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
@@ -582,13 +599,7 @@
   previewField.addEventListener("input", function () {
     const previousUnchecked = detections.filter(item => item.selected === false);
     const current = scan(previewField.value);
-    current.forEach(function (item) {
-      const prior = previousUnchecked.find(function (old) {
-        return old.type === item.type && old.value.toLocaleLowerCase() === item.value.toLocaleLowerCase() &&
-          old.prefix === item.prefix && old.suffix === item.suffix;
-      });
-      if (prior) item.selected = false;
-    });
+    preserveUncheckedSelections(current, previousUnchecked);
     detections = retainVisibleRedactions(current, detections, previewField.value);
     renderDetectionChecklist();
     readyToSend = false;
