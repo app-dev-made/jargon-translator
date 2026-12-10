@@ -146,7 +146,7 @@
     });
     // In a coordinated attendee/participant sentence, the first name in the
     // list is also supported by the second name's action context.
-    const coordinatedNames = /\b([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)[ \t]+(?:and|&)[ \t]+([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)(?=[ \t]+(?:will[ \t]+(?:attend|join)|attended|joined|signed|submitted|reviewed|emailed|called|contacted)\b)/g;
+    const coordinatedNames = /\b([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)[ \t]+(?:and|&)[ \t]+([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)(?=[ \t]+(?:will[ \t]+(?:attend|join)|attended|joined|signed|submitted|reviewed|emailed|called|contacted)\b)/gu;
     let coordinatedMatch;
     while ((coordinatedMatch = coordinatedNames.exec(text)) !== null) {
       for (let group = 1; group <= 2; group++) {
@@ -178,7 +178,7 @@
     // person-like action context. This avoids redacting month/date vocabulary.
     const explicitSingleNames = new Map(found.filter(item => item.type === "person" && !/[ \t]/.test(item.value))
       .map(item => [item.value.toLocaleLowerCase(), item.value]));
-    const singleNameReference = /\b([\p{Lu}][\p{Script=Latin}'’-]*)(?=[ \t]+(?:said|wrote|emailed|called|contacted|signed|submitted|reviewed|attended|joined|asked|reported|presented|requested|filed|will[ \t]+(?:attend|join))\b)/g;
+    const singleNameReference = /\b([\p{Lu}][\p{Script=Latin}'’-]*)(?=[ \t]+(?:said|wrote|emailed|called|contacted|signed|submitted|reviewed|attended|joined|asked|reported|presented|requested|filed|will[ \t]+(?:attend|join))\b)/gu;
     let singleNameMatch;
     while ((singleNameMatch = singleNameReference.exec(text)) !== null) {
       const canonical = explicitSingleNames.get(singleNameMatch[1].toLocaleLowerCase());
