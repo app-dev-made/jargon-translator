@@ -33,7 +33,14 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText } = window.__privacyShieldTest;
+const { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText } = window.__privacyShieldTest;
+
+test("detection count matches distinct checklist suggestions, not repeated occurrences", () => {
+  const text = "Patient Name: Rogers, Pamela. Ms. Rogers was referred. Ms. Rogers returned.";
+  const matches = scan(text).filter(item => item.type === "person");
+  assert.equal(matches.length, 3, "fixture should include the full name and two surname occurrences");
+  assert.equal(getDetectionGroups(matches).size, 2, "the UI should show two distinct suggestions");
+});
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -620,7 +627,7 @@ test("all file-review interface and extraction-error strings have six static tra
     "Could not read that file. Please try another.",
     "Document language",
     "Same as explanation language",
-    "PDFs: up to 20 pages.",
+    "PDF limit: 20 pages.",
     "Choose the language in your photo or PDF. This helps text recognition."
   ];
   for (const key of required) {
@@ -715,7 +722,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-16"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-17"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
@@ -871,7 +878,7 @@ test("detects names after clear self-identification phrases in all six non-Engli
 test("PDF page limit notice stays on one compact line", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.ok(html.includes("PDFs: up to 20 pages."));
+  assert.ok(html.includes("PDF limit: 20 pages."));
   const rule = css.match(/\.privacy-pdf-limit\s*\{([^}]*)\}/s);
   assert.ok(rule, "PDF limit notice has a dedicated style rule");
   assert.match(rule[1], /white-space:\s*nowrap/);
