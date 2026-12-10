@@ -868,13 +868,21 @@ test("detects names after clear self-identification phrases in all six non-Engli
 });
 
 
+test("PDF page limit notice stays on one compact line", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(html, /PDFs: up to 20 pages\\./);
+  assert.match(css, /\.privacy-pdf-limit\\s*\\{[^}]*white-space:\\s*nowrap/s);
+  assert.match(css, /\.privacy-pdf-limit\\s*\\{[^}]*font-size:\\s*clamp\\(/s);
+});
+
 test("document language selector remains scrollable above the fixed bottom navigation", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(css, /#screen-capture\s*\{[^}]*justify-content:\s*flex-start/s);
   assert.match(css, /#screen-capture\s*\{[^}]*padding-bottom:\s*calc\(156px\s*\+\s*var\(--safe-bottom\)\)/s);
   assert.match(css, /#screen-capture \.privacy-ocr-language-setting\s*\{[^}]*flex:\s*0 0 auto/s);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-5/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-6/);
 });
 
 test("document language selector uses compact translated layout", () => {
@@ -882,7 +890,7 @@ test("document language selector uses compact translated layout", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   assert.match(html, /privacy-ocr-language-row/);
   assert.match(html, /Choose the language in your photo or PDF\. This helps text recognition\./);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-5/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-6/);
   assert.match(css, /\.privacy-ocr-language-row\s*\{[^}]*flex-direction:\s*column/s);
   assert.match(css, /\.privacy-ocr-language-setting\s*\{[^}]*max-width:\s*420px/s);
   assert.match(css, /\.privacy-ocr-language-setting select\s*\{[^}]*width:\s*100%/s);
@@ -899,7 +907,7 @@ test("document language selector has accessible help text and unique privacy tra
   }
   assert.match(html, /<select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">/);
   assert.match(html, /<p id="privacy-ocr-language-help">Choose the language in your photo or PDF\. This helps text recognition\.<\/p>/);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-5/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-6/);
 });
 
 
