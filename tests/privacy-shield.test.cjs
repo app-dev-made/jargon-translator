@@ -131,6 +131,35 @@ test("standard letter attention line is detected but generic salutation is not",
   assert.equal(scan("To Whom It May Concern").filter(item => item.type === "person").length, 0);
 });
 
+test("a realistic medical-record layout detects the patient name without redacting section labels", () => {
+  const text = [
+    "Sample Written History and Physical Examination",
+    "History and Physical Examination Comments",
+    "Patient Name: Rogers, Pamela Date: 6/2/04",
+    "Referral Source: Emergency Department",
+    "Data Source: Patient",
+    "Chief Complaint & ID: Ms. Rogers is a 56 year old patient",
+    "History of Present Illness",
+    "Past Medical History",
+    "Surgical History",
+    "Medical History",
+    "Social History",
+    "Family History",
+    "Review of Systems",
+    "Physical Examination",
+    "Vital Signs",
+    "Blood Pressure 168/98, Pulse 90",
+    "Initial Problem List",
+    "Revised Problem List",
+    "Assessment and Differential Diagnosis",
+    "Plan"
+  ].join("\n");
+  const names = scan(text).filter(item => item.type === "person").map(item => item.value);
+  assert.ok(names.includes("Rogers, Pamela"));
+  assert.ok(names.includes("Rogers"));
+  assert.equal(names.some(value => /Sample|Written|Physical|Examination|Referral|Emergency|Department|Chief|Complaint|History|Vital|Blood|Problem|Diagnosis|Pamela Date/.test(value)), false);
+});
+
 test("generic legal, financial, employment, and academic headings are not person names", () => {
   const text = [
     "Terms and Conditions",
