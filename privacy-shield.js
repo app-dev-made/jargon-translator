@@ -124,9 +124,9 @@
       ["person", /\b(?:my name is|I am|I'm|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)[ \t]+([A-Za-z][A-Za-z'-]*(?:[ \t]+(?!(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|I|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on)\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
       // Salutations, contact instructions, and authorship labels.
       // Require at least two name-like tokens and never cross a line break.
-      ["person", /\b(?:Dear|Hi|Hello|To|From|Contact|Call|Email|Ask|Signed by|Prepared by|Submitted by|Sent by|Attention:|Attn:)\s+((?!(?:Whom\s+It\s+May\s+Concern)\b)[A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      ["person", /\b(?:Dear|Hi|Hello|To|From|Contact|Call|Email|Ask|Signed by|Prepared by|Submitted by|Sent by|Attention:|Attn:)[ \t]+((?!(?:Whom\s+It\s+May\s+Concern)\b)[A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
       // Honorifics provide useful evidence even when only a surname is present.
-      ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)[ \t]+([A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
       // A full name followed by a meaningful action is stronger evidence than
       // a bare capitalized pair. Generic "is/was" verbs are intentionally absent.
       ["person", /\b(?:send|forward|mail|address|deliver)\s+(?:this|it|the (?:letter|document|report|form))\s+to[ \t]+([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*)(?=[,.!?;:]|$)/g],
