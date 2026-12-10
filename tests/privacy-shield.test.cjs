@@ -187,6 +187,19 @@ test("a one-word name is not propagated to unrelated occurrences elsewhere", () 
   assert.equal(text.slice(matches[0].start, matches[0].end), "April");
 });
 
+test("detects both people in a coordinated attendee sentence", () => {
+  const names = scan("Manuel Lee and Jordan Smith will attend.").filter(item => item.type === "person").map(item => item.value);
+  assert.ok(names.includes("Manuel Lee"));
+  assert.ok(names.includes("Jordan Smith"));
+});
+
+test("repeats a one-word name only when the later mention has a person-action context", () => {
+  const text = "My friend is April. April said she will attend. The report is due in April.";
+  const matches = scan(text).filter(item => item.type === "person");
+  assert.equal(matches.length, 2);
+  assert.deepEqual(matches.map(item => text.slice(item.start, item.end)), ["April", "April"]);
+});
+
 test("a contextual multi-token name is still found at repeated occurrences", () => {
   const text = "My name is Alex Rivera. Alex Rivera will attend.";
   const matches = scan(text).filter(item => item.type === "person" && item.value === "Alex Rivera");
