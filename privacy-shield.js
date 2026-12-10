@@ -75,19 +75,9 @@
       ["location", /\b(?:moved|move|moving|relocated|travel(?:ed|ling)?)\s+from\s+(?:the\s+)?(?:San\s+Jose|San\s+Francisco|Los\s+Angeles|New\s+York(?:\s+City)?|Chicago|Houston|Phoenix|Philadelphia|San\s+Diego|Dallas|Austin|San\s+Antonio|San\s+Mateo|Oakland|Seattle|Portland|Boston|Miami|Atlanta|Denver|Las\s+Vegas|Washington(?:,\s*D\.?C\.?)?|London|Paris|Tokyo|Beijing|Shanghai|Hong\s+Kong|Mumbai|Delhi|Bengaluru|Hyderabad|Singapore|Toronto|Vancouver|Montreal|Sydney|Melbourne|Auckland|Dublin|Berlin|Rome|Madrid|Barcelona|Amsterdam|Seoul|Mexico\s+City|Dubai|Cairo|Johannesburg|California|Texas|New\s+York|Florida|Illinois|Washington|Oregon|Arizona|Nevada|Colorado|Massachusetts|Georgia|Alaska|Hawaii|United\s+States|United\s+Kingdom|Canada|Mexico|India|China|Japan|South\s+Korea|Australia|New\s+Zealand|France|Germany|Italy|Spain|Ireland|Singapore|Brazil|South\s+Africa)\s+to\s+(?:the\s+)?(San\s+Jose|San\s+Francisco|Los\s+Angeles|New\s+York(?:\s+City)?|Chicago|Houston|Phoenix|Philadelphia|San\s+Diego|Dallas|Austin|San\s+Antonio|San\s+Mateo|Oakland|Seattle|Portland|Boston|Miami|Atlanta|Denver|Las\s+Vegas|Washington(?:,\s*D\.?C\.?)?|London|Paris|Tokyo|Beijing|Shanghai|Hong\s+Kong|Mumbai|Delhi|Bengaluru|Hyderabad|Singapore|Toronto|Vancouver|Montreal|Sydney|Melbourne|Auckland|Dublin|Berlin|Rome|Madrid|Barcelona|Amsterdam|Seoul|Mexico\s+City|Dubai|Cairo|Johannesburg|California|Texas|New\s+York|Florida|Illinois|Washington|Oregon|Arizona|Nevada|Colorado|Massachusetts|Georgia|Alaska|Hawaii|United\s+States|United\s+Kingdom|Canada|Mexico|India|China|Japan|South\s+Korea|Australia|New\s+Zealand|France|Germany|Italy|Spain|Ireland|Singapore|Brazil|South\s+Africa)\b/gi],
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)\s*[:#-]\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*([A-Z0-9][A-Z0-9-]{5,19})\b/gi],
-      // Medical records commonly use "Patient Name: Last, First". Keep this explicit label separate from generic heading text.
-      ["person", /\bpatient\s+name\s*[:#-]\s*([A-Z][A-Za-z'-]*(?:,\s*[A-Z][A-Za-z'-]*)?(?:\s+[A-Z][A-Za-z'-]*){0,2})/gi],
-      ["person", /\b(?:my name is|I am|I'm|name:|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!(?:(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|i|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on))\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
-      ["person", /\b(?:[Dd]ear|[Hh]i|[Hh]ello|[Tt]o|[Ff]rom|[Ff]or|[Cc]ontact|[Cc]all|[Ee]mail|[Aa]sk|[Ww]ith|[Ss]igned by|[Pp]repared by|[Ss]ubmitted by|[Ss]ent by|[Aa]ttention:|[Aa]ttn:|[Pp]atient|[Cc]lient|[Cc]ustomer|[Ee]mployee|[Ss]tudent|[Tt]eacher|[Dd]octor|[Mm]anager)\s+((?!(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)[A-Z][A-Za-z'-]*\s+[A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){0,2})\b/g],
-      // Detect adjacent title-cased name pairs independently. Pairwise matching
-      // prevents a second name in "Manuel Lee and Jordan Smith" being swallowed.
-      ["person", /\b(?!(?:The|This|That|These|Those|Please|Kindly|Hello|Dear|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|We|They|He|She|I|You|It|My|Our|Your|Their|His|Her|A|An|In|On|At|For|From|With|After|Before|Next|Last|Today|Tomorrow)\b)((?:[A-Z][a-z]{1,29}(?:[-'][A-Z]?[a-z]{1,29})?)\s+(?:[A-Z][a-z]{1,29}(?:[-'][A-Z]?[a-z]{1,29})?))\b/g],
-      // A lowercase name typed as a standalone final phrase is also a review
-      // candidate. This narrow boundary rule avoids treating arbitrary lowercase
-      // prose throughout the document as names.
-      ["person", /(?:^|[.!?;\n])\s*((?!(?:the|this|that|these|those|please|kindly|hello|dear|we|they|he|she|i|you|it|my|our|your|their|his|her|a|an|in|on|at|for|from|with|after|before|next|last|today|tomorrow|and|but|or)\b)[a-z][a-z'-]{1,29}(?:\s+(?!(?:and|but|or|who|which|that|the|this|is|was|will|has|have|needs?|lives?|works?|from|with|for|in|on|at)\b)[a-z][a-z'-]{1,29}){1,3})\s*$/gm],
-["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){0,3})\b/g],
-      ["person", /\b(?!(?:The|This|That|These|Those|It|We|They|He|She|I|You|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)([A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){1,2})(?=\s+(?:is|was|will|has|can|should|said|wrote|joined|attended|works|lives|needs|sent|called|emailed|asked|reviewed|signed|submitted)\b)/g]
+      // Person-name detection is handled separately below. Never infer a name
+      // merely because two adjacent words are capitalized.
+
     ];
     // Context-led name patterns for the app's non-Latin OCR languages.
     patterns.push(
@@ -122,6 +112,33 @@
         found.push({ type: pair[0], value, start, end: start + value.length, selected: true });
       }
     });
+    // Names need linguistic or document-field evidence. Capitalization alone
+    // is not evidence: headings, section labels, diagnoses, and OCR line joins
+    // are commonly Title Case.
+    const personPatterns = [
+      // Explicit name fields: constrain matching to one physical text line so
+      // OCR/PDF line breaks cannot glue a field label to the next heading.
+      ["person", /\\b(?:patient\\s+name|full\\s+name|name\\s+of\\s+patient|member\\s+name|employee\\s+name|client\\s+name|student\\s+name)\\s*[:#-]\\s*((?:[A-Z][A-Za-z'-]*,[ \\t]*[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})|(?:[A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2}))/gim],
+      ["person", /\\b(?:name)\\s*:\\s*([A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      // First-person and relationship introductions are strong semantic cues.
+      ["person", /\\b(?:my name is|I am|I'm|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)[ \\t]+([A-Za-z][A-Za-z'-]*(?:[ \\t]+(?!(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|I|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on)\\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
+      // Salutations, contact instructions, and document authorship labels.
+      // Require at least two name-like tokens and do not cross line boundaries.
+      ["person", /\\b(?:Dear|Hi|Hello|To|From|Contact|Call|Email|Ask|Signed by|Prepared by|Submitted by|Sent by|Attention:|Attn:)\\s+((?!(?:Whom\\s+It\\s+May\\s+Concern)\\b)[A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      // Honorifics provide useful evidence even when only a surname is present.
+      ["person", /\\b(?:Mr\\.?|Mrs\\.?|Ms\\.?|Miss|Dr\\.?|Prof\\.?|Professor)\\s+([A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      // A full name followed by an action is stronger evidence than a bare
+      // capitalized pair. Avoid generic "is/was" verbs used in headings.
+      ["person", /\\b([A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*)(?=[ \\t]+(?:will[ \\t]+(?:attend|join|call|email|sign|submit|review|contact)|attended|joined|emailed|called|contacted|signed|submitted|reviewed|works|lives|needs|requested|received|filed)\\b)/g]
+    ];
+    personPatterns.forEach(function (pair) {
+      let m;
+      while ((m = pair[1].exec(text)) !== null) {
+        const value = m[1] || m[0];
+        const start = m.index + m[0].lastIndexOf(value);
+        found.push({ type: pair[0], value, start, end: start + value.length, selected: true, confidence: "contextual" });
+      }
+    });
 
         const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
     let cardMatch;
@@ -137,11 +154,22 @@
         found.push({ type: "payment", value: cardMatch[0], start: cardMatch.index, end: cardMatch.index + cardMatch[0].length, selected: true });
       }
     }
-    found.filter(m => m.type === "person").slice().forEach(function (named) {
+    // Expand repeated multi-token names only. A one-word name can also be a
+    // month, weekday, diagnosis, or ordinary vocabulary (e.g. April), so
+    // propagating it across the document would create unrelated redactions.
+    found.filter(m => m.type === "person" && /[ \\t]/.test(m.value)).slice().forEach(function (named) {
+      const escaped = named.value.replace(/[.*+?^\\u0024{}()|[\\]\\\\]/g, "\\\\    found.filter(m => m.type === "person").slice().forEach(function (named) {
       let at = 0;
       while ((at = text.indexOf(named.value, at)) !== -1) {
         if (at !== named.start) found.push({ type: "person", value: named.value, start: at, end: at + named.value.length, selected: true });
         at += named.value.length;
+      }
+    });
+");
+      const repeated = new RegExp("(?<![\\\\p{L}\\\\p{N}_])" + escaped + "(?![\\\\p{L}\\\\p{N}_])", "giu");
+      let match;
+      while ((match = repeated.exec(text)) !== null) {
+        if (match.index !== named.start) found.push({ type: "person", value: text.slice(match.index, match.index + named.value.length), start: match.index, end: match.index + named.value.length, selected: true, confidence: "repeated-name" });
       }
     });
     // Street-name phrases are locations, not person names. Keep the address
@@ -155,16 +183,8 @@
       locationDetector.lastIndex = 0;
       return locationDetector.test("I live in " + value);
     };
-    // OCR often presents clinical section headings in Title Case. A broad
-    // name heuristic must not turn these labels or medical terms into people.
-    const nonPersonHeadingWords = new Set((
-      "sample written history physical examination comments patient date referral source emergency department data chief complaint present illness exacerbating factors alleviating past medical surgical bunionectomy social family vital signs blood pressure initial problem chest pain revised differential diagnosis dyspnea review systems heent cardiovascular gastrointestinal genitourinary musculoskeletal neurological skin neck abdomen extremities nodes genital rectal assessment plan allergy medications hypertension heart attack breath"
-    ).split(/\s+/));
-    const containsHeadingWord = value => String(value || "").toLocaleLowerCase()
-      .split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-      .some(word => nonPersonHeadingWords.has(word));
     const filtered = found.filter(item => !(item.type === "person" &&
-      (streetSuffix.test(item.value.trim()) || isKnownPlace(item.value.trim()) || containsHeadingWord(item.value))));
+      (streetSuffix.test(item.value.trim()) || isKnownPlace(item.value.trim()))));
 
     filtered.sort((a,b) => a.start - b.start || b.end - a.end);
     const unique = filtered.filter((item, i, all) =>
