@@ -116,14 +116,17 @@
     // is not evidence: headings, section labels, diagnoses, and OCR line joins
     // are commonly Title Case.
     const personPatterns = [
-      // Explicit name fields: stay on one physical line so OCR/PDF line breaks
-      // cannot join a field label to the next section heading.
-      ["person", /\b(?:patient[ \t]+name|full[ \t]+name|name[ \t]+of[ \t]+patient|member[ \t]+name|employee[ \t]+name|client[ \t]+name|student[ \t]+name)\s*[:#-]\s*((?:[A-Z][A-Za-z'-]*,[ \t]*[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})|(?:[A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2}))/gim],
+      // Explicit name fields: stay on one physical text line so OCR/PDF line
+      // breaks cannot join a field label to the next section heading.
+      ["person", /\b(?:patient[ \t]+name|full[ \t]+name|name[ \t]+of[ \t]+patient|member[ \t]+name|employee[ \t]+name|client[ \t]+name|student[ \t]+name)[ \t]*[:#-][ \t]*((?:[A-Z][A-Za-z'-]*,[ \t]*[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})|(?:[A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2}))/gim],
       ["person", /\bname[ \t]*:[ \t]*([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/gi],
-      // First-person and relationship introductions are strong semantic cues.
-      ["person", /\b(?:my name is|I am|I'm|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)[ \t]+([A-Za-z][A-Za-z'-]*(?:[ \t]+(?!(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|I|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on)\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
-      // Salutations, contact instructions, and authorship labels.
-      // Require at least two name-like tokens and never cross a line break.
+      // Explicit self-identification and relationship introductions.
+      ["person", /\b(?:my name is|name is|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)[ \t]+([A-Za-z][A-Za-z'-]*(?:[ \t]+(?!(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|I|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on)\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
+      // "I am" is too broad on its own (e.g. "I am in San Jose"). Require a
+      // two-token proper-name shape for this construction.
+      ["person", /\b(?:I am|I'm)[ \t]+([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)?)/g],
+      // Salutations, contact instructions, and authorship labels. Never cross
+      // a physical line boundary.
       ["person", /\b(?:Dear|Hi|Hello|To|From|Contact|Call|Email|Ask|Signed by|Prepared by|Submitted by|Sent by|Attention:|Attn:)[ \t]+((?!(?:Whom\s+It\s+May\s+Concern)\b)[A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
       // Honorifics provide useful evidence even when only a surname is present.
       ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)[ \t]+([A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
