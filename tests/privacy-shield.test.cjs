@@ -656,6 +656,13 @@ test("mixed PDF OCR merge handles punctuation and whitespace differences", () =>
   assert.ok(merged.includes("New OCR-only line"));
 });
 
+test("PDF OCR merge does not discard lines merely because their words appear in a different order", () => {
+  const selectable = "Patient denies chest pain but reports shortness of breath";
+  const reorderedOcr = "Patient reports chest pain denies shortness of breath";
+  const merged = mergePrivacyPdfOcrText(selectable, reorderedOcr);
+  assert.ok(merged.includes(reorderedOcr), "reordered OCR text may carry different meaning and must be preserved");
+});
+
 test("PDF OCR merge preserves a short unique label even if its word appears elsewhere", () => {
   const merged = mergePrivacyPdfOcrText("The report includes an ID reference.", "ID");
   assert.equal(merged, "The report includes an ID reference.\nID");
