@@ -116,20 +116,20 @@
     // is not evidence: headings, section labels, diagnoses, and OCR line joins
     // are commonly Title Case.
     const personPatterns = [
-      // Explicit name fields: constrain matching to one physical text line so
-      // OCR/PDF line breaks cannot glue a field label to the next heading.
-      ["person", /\\b(?:patient\\s+name|full\\s+name|name\\s+of\\s+patient|member\\s+name|employee\\s+name|client\\s+name|student\\s+name)\\s*[:#-]\\s*((?:[A-Z][A-Za-z'-]*,[ \\t]*[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})|(?:[A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2}))/gim],
-      ["person", /\\b(?:name)\\s*:\\s*([A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      // Explicit name fields: stay on one physical line so OCR/PDF line breaks
+      // cannot join a field label to the next section heading.
+      ["person", /\b(?:patient\s+name|full\s+name|name\s+of\s+patient|member\s+name|employee\s+name|client\s+name|student\s+name)\s*[:#-]\s*((?:[A-Z][A-Za-z'-]*,[ \t]*[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})|(?:[A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2}))/gim],
+      ["person", /\bname\s*:\s*([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/gi],
       // First-person and relationship introductions are strong semantic cues.
-      ["person", /\\b(?:my name is|I am|I'm|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)[ \\t]+([A-Za-z][A-Za-z'-]*(?:[ \\t]+(?!(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|I|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on)\\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
-      // Salutations, contact instructions, and document authorship labels.
-      // Require at least two name-like tokens and do not cross line boundaries.
-      ["person", /\\b(?:Dear|Hi|Hello|To|From|Contact|Call|Email|Ask|Signed by|Prepared by|Submitted by|Sent by|Attention:|Attn:)\\s+((?!(?:Whom\\s+It\\s+May\\s+Concern)\\b)[A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      ["person", /\b(?:my name is|I am|I'm|my (?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner) is|(?:friend|colleague|coworker|teacher|doctor|manager|parent|brother|sister|son|daughter|husband|wife|partner):)[ \t]+([A-Za-z][A-Za-z'-]*(?:[ \t]+(?!(?:and|but|who|from|is|was|has|have|needs?|lives?|works?|I|we|you|he|she|they|my|our|the|please|help|want|would|can|could|because|for|with|at|in|on)\b)[A-Za-z][A-Za-z'-]*){0,3})/gi],
+      // Salutations, contact instructions, and authorship labels.
+      // Require at least two name-like tokens and never cross a line break.
+      ["person", /\b(?:Dear|Hi|Hello|To|From|Contact|Call|Email|Ask|Signed by|Prepared by|Submitted by|Sent by|Attention:|Attn:)\s+((?!(?:Whom\s+It\s+May\s+Concern)\b)[A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
       // Honorifics provide useful evidence even when only a surname is present.
-      ["person", /\\b(?:Mr\\.?|Mrs\\.?|Ms\\.?|Miss|Dr\\.?|Prof\\.?|Professor)\\s+([A-Z][A-Za-z'-]*(?:[ \\t]+[A-Z][A-Za-z'-]*){0,2})/g],
-      // A full name followed by an action is stronger evidence than a bare
-      // capitalized pair. Avoid generic "is/was" verbs used in headings.
-      ["person", /\\b([A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*)(?=[ \\t]+(?:will[ \\t]+(?:attend|join|call|email|sign|submit|review|contact)|attended|joined|emailed|called|contacted|signed|submitted|reviewed|works|lives|needs|requested|received|filed)\\b)/g]
+      ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
+      // A full name followed by a meaningful action is stronger evidence than
+      // a bare capitalized pair. Generic "is/was" verbs are intentionally absent.
+      ["person", /\b([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*)(?=[ \t]+(?:will[ \t]+(?:attend|join|call|email|sign|submit|review|contact)|attended|joined|emailed|called|contacted|signed|submitted|reviewed|works|lives|needs|requested|received|filed)\b)/g]
     ];
     personPatterns.forEach(function (pair) {
       let m;
@@ -155,21 +155,20 @@
       }
     }
     // Expand repeated multi-token names only. A one-word name can also be a
-    // month, weekday, diagnosis, or ordinary vocabulary (e.g. April), so
-    // propagating it across the document would create unrelated redactions.
-    found.filter(m => m.type === "person" && /[ \\t]/.test(m.value)).slice().forEach(function (named) {
-      const escaped = named.value.replace(/[.*+?^\\u0024{}()|[\\]\\\\]/g, "\\\\    found.filter(m => m.type === "person").slice().forEach(function (named) {
-      let at = 0;
-      while ((at = text.indexOf(named.value, at)) !== -1) {
-        if (at !== named.start) found.push({ type: "person", value: named.value, start: at, end: at + named.value.length, selected: true });
-        at += named.value.length;
-      }
-    });
-");
-      const repeated = new RegExp("(?<![\\\\p{L}\\\\p{N}_])" + escaped + "(?![\\\\p{L}\\\\p{N}_])", "giu");
-      let match;
-      while ((match = repeated.exec(text)) !== null) {
-        if (match.index !== named.start) found.push({ type: "person", value: text.slice(match.index, match.index + named.value.length), start: match.index, end: match.index + named.value.length, selected: true, confidence: "repeated-name" });
+    // month, weekday, diagnosis, or ordinary word (e.g. April), so propagating
+    // it across the document would create unrelated redactions.
+    const isNameBoundaryChar = character => !!character && /[\p{L}\p{N}_]/u.test(character);
+    found.filter(item => item.type === "person" && /[ \t]/.test(item.value)).slice().forEach(function (named) {
+      const lowerText = text.toLocaleLowerCase();
+      const lowerName = named.value.toLocaleLowerCase();
+      let cursor = 0, at;
+      while ((at = lowerText.indexOf(lowerName, cursor)) !== -1) {
+        const before = at > 0 ? text[at - 1] : "";
+        const after = text[at + named.value.length] || "";
+        if (!isNameBoundaryChar(before) && !isNameBoundaryChar(after) && at !== named.start) {
+          found.push({ type: "person", value: text.slice(at, at + named.value.length), start: at, end: at + named.value.length, selected: true, confidence: "repeated-name" });
+        }
+        cursor = at + Math.max(1, named.value.length);
       }
     });
     // Street-name phrases are locations, not person names. Keep the address
