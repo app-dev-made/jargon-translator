@@ -297,7 +297,9 @@ test("final review catches a newly added name after scanning", () => {
 test("final review catches a newly added email and phone number", () => {
   for (const [text, expected] of [
     ["Contact me at jordan.lee@example.com", "email"],
-    ["Call 415-555-0136", "phone"]
+    ["Call 415-555-0136", "phone"],
+    ["Call +44 20 7946 0958", "phone"],
+    ["Call +91 98765 43210", "phone"]
   ]) {
     const match = getResidualMatch(text, []);
     assert.ok(match);
