@@ -112,6 +112,25 @@ test("explicit full-name fields detect both Last, First and First Last formats",
   }
 });
 
+test("patient-name fields stop before adjacent document fields", () => {
+  const text = "Patient Name: Pamela Rogers Date of Birth: 01/02/1980";
+  const names = scan(text).filter(item => item.type === "person").map(item => item.value);
+  assert.ok(names.includes("Pamela Rogers"));
+  assert.ok(!names.some(name => /Date|Birth/.test(name)));
+});
+
+test("I am in a city or describing a condition is not treated as a name", () => {
+  for (const text of ["I am in San Jose.", "I am a patient.", "I am happy with the result."]) {
+    assert.equal(scan(text).filter(item => item.type === "person").length, 0, "false person detection in: " + text);
+  }
+  assert.ok(scan("I am Pamela Rogers.").some(item => item.type === "person" && item.value === "Pamela Rogers"));
+});
+
+test("standard letter attention line is detected but generic salutation is not", () => {
+  assert.ok(scan("Dear Jordan Lee, welcome.").some(item => item.type === "person" && item.value === "Jordan Lee"));
+  assert.equal(scan("To Whom It May Concern").filter(item => item.type === "person").length, 0);
+});
+
 test("a one-word name is not propagated to unrelated occurrences elsewhere", () => {
   const text = "My friend is April. The report is due in April.";
   const matches = scan(text).filter(item => item.type === "person");
