@@ -871,9 +871,11 @@ test("detects names after clear self-identification phrases in all six non-Engli
 test("PDF page limit notice stays on one compact line", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.match(html, /PDFs: up to 20 pages\./);
-  assert.match(css, /\.privacy-pdf-limit\\s*\\{[^}]*white-space:\\s*nowrap/s);
-  assert.match(css, /\.privacy-pdf-limit\\s*\\{[^}]*font-size:\\s*clamp\\(/s);
+  assert.ok(html.includes("PDFs: up to 20 pages."));
+  const rule = css.match(/\.privacy-pdf-limit\s*\{([^}]*)\}/s);
+  assert.ok(rule, "PDF limit notice has a dedicated style rule");
+  assert.match(rule[1], /white-space:\s*nowrap/);
+  assert.match(rule[1], /font-size:\s*clamp\(/);
 });
 
 test("document language selector remains scrollable above the fixed bottom navigation", () => {
