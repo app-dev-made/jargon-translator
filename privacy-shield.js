@@ -64,22 +64,29 @@
       if (!normalized) return true;
       if (baseLines.includes(normalized)) return true;
       const tokens = normalized.split(/\s+/).filter(Boolean);
-      if (containsSequence(baseTokens, tokens)) return true;
+      if (tokens.length >= 2 && containsSequence(baseTokens, tokens)) return true;
       // OCR and selectable text may differ slightly in punctuation or spacing.
       // For longer lines, suppress only when nearly all OCR words already occur
-      // together in one selectable-text line; short labels require exact matches.
+      // together in one similarly sized selectable-text line; short labels
+      // require exact matches so a repeated word elsewhere is not discarded.
       if (tokens.length >= 4) {
         return baseTokenLines.some(existing => {
-          if (existing.length < tokens.length) return false;
+          if (existing.length < tokens.length || existing.length > tokens.length * 1.5) return false;
           const matched = tokens.filter(token => existing.includes(token)).length;
           return matched / tokens.length >= 0.9;
         });
       }
       return false;
     };
+    const seenOcrLines = new Set();
     const uniqueOcrLines = ocr.split(/\r?\n/)
       .map(line => line.trim())
-      .filter(line => line && !isDuplicateLine(line));
+      .filter(line => {
+        const normalized = normalize(line);
+        if (!normalized || seenOcrLines.has(normalized) || isDuplicateLine(line)) return false;
+        seenOcrLines.add(normalized);
+        return true;
+      });
     return uniqueOcrLines.length ? [base, uniqueOcrLines.join("\n")].join("\n") : base;
   }
 
