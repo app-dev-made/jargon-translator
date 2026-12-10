@@ -589,6 +589,7 @@ test("all file-review interface and extraction-error strings have six static tra
     "Could not read that file. Please try another.",
     "Document language",
     "Same as explanation language",
+    "PDF limit: 20 pages maximum. Larger PDFs can’t be processed yet.",
     "Choose the language in your photo or PDF. This helps text recognition."
   ];
   for (const key of required) {
@@ -683,7 +684,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-14"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-15"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
