@@ -495,7 +495,7 @@
 
   // Expose the remaining pure helpers only to the explicit test harness.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText };
+    window.__privacyShieldTest = { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
@@ -508,15 +508,21 @@
     return String(text || "").replace(pattern, replacement);
   }
 
-  function renderDetectionChecklist() {
-    const list = document.getElementById("privacy-detections");
-    list.replaceChildren();
+  function getDetectionGroups(items) {
     const grouped = new Map();
-    detections.forEach(function (d, index) {
+    (items || []).forEach(function (d, index) {
+      if (!d || !d.value) return;
       const key = (d.manual ? "manual:" : String(d.type) + ":") + String(d.value).toLocaleLowerCase();
       if (!grouped.has(key)) grouped.set(key, { item: d, indices: [] });
       grouped.get(key).indices.push(index);
     });
+    return grouped;
+  }
+
+  function renderDetectionChecklist() {
+    const list = document.getElementById("privacy-detections");
+    list.replaceChildren();
+    const grouped = getDetectionGroups(detections);
     grouped.forEach(function (group) {
       const item = group.item;
       const label = document.createElement("label");
@@ -559,7 +565,7 @@
       list.append(label);
     });
     document.getElementById("privacy-scan-summary").textContent =
-      translatePrivacyStatus("{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.", detections.length);
+      translatePrivacyStatus("{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.", grouped.size);
   }
 
   function showReview() {
