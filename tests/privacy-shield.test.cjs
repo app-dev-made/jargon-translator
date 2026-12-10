@@ -197,7 +197,7 @@ test("repeats a one-word name only when the later mention has a person-action co
   const text = "My friend is April. April said she will attend. The report is due in April.";
   const matches = scan(text).filter(item => item.type === "person");
   assert.equal(matches.length, 2);
-  assert.deepEqual(matches.map(item => text.slice(item.start, item.end)), ["April", "April"]);
+  assert.equal(matches.map(item => text.slice(item.start, item.end)).join("|"), "April|April");
 });
 
 test("a contextual multi-token name is still found at repeated occurrences", () => {
