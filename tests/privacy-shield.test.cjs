@@ -871,7 +871,7 @@ test("detects names after clear self-identification phrases in all six non-Engli
 test("PDF page limit notice stays on one compact line", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.match(html, /PDFs: up to 20 pages\\./);
+  assert.match(html, /PDFs: up to 20 pages\./);
   assert.match(css, /\.privacy-pdf-limit\\s*\\{[^}]*white-space:\\s*nowrap/s);
   assert.match(css, /\.privacy-pdf-limit\\s*\\{[^}]*font-size:\\s*clamp\\(/s);
 });
