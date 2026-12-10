@@ -617,13 +617,30 @@ test("mixed PDF OCR merge handles punctuation and whitespace differences", () =>
   assert.ok(merged.includes("New OCR-only line"));
 });
 
+test("PDF OCR merge preserves a short unique label even if its word appears elsewhere", () => {
+  const merged = mergePrivacyPdfOcrText("The report includes an ID reference.", "ID");
+  assert.equal(merged, "The report includes an ID reference.\nID");
+});
+
+test("PDF OCR merge removes duplicate lines repeated within OCR output", () => {
+  const merged = mergePrivacyPdfOcrText("Patient Name: Pamela Rogers", "Vital Signs\nVital Signs");
+  assert.equal((merged.match(/Vital Signs/g) || []).length, 1);
+});
+
 test("PDF OCR merge keeps unique short labels instead of over-deduplicating them", () => {
   const merged = mergePrivacyPdfOcrText("Patient Name: Pamela Rogers", "Chest Pain\nVital Signs");
   assert.ok(merged.includes("Chest Pain"));
   assert.ok(merged.includes("Vital Signs"));
 });
 
-test("PDF pages with embedded images also receive OCR and preserve selectable text", () => {
+test("PDF OCR merge helper is exposed in production, not only in the test harness", () => {
+  const script = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const exposed = script.indexOf("window.mergePrivacyPdfOcrText = mergePrivacyPdfOcrText;");
+  const testGuard = script.indexOf("if (window.__PRIVACY_SHIELD_TEST__ === true)");
+  assert.ok(exposed >= 0 && testGuard > exposed);
+});
+
+test("PDF OCR merge keeps unique short labels instead of over-deduplicating them", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   for (const required of [
     "page.getOperatorList()",
