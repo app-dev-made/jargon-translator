@@ -144,6 +144,17 @@
         found.push({ type: pair[0], value, start, end: start + value.length, selected: true, confidence: "contextual" });
       }
     });
+    // In a coordinated attendee/participant sentence, the first name in the
+    // list is also supported by the second name's action context.
+    const coordinatedNames = /\b([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)[ \t]+(?:and|&)[ \t]+([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)(?=[ \t]+(?:will[ \t]+(?:attend|join)|attended|joined|signed|submitted|reviewed|emailed|called|contacted)\b)/g;
+    let coordinatedMatch;
+    while ((coordinatedMatch = coordinatedNames.exec(text)) !== null) {
+      for (let group = 1; group <= 2; group++) {
+        const value = coordinatedMatch[group];
+        const start = coordinatedMatch.index + coordinatedMatch[0].indexOf(value, group === 1 ? 0 : coordinatedMatch[0].indexOf(coordinatedMatch[1]) + coordinatedMatch[1].length);
+        found.push({ type: "person", value, start, end: start + value.length, selected: true, confidence: "coordinated-name" });
+      }
+    }
 
         const cardPattern = /\b(?:\d[ -]?){13,19}\b/g;
     let cardMatch;
@@ -163,6 +174,20 @@
     // month, weekday, diagnosis, or ordinary word (e.g. April), so propagating
     // it across the document would create unrelated redactions.
     const isNameBoundaryChar = character => !!character && /[\p{L}\p{N}_]/u.test(character);
+    // A one-word name is only repeated when the later occurrence has its own
+    // person-like action context. This avoids redacting month/date vocabulary.
+    const explicitSingleNames = new Map(found.filter(item => item.type === "person" && !/[ \t]/.test(item.value))
+      .map(item => [item.value.toLocaleLowerCase(), item.value]));
+    const singleNameReference = /\b([\p{Lu}][\p{Script=Latin}'’-]*)(?=[ \t]+(?:said|wrote|emailed|called|contacted|signed|submitted|reviewed|attended|joined|asked|reported|presented|requested|filed|will[ \t]+(?:attend|join))\b)/g;
+    let singleNameMatch;
+    while ((singleNameMatch = singleNameReference.exec(text)) !== null) {
+      const canonical = explicitSingleNames.get(singleNameMatch[1].toLocaleLowerCase());
+      if (!canonical) continue;
+      const value = text.slice(singleNameMatch.index, singleNameMatch.index + singleNameMatch[1].length);
+      if (!found.some(item => item.type === "person" && item.start === singleNameMatch.index)) {
+        found.push({ type: "person", value, start: singleNameMatch.index, end: singleNameMatch.index + value.length, selected: true, confidence: "contextual-repeat" });
+      }
+    }
     found.filter(item => item.type === "person" && /[ \t]/.test(item.value)).slice().forEach(function (named) {
       const lowerText = text.toLocaleLowerCase();
       const lowerName = named.value.toLocaleLowerCase();
