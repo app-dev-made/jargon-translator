@@ -93,12 +93,12 @@ test("person detection rejects title-case headings, diagnosis labels, and OCR li
     "Revised Problem",
     "Differential Diagnosis",
     "Dyspnea Her"
-  ].join("\\n");
-  assert.deepEqual(scan(text).filter(item => item.type === "person"), []);
+  ].join("\n");
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
 });
 
 test("person detection does not join adjacent OCR lines into a fabricated full name", () => {
-  const text = "Patient Name:\\nPhysical Examination\\nComments Patient\\n";
+  const text = "Patient Name:\nPhysical Examination\nComments Patient\n";
   assert.equal(scan(text).filter(item => item.type === "person").length, 0);
 });
 
@@ -564,7 +564,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-11"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-12"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
