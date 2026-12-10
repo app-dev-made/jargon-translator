@@ -33,7 +33,7 @@ const context = {
 };
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
 vm.runInNewContext(source, context);
-const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections } = window.__privacyShieldTest;
+const { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText } = window.__privacyShieldTest;
 
 test("detects lowercase multi-part names", () => {
   const matches = scan("My name is jane mary doe smith and I need help.");
@@ -602,6 +602,27 @@ test("all file-review interface and extraction-error strings have six static tra
   }
 });
 
+test("mixed PDF OCR adds missing lines without duplicating selectable text", () => {
+  const selectable = "Patient Name: Pamela Rogers\nChief Complaint: Chest Pain";
+  const ocr = "Patient Name Pamela Rogers\nChief Complaint Chest Pain\nVital Signs\nBlood Pressure: 120/80";
+  assert.equal(mergePrivacyPdfOcrText(selectable, ocr),
+    "Patient Name: Pamela Rogers\nChief Complaint: Chest Pain\nVital Signs\nBlood Pressure: 120/80");
+});
+
+test("mixed PDF OCR merge handles punctuation and whitespace differences", () => {
+  const selectable = "Contact: Jordan Lee.\nEmail: jordan.lee@example.com";
+  const ocr = "Contact Jordan Lee\nEmail jordan lee example com\nNew OCR-only line";
+  const merged = mergePrivacyPdfOcrText(selectable, ocr);
+  assert.equal((merged.match(/Jordan Lee/g) || []).length, 1);
+  assert.ok(merged.includes("New OCR-only line"));
+});
+
+test("PDF OCR merge keeps unique short labels instead of over-deduplicating them", () => {
+  const merged = mergePrivacyPdfOcrText("Patient Name: Pamela Rogers", "Chest Pain\nVital Signs");
+  assert.ok(merged.includes("Chest Pain"));
+  assert.ok(merged.includes("Vital Signs"));
+});
+
 test("PDF pages with embedded images also receive OCR and preserve selectable text", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   for (const required of [
@@ -610,7 +631,7 @@ test("PDF pages with embedded images also receive OCR and preserve selectable te
     "pdfjs.OPS.paintInlineImageXObject",
     "pageText.length < 80 || pageHasImages",
     "const ocrText = String(result?.data?.text || '').trim()",
-    "pageText = [pageText, ocrText].filter(Boolean).join"
+    "pageText = window.mergePrivacyPdfOcrText(pageText, ocrText)"
   ]) assert.ok(html.includes(required), "missing mixed PDF OCR safeguard: " + required);
 });
 
