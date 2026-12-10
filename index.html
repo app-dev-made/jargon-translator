@@ -1857,8 +1857,8 @@ async function extractPdfTextLocally(file) {
             await page.render({ canvasContext: context, viewport }).promise;
             const result = await ocrWorker.recognize(canvas);
             const ocrText = String(result?.data?.text || '').trim();
-            if (ocrText && !pageText.toLocaleLowerCase().includes(ocrText.toLocaleLowerCase())) {
-              pageText = [pageText, ocrText].filter(Boolean).join('\n');
+            if (ocrText) {
+              pageText = window.mergePrivacyPdfOcrText(pageText, ocrText);
             }
           } finally {
             canvas.width = 0;
