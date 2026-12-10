@@ -131,6 +131,55 @@ test("standard letter attention line is detected but generic salutation is not",
   assert.equal(scan("To Whom It May Concern").filter(item => item.type === "person").length, 0);
 });
 
+test("generic legal, financial, employment, and academic headings are not person names", () => {
+  const text = [
+    "Terms and Conditions",
+    "Payment Schedule",
+    "Effective Date",
+    "Confidential Information",
+    "Notice Period",
+    "Termination Clause",
+    "Governing Law",
+    "Policy Number",
+    "Coverage Limit",
+    "Claims Department",
+    "Beneficiary Designation",
+    "Job Description",
+    "Performance Review",
+    "Salary Range",
+    "Human Resources",
+    "Employee Handbook",
+    "Account Summary",
+    "Transaction History",
+    "Balance Due",
+    "Court Order",
+    "Case Number",
+    "Motion Hearing",
+    "Legal Representative",
+    "Course Overview",
+    "Student Handbook",
+    "Academic Calendar",
+    "Research Methods"
+  ].join("\n");
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
+
+test("recognizes accented and hyphenated Latin-script names in contextual sentences", () => {
+  for (const [text, expected] of [
+    ["My name is José Núñez.", "José Núñez"],
+    ["Dear Zoë O'Connor, welcome.", "Zoë O'Connor"],
+    ["Dr. María-José Alvarez reviewed the report.", "María-José Alvarez"],
+    ["I am Jean-Luc Picard.", "Jean-Luc Picard"]
+  ]) {
+    assert.ok(scan(text).some(item => item.type === "person" && item.value === expected), "missed " + expected);
+  }
+});
+
+test("greetings and honorifics do not join names across OCR line breaks", () => {
+  const text = "Dear\nJordan Lee\nDr.\nPamela Rogers";
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
+
 test("a one-word name is not propagated to unrelated occurrences elsewhere", () => {
   const text = "My friend is April. The report is due in April.";
   const matches = scan(text).filter(item => item.type === "person");
