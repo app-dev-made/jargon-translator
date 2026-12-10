@@ -480,9 +480,11 @@
     status.className = isReady ? "privacy-review-status is-ready" : "privacy-review-status";
   }
 
-  // Expose pure helpers only when an explicit test harness enables the flag.
+  // The PDF intake pipeline uses this pure helper after the page loads.
+  window.mergePrivacyPdfOcrText = mergePrivacyPdfOcrText;
+
+  // Expose the remaining pure helpers only to the explicit test harness.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.mergePrivacyPdfOcrText = mergePrivacyPdfOcrText;
     window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText };
   }
 
