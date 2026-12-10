@@ -37,6 +37,52 @@
     dob: "Date of birth", account: "Account or routing number", location: "City, state, or country", custom: "Custom phrase"
   };
 
+  function mergePrivacyPdfOcrText(selectableText, ocrText) {
+    const base = String(selectableText || "").trim();
+    const ocr = String(ocrText || "").trim();
+    if (!base) return ocr;
+    if (!ocr) return base;
+
+    const normalize = value => String(value || "").toLocaleLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const baseLines = base.split(/\r?\n/).map(normalize).filter(Boolean);
+    const baseTokenLines = baseLines.map(line => line.split(/\s+/).filter(Boolean));
+    const baseTokens = baseTokenLines.flat();
+    const containsSequence = (haystack, needle) => {
+      if (!needle.length || needle.length > haystack.length) return false;
+      for (let i = 0; i <= haystack.length - needle.length; i++) {
+        let same = true;
+        for (let j = 0; j < needle.length; j++) {
+          if (haystack[i + j] !== needle[j]) { same = false; break; }
+        }
+        if (same) return true;
+      }
+      return false;
+    };
+    const isDuplicateLine = line => {
+      const normalized = normalize(line);
+      if (!normalized) return true;
+      if (baseLines.includes(normalized)) return true;
+      const tokens = normalized.split(/\s+/).filter(Boolean);
+      if (containsSequence(baseTokens, tokens)) return true;
+      // OCR and selectable text may differ slightly in punctuation or spacing.
+      // For longer lines, suppress only when nearly all OCR words already occur
+      // together in one selectable-text line; short labels require exact matches.
+      if (tokens.length >= 4) {
+        return baseTokenLines.some(existing => {
+          if (existing.length < tokens.length) return false;
+          const matched = tokens.filter(token => existing.includes(token)).length;
+          return matched / tokens.length >= 0.9;
+        });
+      }
+      return false;
+    };
+    const uniqueOcrLines = ocr.split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line && !isDuplicateLine(line));
+    return uniqueOcrLines.length ? [base, uniqueOcrLines.join("\n")].join("\n") : base;
+  }
+
   function countWords(text) {
     const value = String(text || "").trim();
     if (!value) return 0;
@@ -436,7 +482,8 @@
 
   // Expose pure helpers only when an explicit test harness enables the flag.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections };
+    window.mergePrivacyPdfOcrText = mergePrivacyPdfOcrText;
+    window.__privacyShieldTest = { scan, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
