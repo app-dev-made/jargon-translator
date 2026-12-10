@@ -72,8 +72,17 @@
       if (tokens.length >= 4) {
         return baseTokenLines.some(existing => {
           if (existing.length < tokens.length || existing.length > tokens.length * 1.5) return false;
-          const matched = tokens.filter(token => existing.includes(token)).length;
-          return matched / tokens.length >= 0.9;
+          // Compare words in order. A bag-of-words overlap can incorrectly
+          // discard OCR text that changes meaning when word order differs.
+          let existingIndex = 0;
+          let matchedInOrder = 0;
+          for (const token of tokens) {
+            const foundAt = existing.indexOf(token, existingIndex);
+            if (foundAt === -1) continue;
+            matchedInOrder++;
+            existingIndex = foundAt + 1;
+          }
+          return matchedInOrder / tokens.length >= 0.9;
         });
       }
       return false;
