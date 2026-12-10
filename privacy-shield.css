@@ -192,18 +192,19 @@
   overflow-wrap: anywhere;
 }
 
-/* Keep the PDF page cap visible beside the upload control, before file selection. */
+/* Keep the PDF page cap as one compact line below the upload control. */
 .privacy-pdf-limit {
   box-sizing: border-box;
   width: 100%;
-  max-width: 420px;
-  margin: 8px auto 0;
-  padding: 10px 12px;
-  border: 1px solid #d6a84f;
-  border-radius: 10px;
-  background: rgba(214, 168, 79, .10);
+  max-width: 100%;
+  margin: 6px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--text-muted);
-  font-size: .85rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+  font-size: clamp(.58rem, 2.2vw, .8rem);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
 }
