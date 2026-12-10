@@ -120,7 +120,7 @@
       ["phone", /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3}\b)[\s.-]?\d{3}[\s.-]?\d{4}\b/g],
       // Explicit international dialing prefixes: catch non-US formats without
       // treating arbitrary unprefixed number groups as phone numbers.
-      ["phone", /\+(?=(?:[\s().-]*\d){7,14}(?:\D|$))\d(?:[\s().-]*\d){7,14}(?!\d)/g],
+      ["phone", /\+(?=(?:[\s().-]*\d){8,15}(?:\D|$))\d(?:[\s().-]*\d){7,14}(?!\d)/g],
       ["address", /\b\d{1,6}\s+(?:[A-Z0-9][\w.'-]*\s+){0,5}(?:Street|Stree|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b/gi],
       // Detect street names when a sentence explicitly describes where someone lives, works, or is located, even without a street number.
       ["address", /\b(?:live|lives|living|reside|resides|residing|located|work|works|working|stay|staying|office\s+is|home\s+is)\s+(?:right\s+)?(?:on|near|at)\s+(?:the\s+)?((?:[A-Z0-9][\w.'-]*\s+){0,4}(?:Street|Stree|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln))\b/gi],
