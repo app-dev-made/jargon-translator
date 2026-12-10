@@ -70,6 +70,61 @@ test("detects a patient name in Last, First format and honorific surname referen
   assert.ok(people.includes("Rogers"), "missed surname following an honorific");
 });
 
+test("person detection rejects title-case headings, diagnosis labels, and OCR line joins", () => {
+  const text = [
+    "Sample Written History and Physical Examination",
+    "Comments Patient",
+    "Referral Source",
+    "Emergency Department",
+    "Data Source",
+    "Patient Chief",
+    "Present Illness This",
+    "Exacerbating Factors",
+    "Alleviating Factors",
+    "Past Medical History",
+    "History Surgical",
+    "Bunionectomy Medical",
+    "Social History",
+    "Family History",
+    "Vital Signs",
+    "Blood Pressure",
+    "Initial Problem",
+    "Chest Pain",
+    "Revised Problem",
+    "Differential Diagnosis",
+    "Dyspnea Her"
+  ].join("\\n");
+  assert.deepEqual(scan(text).filter(item => item.type === "person"), []);
+});
+
+test("person detection does not join adjacent OCR lines into a fabricated full name", () => {
+  const text = "Patient Name:\\nPhysical Examination\\nComments Patient\\n";
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
+
+test("explicit full-name fields detect both Last, First and First Last formats", () => {
+  for (const [text, expected] of [
+    ["Patient Name: Rogers, Pamela", "Rogers, Pamela"],
+    ["Full Name: Pamela Rogers", "Pamela Rogers"],
+    ["Member Name: Jordan Lee", "Jordan Lee"]
+  ]) {
+    assert.ok(scan(text).some(item => item.type === "person" && item.value === expected), "missed " + expected);
+  }
+});
+
+test("a one-word name is not propagated to unrelated occurrences elsewhere", () => {
+  const text = "My friend is April. The report is due in April.";
+  const matches = scan(text).filter(item => item.type === "person");
+  assert.equal(matches.length, 1);
+  assert.equal(text.slice(matches[0].start, matches[0].end), "April");
+});
+
+test("a contextual multi-token name is still found at repeated occurrences", () => {
+  const text = "My name is Alex Rivera. Alex Rivera will attend.";
+  const matches = scan(text).filter(item => item.type === "person" && item.value === "Alex Rivera");
+  assert.equal(matches.length, 2);
+});
+
 test("detects common identifier types in synthetic text", () => {
   const text = [
     "SSN 123-45-6789",
@@ -288,9 +343,9 @@ test("five-word minimum counts redacted text and rejects a two-word standalone n
   assert.ok(countWords("Please contact [CUSTOM_1] about the meeting.") >= 5);
 });
 
-test("detects a standalone title-cased name added during editing", () => {
-  const matches = scan("Please review the document. Manuel Lee");
-  assert.ok(matches.some(item => item.type === "person" && item.value === "Manuel Lee"));
+test("does not infer a person name from an unlabelled capitalized phrase", () => {
+  const matches = scan("Please review the document. Physical Examination");
+  assert.equal(matches.filter(item => item.type === "person").length, 0);
 });
 
 test("standalone name heuristic excludes weekday and ordinary sentence starters", () => {
@@ -298,17 +353,16 @@ test("standalone name heuristic excludes weekday and ordinary sentence starters"
   assert.equal(scan(text).filter(item => item.type === "person").length, 0);
 });
  
-test("detects a lowercase standalone name added at the end of edited text", () => {
-  const text = "Please review the meeting notes before sending them. manuel lee";
-  const matches = scan(text);
-  assert.ok(matches.some(item => item.type === "person" && item.value === "manuel lee"));
+test("does not infer a lowercase standalone name without personal context", () => {
+  const text = "Please review the meeting notes before sending them. comments patient";
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
 });
 
-test("detects both names in a sentence with two attendees", () => {
-  const text = "Please review the meeting notes. Manuel Lee and Jordan Smith will attend.";
+test("detects a name in an attendee action clause without classifying the heading before it", () => {
+  const text = "Please review the meeting notes. Jordan Smith will attend.";
   const names = scan(text).filter(item => item.type === "person").map(item => item.value);
-  assert.ok(names.includes("Manuel Lee"), "missing Manuel Lee");
-  assert.ok(names.includes("Jordan Smith"), "missing Jordan Smith");
+  assert.ok(names.includes("Jordan Smith"));
+  assert.ok(!names.includes("Physical Examination"));
 });
 
 test("does not treat a lowercase ordinary sentence as a standalone name", () => {
