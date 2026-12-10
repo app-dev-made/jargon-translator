@@ -620,7 +620,7 @@ test("all file-review interface and extraction-error strings have six static tra
     "Could not read that file. Please try another.",
     "Document language",
     "Same as explanation language",
-    "PDF limit: 20 pages maximum. Larger PDFs can’t be processed yet.",
+    "PDFs: up to 20 pages.",
     "Choose the language in your photo or PDF. This helps text recognition."
   ];
   for (const key of required) {
