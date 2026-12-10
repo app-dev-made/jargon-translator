@@ -45,6 +45,31 @@ test("detects complete and incomplete email-like identifiers", () => {
   assert.equal(matches.filter(m => m.type === "email").length, 2);
 });
 
+test("medical-record headings and clinical terms are not classified as person names", () => {
+  const text = [
+    "Sample Written History and Physical Examination",
+    "History and Physical Examination Comments",
+    "Referral Source: Emergency Department",
+    "Data Source: Patient",
+    "Chief Complaint & ID",
+    "History of Present Illness",
+    "exacerbating factors; alleviating factors",
+    "Past Medical History; Surgical; Bunionectomy",
+    "Social History; Family History; Vital Signs",
+    "Blood Pressure; Initial Problem; Chest Pain",
+    "Revised Problem List; Differential Diagnosis; Dyspnea",
+    "Review of Systems; Cardiovascular; Physical Examination"
+  ].join("\n");
+  assert.equal(scan(text).filter(item => item.type === "person").length, 0);
+});
+
+test("detects a patient name in Last, First format and honorific surname references", () => {
+  const text = "Patient Name: Rogers, Pamela. Ms. Rogers was referred from the Emergency Department.";
+  const people = scan(text).filter(item => item.type === "person").map(item => item.value);
+  assert.ok(people.includes("Rogers, Pamela"), "missed comma-formatted patient name");
+  assert.ok(people.includes("Rogers"), "missed surname following an honorific");
+});
+
 test("detects common identifier types in synthetic text", () => {
   const text = [
     "SSN 123-45-6789",
