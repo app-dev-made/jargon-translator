@@ -129,8 +129,8 @@
       ["person", /\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Professor)\s+([A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*){0,2})/g],
       // A full name followed by a meaningful action is stronger evidence than
       // a bare capitalized pair. Generic "is/was" verbs are intentionally absent.
-      ["person", /\\b(?:send|forward|mail|address|deliver)\\s+(?:this|it|the (?:letter|document|report|form))\\s+to[ \\t]+([A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*)(?=[,.!?;:]|$)/g],
-      ["person", /\\b(?:attend|met|spoke|worked|travelled|traveled|joined)\\s+with[ \\t]+([A-Z][A-Za-z'-]*[ \\t]+[A-Z][A-Za-z'-]*)(?=[,.!?;:]|$)/g],
+      ["person", /\b(?:send|forward|mail|address|deliver)\s+(?:this|it|the (?:letter|document|report|form))\s+to[ \t]+([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*)(?=[,.!?;:]|$)/g],
+      ["person", /\b(?:attend|met|spoke|worked|travelled|traveled|joined)\s+with[ \t]+([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*)(?=[,.!?;:]|$)/g],
       ["person", /\b([A-Z][A-Za-z'-]*[ \t]+[A-Z][A-Za-z'-]*)(?=[ \t]+(?:will[ \t]+(?:attend|join|call|email|sign|submit|review|contact)|attended|joined|emailed|called|contacted|signed|submitted|reviewed|works|lives|needs|requested|received|filed)\b)/g]
     ];
     personPatterns.forEach(function (pair) {
