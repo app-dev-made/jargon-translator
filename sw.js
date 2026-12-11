@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'easyenglish-v22';
+const CACHE_NAME = 'easyenglish-v23';
 const APP_BASE = new URL(".", self.location.href);
 const STATIC_ASSETS = [
   "",
@@ -12,7 +12,12 @@ const STATIC_ASSETS = [
   "screenshots/mobile-home.png",
   "screenshots/desktop-home.png",
   "privacy-shield.js",
-  "privacy-shield.css"
+  "privacy-shield.css",
+  "handwriting-lab.html",
+  "handwriting-lab.css",
+  "handwriting-lab.js",
+  "handwriting-lab-worker.js",
+  "handwriting-lab-preprocess.js"
 ].map(path => new URL(path, APP_BASE).toString());
 
 // 1. Install - Immediate Control
