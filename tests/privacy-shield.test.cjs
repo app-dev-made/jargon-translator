@@ -997,16 +997,16 @@ test("handwriting test lab keeps image processing local and pins its model sourc
   const preprocess = fs.readFileSync(require("node:path").join(root, "handwriting-lab-preprocess.js"), "utf8");
   const license = fs.readFileSync(require("node:path").join(root, "third-party", "accuscan-LICENSE.txt"), "utf8");
 
-  assert.match(html, /EXPERIMENTAL · ENGLISH ONLY/);
+  assert.ok(html.includes("EXPERIMENTAL · ENGLISH ONLY"));
   assert.match(html, /photo stays on this device/i);
-  assert.match(app, /raw\\.githubusercontent\\.com\\/shashank11yadav\\/AccuScan\\/d0b53c9d80825a49d9c6e1519c9f433838b5bf19/);
-  assert.match(app, /createImageBitmap\\(file, \\{ imageOrientation: 'from-image' \\} \\)/);
-  assert.match(worker, /onnxruntime-web@1\\.31\\.1/);
-  assert.match(worker, /executionProviders:\\['wasm'\\]/);
-  assert.match(worker, /fetch\\(modelUrl, \\{mode:'cors',credentials:'omit'/);
-  assert.match(worker, /greedyDecode/);
-  assert.match(preprocess, /INPUT_HEIGHT=64/);
-  assert.match(preprocess, /MIN_CONTRAST=24/);
+  assert.ok(app.includes("https://raw.githubusercontent.com/shashank11yadav/AccuScan/d0b53c9d80825a49d9c6e1519c9f433838b5bf19/web/public/models/model.onnx"));
+  assert.ok(app.includes("createImageBitmap(file, { imageOrientation: 'from-image' })"));
+  assert.ok(worker.includes("onnxruntime-web@1.31.1"));
+  assert.ok(worker.includes("executionProviders:['wasm']"));
+  assert.ok(worker.includes("fetch(modelUrl, {mode:'cors',credentials:'omit'"));
+  assert.ok(worker.includes("greedyDecode"));
+  assert.ok(preprocess.includes("INPUT_HEIGHT=64"));
+  assert.ok(preprocess.includes("MIN_CONTRAST=24"));
   assert.match(license, /MIT License/);
   assert.doesNotMatch(app + worker, /FormData|XMLHttpRequest|sendBeacon/);
 });
