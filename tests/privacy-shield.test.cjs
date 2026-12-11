@@ -975,7 +975,7 @@ test("unchecked suggestions are clearly disclosed before the send action in ever
   const reminder = "Only checked suggestions are redacted. Unchecked suggestions stay visible and are sent for analysis.";
   assert.match(html, /class="privacy-send-reminder"/);
   assert.ok(html.includes(reminder));
-  assert.match(html, /privacy-send-reminder\s*\{[^}]*border:\s*1px solid var\(--border\)/s);
+  assert.match(css, /\.privacy-send-reminder\s*\{[^}]*border:\s*1px solid var\(--border\)/s);
   const dictionaryStart = html.indexOf("const PRIVACY_SHIELD_I18N = {");
   const dictionaryEnd = html.indexOf("\n};", dictionaryStart);
   const dictionary = html.slice(dictionaryStart, dictionaryEnd);
