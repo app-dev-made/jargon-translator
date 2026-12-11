@@ -222,3 +222,14 @@
   font-size: .82rem;
   line-height: 1.45;
 }
+
+
+/* Keep the handwriting limitation visible before users take a photo. */
+.privacy-ocr-warning {
+  width: min(100%, 340px);
+  margin: -10px auto 2px;
+  color: var(--text-muted);
+  font-size: .76rem;
+  line-height: 1.45;
+  text-align: center;
+}
