@@ -544,6 +544,7 @@ body.dark-mode {
     <span class="btn-label">Scan Document</span>
     <span class="btn-sub">Point camera at any confusing text</span>
   </button>
+  <p class="privacy-ocr-warning">Handwriting may not be recognized accurately. Review all extracted text before continuing.</p>
 
   <div class="divider"><span>or</span></div>
 
@@ -833,6 +834,7 @@ const I18N = {
   'Copyright notice': ['कॉपीराइट सूचना','版权声明','కాపీరైట్ నోటీసు','저작권 안내','Aviso de derechos de autor','著作権表示'],
   'Explain in:': ['भाषा:','讲解语言：','భాష:','설명 언어:','Explicar en:','説明の言語:'],
   'Scan Document': ['दस्तावेज़ स्कैन करें','扫描文件','పత్రాన్ని స్కాన్ చేయండి','문서 스캔','Escanear documento','書類をスキャン'],
+  'Handwriting may not be recognized accurately. Review all extracted text before continuing.': ['हस्तलिखित文字 को सही ढंग से पहचाना नहीं जा सकता। आगे बढ़ने से पहले निकाले गए पूरे टेक्स्ट की जाँच करें।','手写内容可能无法准确识别。继续前请检查所有提取的文字。','చేతిరాతను ఖచ్చితంగా గుర్తించలేకపోవచ్చు. కొనసాగించే ముందు గుర్తించిన మొత్తం వచనాన్ని పరిశీలించండి.','손글씨는 정확하게 인식되지 않을 수 있습니다. 계속하기 전에 추출된 텍스트를 모두 확인하세요.','Es posible que la escritura a mano no se reconozca correctamente. Revisa todo el texto extraído antes de continuar.','手書き文字は正確に認識されない場合があります。続行する前に、抽出されたテキストをすべて確認してください。'],
   'Paste Email / Text': ['ईमेल / टेक्स्ट पेस्ट करें','粘贴邮件/文字','ఇమెయిల్ / టెక్స్ట్ అతికించండి','이메일 / 텍스트 붙여넣기','Pegar correo / texto','メール／テキストを貼り付け'],
   'Upload a File': ['फ़ाइल अपलोड करें','上传文件','ఫైల్ అప్‌లోడ్ చేయండి','파일 업로드','Subir un archivo','ファイルをアップロード'],
   'Try these examples': ['ये उदाहरण आज़माएँ','试试这些示例','ఈ ఉదాహరణలు ప్రయత్నించండి','예시 보기','Prueba estos ejemplos','例を試す'],
@@ -1143,7 +1145,7 @@ const PRIVACY_SHIELD_I18N = {
 
 };
 
-const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, or text files", "PDF limit: 20 pages.", "Try these examples", "Reading between the lines…", "0%", "Translating legal speak into human speak. Hang tight!", "Reading document text", "Processing content", "Spotting red flags", "Building your glossary", "Writing plain English", "No Results Yet", "Start an analysis or upload a document to see your plain English results here.", "Start Analysis", "Your History", "Export", "Paste Your Text", "0 words", "Cancel", "Decode It!", "Your Follow-Up Question", "Copy this and send it to your bank, landlord, boss, or whoever sent you the confusing document.", "Loading…", "Copy", "Close", "Settings", "Gemini API Key", "Not set — using demo mode", "Change", "App Theme", "Choose visual appearance", "System Default", "Light Mode", "Dark Mode", "Save History", "Keep past analyses on this device", "Simple Word Mode", "Replaces hard words throughout the app", "Image Auto-Enhance", "Sharpen & fix photos before sending to AI", "Haptic Feedback", "Feel vibrations on button presses", "Delete All My Data", "Wipes history, API key & all saved data", "Wipe", "Developer Logs", "View internal diagnostic logs", "View Logs", "Export Logs", "Download diagnostic log file", "Privacy Disclosure:", "Text submitted for translation is processed by Google Gemini. On our free version, this data may be used by the provider to improve AI services.", "View Full Privacy Policy", "Not legal advice.", "Results are AI-generated for educational purposes only.", "Always consult a licensed attorney for legal decisions.", "EasyEnglish v3.0.0 — Anything you scan or paste is sent to Google AI to be explained. Do not include Social Security numbers, passwords, or bank, medical, or immigration details.", "Scan", "Results", "History", "App error", "View history", "Capture document", "Language for explanations", "Paste your Gemini API key here...", "Optimizing image", "Scan document with camera", "Paste text to translate", "Upload a file", "Processing document", "Analysis results", "Paste text", "Paste the confusing text here… lease agreements, work emails, terms of service, anything that made you go 'huh?'", "Draft email", "Main navigation", "What this actually means for you:", "Read Aloud", "AI Confidence", "Jargon Glossary — Friend-Speak", "Red Flags — Watch Out For These", "No major red flags found!", "This document looks pretty straightforward — nice.", "Translation Map — Before & After", "Draft a Follow-Up Question", "Share This Analysis", "Save as Text File", "Scan Another Document", "Results are AI-generated for educational purposes only and may contain errors. Always consult a licensed attorney before making legal decisions. Text submitted is processed securely using Google Gemini API.", "Read aloud is not supported on this device", "Nothing to read yet", "No", "Could not read aloud", "Could not export logs", "EasyEnglish data stored on this device has been cleared.", "App updated! Refresh for the latest version.", "EasyEnglish installed!", "Installing…", "Please paste your API key", "API key saved!", "Could not read that file. Please try another.", "Please paste some text first!", "Please enter at least 5 words to analyze.", "AI failed — showing sample result", "Copied!", "No draft available yet", "Copied to clipboard!", "Please select and copy the text manually.", "Analysis copied to clipboard!", "Could not share analysis", "Analysis saved!", "Could not save file", "Removed", "History cleared", "No history to export", "Export failed", "Lease clause", "App Terms", "Medical form", "Job contract", "NDA", "Auto-Renewal", "Liability Waiver", "Non-Compete", "Credit Card", "Mortgage terms", "Insurance policy", "Freelance deal", "Gym membership", "Eviction notice", "Car purchase", "Privacy policy", "Arbitration", "Bank fee notice", "Contractor work", "Settlement offer", "Copyright notice", "SUMMARY —", "GLOSSARY —", "RED FLAGS —", "TRANSLATIONS —", "DRAFT EMAIL —", "No red flags found.", "High confidence", "Moderate confidence", "Low confidence — verify manually", "No analyses yet.", "Scan your first document to get started!", "Translating the app… one moment", "Some text could not be translated. Try again with a better connection.", "Done", "Connect to the internet once to translate the whole app","EasyEnglish – Plain English Translator","🛡️ EASYENGLISH PRIVACY SHIELD","Review before analysis","We scan text in this browser for common personal identifiers. Review the suggestions, then check the redacted version before anything is sent to Google's AI.","I reviewed every unchecked suggestion and confirm it is not a personal identifier. Unchecked text will remain in the message sent for analysis.","Redact a specific word or phrase","Enter a word or phrase to redact","Add to checklist & redact","Enter a word or phrase already in the text. It will be added to the checklist and every whole-word occurrence will be replaced. Uncheck it to restore the original text.","Text that will be sent","Redaction can miss sensitive details or leave identifying context. Do not submit confidential, medical, legal, financial, immigration, or client records. This feature is a safeguard, not a privacy guarantee.","Only checked suggestions are redacted. Unchecked suggestions stay visible and are sent for analysis.","🛡️ FILE UPLOADS PAUSED","File redaction isn't ready yet","EasyEnglish will not upload or analyze this file. Privacy Shield does not yet support safe extraction and redaction for images, PDFs, or text-file uploads.","For now, paste fictional or non-sensitive text for review. Do not paste confidential or personal records.","Got it","Email address","Phone number","Social Security number","Payment card number","Person name","Street address","Date of birth","Account or routing number","Custom phrase","Your requested redaction: ", "Your requested redaction:","We found and replaced {count} possible personal-information item(s). Review every replacement and the full text, then select Check.","{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.","Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself.","No common identifier patterns were detected. That looks good so far—review the full text below before sending.","Your review selections changed. Review the full text, then select Check to run the final scan.","Enter a word or phrase first.","The text must contain at least five words before you can add a redaction.","That phrase is already on the redaction checklist.","That exact phrase was not found as a whole word or phrase. Nothing was changed.","Added to the checklist and replaced {count} occurrence(s) with {placeholder}. Uncheck it to restore the original phrase.","Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check.","The text changed. The checklist now reflects the current text. Review all suggestions and the full passage, then select Check.","No common identifier patterns were detected in the current text. That looks good so far—review the full passage before continuing.","Please keep at least five words in the text before sending it for analysis.","Confirm that every unchecked suggestion is a false positive.","We made additional replacements. Review the updated text and check it again.","Looks good: no remaining patterns from the current checks were found. Please review the full text once more, then select Confirm & send.","A possible identifier was found. Review the text before sending.","Please enter at least 5 words.","{count} possible personal-information item(s) found so far. Review them before sending.","Looks good so far: no common identifier patterns found. This is not a guarantee—review the text carefully.","{count} words",
+const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, or text files", "PDF limit: 20 pages.", "Try these examples", "Reading between the lines…", "0%", "Translating legal speak into human speak. Hang tight!", "Reading document text", "Processing content", "Spotting red flags", "Building your glossary", "Writing plain English", "No Results Yet", "Start an analysis or upload a document to see your plain English results here.", "Start Analysis", "Your History", "Export", "Paste Your Text", "0 words", "Cancel", "Decode It!", "Your Follow-Up Question", "Copy this and send it to your bank, landlord, boss, or whoever sent you the confusing document.", "Loading…", "Copy", "Close", "Settings", "Gemini API Key", "Not set — using demo mode", "Change", "App Theme", "Choose visual appearance", "System Default", "Light Mode", "Dark Mode", "Save History", "Keep past analyses on this device", "Simple Word Mode", "Replaces hard words throughout the app", "Image Auto-Enhance", "Sharpen & fix photos before sending to AI", "Haptic Feedback", "Feel vibrations on button presses", "Delete All My Data", "Wipes history, API key & all saved data", "Wipe", "Developer Logs", "View internal diagnostic logs", "View Logs", "Export Logs", "Download diagnostic log file", "Privacy Disclosure:", "Text submitted for translation is processed by Google Gemini. On our free version, this data may be used by the provider to improve AI services.", "View Full Privacy Policy", "Not legal advice.", "Results are AI-generated for educational purposes only.", "Always consult a licensed attorney for legal decisions.", "EasyEnglish v3.0.0 — Anything you scan or paste is sent to Google AI to be explained. Do not include Social Security numbers, passwords, or bank, medical, or immigration details.", "Scan", "Results", "History", "App error", "View history", "Capture document", "Language for explanations", "Paste your Gemini API key here...", "Optimizing image", "Scan document with camera", "Paste text to translate", "Upload a file", "Processing document", "Analysis results", "Paste text", "Paste the confusing text here… lease agreements, work emails, terms of service, anything that made you go 'huh?'", "Draft email", "Main navigation", "What this actually means for you:", "Read Aloud", "AI Confidence", "Jargon Glossary — Friend-Speak", "Red Flags — Watch Out For These", "No major red flags found!", "This document looks pretty straightforward — nice.", "Translation Map — Before & After", "Draft a Follow-Up Question", "Share This Analysis", "Save as Text File", "Scan Another Document", "Results are AI-generated for educational purposes only and may contain errors. Always consult a licensed attorney before making legal decisions. Text submitted is processed securely using Google Gemini API.", "Read aloud is not supported on this device", "Nothing to read yet", "No", "Could not read aloud", "Could not export logs", "EasyEnglish data stored on this device has been cleared.", "App updated! Refresh for the latest version.", "EasyEnglish installed!", "Installing…", "Please paste your API key", "API key saved!", "Could not read that file. Please try another.", "Please paste some text first!", "Please enter at least 5 words to analyze.", "AI failed — showing sample result", "Copied!", "No draft available yet", "Copied to clipboard!", "Please select and copy the text manually.", "Analysis copied to clipboard!", "Could not share analysis", "Analysis saved!", "Could not save file", "Removed", "History cleared", "No history to export", "Export failed", "Lease clause", "App Terms", "Medical form", "Job contract", "NDA", "Auto-Renewal", "Liability Waiver", "Non-Compete", "Credit Card", "Mortgage terms", "Insurance policy", "Freelance deal", "Gym membership", "Eviction notice", "Car purchase", "Privacy policy", "Arbitration", "Bank fee notice", "Contractor work", "Settlement offer", "Copyright notice", "SUMMARY —", "GLOSSARY —", "RED FLAGS —", "TRANSLATIONS —", "DRAFT EMAIL —", "No red flags found.", "High confidence", "Moderate confidence", "Low confidence — verify manually", "No analyses yet.", "Scan your first document to get started!", "Translating the app… one moment", "Some text could not be translated. Try again with a better connection.", "Done", "Connect to the internet once to translate the whole app","EasyEnglish – Plain English Translator","🛡️ EASYENGLISH PRIVACY SHIELD","Review before analysis","We scan text in this browser for common personal identifiers. Review the suggestions, then check the redacted version before anything is sent to Google's AI.","I reviewed every unchecked suggestion and confirm it is not a personal identifier. Unchecked text will remain in the message sent for analysis.","Redact a specific word or phrase","Enter a word or phrase to redact","Add to checklist & redact","Enter a word or phrase already in the text. It will be added to the checklist and every whole-word occurrence will be replaced. Uncheck it to restore the original text.","Text that will be sent","Redaction can miss sensitive details or leave identifying context. Do not submit confidential, medical, legal, financial, immigration, or client records. This feature is a safeguard, not a privacy guarantee.","Only checked suggestions are redacted. Unchecked suggestions stay visible and are sent for analysis.","🛡️ FILE UPLOADS PAUSED","File redaction isn't ready yet","EasyEnglish will not upload or analyze this file. Privacy Shield does not yet support safe extraction and redaction for images, PDFs, or text-file uploads.","For now, paste fictional or non-sensitive text for review. Do not paste confidential or personal records.","Got it","Email address","Phone number","Social Security number","Payment card number","Person name","Street address","Date of birth","Account or routing number","Custom phrase","Your requested redaction: ", "Your requested redaction:","We found and replaced {count} possible personal-information item(s). Review every replacement and the full text, then select Check.","{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.","Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself.","No common identifier patterns were detected. That looks good so far—review the full text below before sending.","Your review selections changed. Review the full text, then select Check to run the final scan.","Enter a word or phrase first.","The text must contain at least five words before you can add a redaction.","That phrase is already on the redaction checklist.","That exact phrase was not found as a whole word or phrase. Nothing was changed.","Added to the checklist and replaced {count} occurrence(s) with {placeholder}. Uncheck it to restore the original phrase.","Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check.","The text changed. The checklist now reflects the current text. Review all suggestions and the full passage, then select Check.","No common identifier patterns were detected in the current text. That looks good so far—review the full passage before continuing.","Please keep at least five words in the text before sending it for analysis.","Confirm that every unchecked suggestion is a false positive.","We made additional replacements. Review the updated text and check it again.","Looks good: no remaining patterns from the current checks were found. Please review the full text once more, then select Confirm & send.","A possible identifier was found. Review the text before sending.","Please enter at least 5 words.","{count} possible personal-information item(s) found so far. Review them before sending.","Looks good so far: no common identifier patterns found. This is not a guarantee—review the text carefully.","{count} words",
   "PRIVACY SHIELD",
   "Go back",
   "Check",
@@ -1735,6 +1737,8 @@ const MAX_PRIVACY_EXTRACTED_CHARS = 90_000;
 const MAX_PRIVACY_IMAGE_PIXELS = 20_000_000;
 const MAX_PRIVACY_PDF_RENDER_EDGE = 2200;
 let privacyOcrPromise = null;
+let privacyOcrWorkerPromise = null;
+let privacyOcrWorkerLanguage = null;
 let privacyPdfPromise = null;
 async function loadPrivacyPdfJs() {
   if (window.pdfjsLib) return window.pdfjsLib;
@@ -1793,11 +1797,80 @@ async function validatePrivacyImage(file) {
     URL.revokeObjectURL(objectUrl);
   }
 }
+function setPrivacyOcrProgress(label, percent) {
+  const bar = document.getElementById('preflight-bar');
+  const fill = document.getElementById('preflight-fill');
+  const text = document.getElementById('preflight-label');
+  if (bar) bar.classList.add('show');
+  if (fill && Number.isFinite(percent)) fill.style.width = Math.max(4, Math.min(96, percent)) + '%';
+  if (text && label) text.textContent = tx(label);
+}
+async function getPrivacyOcrWorker() {
+  const Tesseract = await loadPrivacyOcr();
+  const language = getPrivacyOcrLanguages();
+  if (privacyOcrWorkerPromise && privacyOcrWorkerLanguage === language) return privacyOcrWorkerPromise;
+  if (privacyOcrWorkerPromise && privacyOcrWorkerLanguage !== language) {
+    const previous = privacyOcrWorkerPromise;
+    privacyOcrWorkerPromise = null;
+    privacyOcrWorkerLanguage = null;
+    try { const worker = await previous; await worker.terminate(); } catch (_) {}
+  }
+  privacyOcrWorkerLanguage = language;
+  privacyOcrWorkerPromise = Tesseract.createWorker(language, 1, {
+    logger: message => {
+      const status = String(message?.status || '').toLowerCase();
+      const progress = Number(message?.progress);
+      const percent = Number.isFinite(progress) ? 8 + progress * 82 : 12;
+      const label = status.includes('language') ? 'Loading text recognition language…'
+        : status.includes('core') || status.includes('initializ') ? 'Preparing text recognition…'
+        : status.includes('recogniz') ? 'Recognizing text…'
+        : 'Preparing document…';
+      setPrivacyOcrProgress(label, percent);
+    }
+  }).then(async worker => {
+    await worker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1', user_defined_dpi: '300' });
+    return worker;
+  }).catch(error => {
+    privacyOcrWorkerPromise = null;
+    privacyOcrWorkerLanguage = null;
+    throw error;
+  });
+  return privacyOcrWorkerPromise;
+}
+async function normalizePrivacyImageOrientation(file) {
+  if (typeof createImageBitmap !== 'function') return file;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext('2d');
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0);
+    const normalized = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+    canvas.width = 0;
+    canvas.height = 0;
+    return normalized || file;
+  } catch (_) {
+    return file;
+  } finally {
+    if (bitmap) bitmap.close();
+  }
+}
 async function extractImageTextLocally(file) {
   await validatePrivacyImage(file);
-  const Tesseract = await loadPrivacyOcr();
-  const result = await Tesseract.recognize(file, getPrivacyOcrLanguages());
-  return String(result?.data?.text || '').trim();
+  setPrivacyOcrProgress('Preparing document…', 8);
+  const normalizedImage = await normalizePrivacyImageOrientation(file);
+  setPrivacyOcrProgress('Loading text recognition language…', 14);
+  const worker = await getPrivacyOcrWorker();
+  setPrivacyOcrProgress('Recognizing text…', 24);
+  // Auto-rotation handles common 90°, 180°, and 270° camera orientation errors.
+  // Tesseract remains primarily a printed-text OCR engine; handwriting can still be inaccurate.
+  const result = await worker.recognize(normalizedImage, { rotateAuto: true });
+  const text = String(result?.data?.text || '').trim();
+  setPrivacyOcrProgress('Finishing text recognition…', 96);
+  return text;
 }
 async function extractPdfTextLocally(file) {
   const pdfjs = await loadPrivacyPdfJs();
@@ -1890,6 +1963,7 @@ async function extractPdfTextLocally(file) {
 }
 async function processImageFile(file) {
   if (!file) return;
+  setPrivacyOcrProgress('Preparing document…', 4);
   const fileType = String(file.type || '').toLowerCase();
   const fileName = String(file.name || '');
   const isPdf = fileType === 'application/pdf' || /\.pdf$/i.test(fileName);
@@ -1950,27 +2024,24 @@ async function processImageFile(file) {
     const upload = document.getElementById('file-input');
     if (camera) camera.value = '';
     if (upload) upload.value = '';
+    const bar = document.getElementById('preflight-bar');
+    if (bar) {
+      bar.classList.remove('show');
+      const fill = document.getElementById('preflight-fill');
+      if (fill) fill.style.width = '0%';
+    }
   }
 }
 
 // ── VISION PREFLIGHT PROGRESS UI ──
-function showPreflightBar() {
-  const bar = document.getElementById('preflight-bar');
-  bar.classList.add('show');
-  let pct = 0;
-  const interval = setInterval(() => {
-    pct = Math.min(pct + 12, 90);
-    document.getElementById('preflight-fill').style.width = pct + '%';
-    const labels = ['Analyzing image…','Converting to grayscale…','Boosting contrast…','Sharpening text…','Resizing for AI…'].map(tx);
-    document.getElementById('preflight-label').textContent = labels[Math.floor(pct/20)] || tx('Finishing…');
-  }, 200);
-  bar._interval = interval;
+function showPreflightBar(label = 'Preparing document…') {
+  setPrivacyOcrProgress(label, 4);
 }
 function hidePreflightBar() {
   const bar = document.getElementById('preflight-bar');
-  if (bar._interval) clearInterval(bar._interval);
-  document.getElementById('preflight-fill').style.width = '100%';
-  setTimeout(() => { bar.classList.remove('show'); document.getElementById('preflight-fill').style.width = '0%'; }, 400);
+  if (bar) bar.classList.remove('show');
+  const fill = document.getElementById('preflight-fill');
+  if (fill) fill.style.width = '0%';
 }
 
 // ═══════════════════════════════════════════════════════════
