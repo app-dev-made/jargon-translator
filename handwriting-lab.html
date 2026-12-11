@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>English handwriting test · EasyEnglish</title>
+  <link rel="stylesheet" href="handwriting-lab.css?v=1">
+</head>
+<body>
+  <main class="lab">
+    <a class="back" href="index.html">← Back to EasyEnglish</a>
+    <header>
+      <p class="eyebrow">EXPERIMENTAL · ENGLISH ONLY</p>
+      <h1>Handwriting recognition test</h1>
+      <p class="intro">This prototype reads one handwritten line at a time using a small model that runs in your browser. Choose a photo, then drag a box around one line.</p>
+    </header>
+
+    <section class="privacy-note" aria-label="Privacy notice">
+      <strong>Your photo stays on this device.</strong>
+      The handwriting model is downloaded from a public GitHub repository and the inference library from jsDelivr. The photo and selected crop are processed locally and are not uploaded by this test page.
+    </section>
+
+    <section class="panel">
+      <div class="model-status" id="model-status" role="status" aria-live="polite">
+        <span class="status-dot"></span><span id="model-status-text">Loading handwriting model…</span>
+      </div>
+      <div class="progress-track"><div id="model-progress"></div></div>
+      <label class="file-picker">
+        <span>Choose a photo of handwriting</span>
+        <small>JPEG, PNG or WebP · up to 15 MB · up to 50 megapixels</small>
+        <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <p class="hint" id="selection-hint">After choosing a photo, drag around one handwritten line. Select a single line, not the whole page.</p>
+      <div class="canvas-wrap" id="canvas-wrap" hidden>
+        <canvas id="photo-canvas" aria-label="Photo preview. Drag to select one handwritten line."></canvas>
+      </div>
+      <div class="actions">
+        <button id="recognize-button" disabled>Recognize selected line</button>
+        <button id="clear-button" class="secondary" disabled>Clear selection</button>
+      </div>
+      <p class="message" id="action-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel result-panel">
+      <label for="recognized-text">Recognized text (edit mistakes before using it)</label>
+      <textarea id="recognized-text" rows="4" placeholder="The recognized line will appear here. Check every word and correct errors."></textarea>
+      <div class="actions">
+        <button id="copy-button" class="secondary" disabled>Copy corrected text</button>
+      </div>
+      <p class="caution">Experimental accuracy only. This model can misread names, dates, numbers, and unusual handwriting. Do not rely on its output without checking the original document.</p>
+    </section>
+
+    <footer>
+      <p>One manually selected line per recognition. Automatic line detection, multi-line reading, PDF support, and integration into the main Privacy Shield flow are not included in this prototype.</p>
+      <p>Model and preprocessing adapted from <a href="https://github.com/shashank11yadav/AccuScan" target="_blank" rel="noreferrer">AccuScan</a> (MIT-licensed). Model weights are pinned to a specific source commit.</p>
+    </footer>
+  </main>
+  <script type="module" src="handwriting-lab.js?v=1"></script>
+</body>
+</html>
