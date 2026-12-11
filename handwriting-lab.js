@@ -15,7 +15,8 @@ const output = document.getElementById('recognized-text');
 const copyButton = document.getElementById('copy-button');
 let worker;
 let modelReady = false;
-let photoBitmap = null;
+let sourceCanvas = null;
+let sourceContext = null;
 let selection = null;
 let dragStart = null;
 let requestId = 0;
@@ -26,15 +27,14 @@ function setModelStatus(state, message, progress) {
   if (Number.isFinite(progress)) modelProgress.style.width = Math.max(0, Math.min(100, progress)) + '%';
 }
 function redraw() {
-  if (!photoBitmap) return;
+  if (!sourceCanvas) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(photoBitmap, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(sourceCanvas, 0, 0, canvas.width, canvas.height);
   if (selection) {
     ctx.fillStyle = 'rgba(15, 23, 42, .42)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const { x, y, width, height } = selection;
-    const image = ctx.getImageData(Math.floor(x), Math.floor(y), Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
-    ctx.putImageData(image, Math.floor(x), Math.floor(y));
+    ctx.drawImage(sourceCanvas, Math.floor(x), Math.floor(y), Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)), Math.floor(x), Math.floor(y), Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
     ctx.strokeStyle = '#f5c542';
     ctx.lineWidth = Math.max(2, canvas.width / 500);
     ctx.strokeRect(x, y, width, height);
@@ -53,9 +53,9 @@ function rectBetween(a, b) {
   return { x: Math.min(a.x,b.x), y: Math.min(a.y,b.y), width: Math.abs(b.x-a.x), height: Math.abs(b.y-a.y) };
 }
 function cropSelection() {
-  if (!selection) throw new Error('Select one line first.');
+  if (!selection || !sourceContext) throw new Error('Select one line first.');
   const {x,y,width,height}=selection;
-  const crop=ctx.getImageData(Math.floor(x),Math.floor(y),Math.max(1,Math.floor(width)),Math.max(1,Math.floor(height)));
+  const crop=sourceContext.getImageData(Math.floor(x),Math.floor(y),Math.max(1,Math.floor(width)),Math.max(1,Math.floor(height)));
   return rgbaToGray(crop.data,crop.width,crop.height);
 }
 
@@ -102,7 +102,6 @@ input.addEventListener('change', async () => {
       bitmap.close();
       throw new Error('This image is larger than 50 megapixels. Choose a smaller image.');
     }
-    if (photoBitmap) photoBitmap.close();
     const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
     const w = Math.max(1, Math.round(bitmap.width * scale));
     const h = Math.max(1, Math.round(bitmap.height * scale));
@@ -110,8 +109,8 @@ input.addEventListener('change', async () => {
     scaled.width = w; scaled.height = h;
     scaled.getContext('2d').drawImage(bitmap,0,0,w,h);
     bitmap.close();
-    const normalized = await createImageBitmap(scaled);
-    photoBitmap = normalized;
+    sourceCanvas = scaled;
+    sourceContext = scaled.getContext('2d', { willReadFrequently: true });
     canvas.width = w; canvas.height = h;
     selection = null;
     output.value = '';
@@ -125,7 +124,7 @@ input.addEventListener('change', async () => {
 });
 
 canvas.addEventListener('pointerdown', event => {
-  if (!photoBitmap) return;
+  if (!sourceCanvas) return;
   canvas.setPointerCapture(event.pointerId);
   dragStart = point(event);
   selection = null;
