@@ -1,0 +1,169 @@
+import { preprocessHandwritingLine, rgbaToGray } from './handwriting-lab-preprocess.js';
+
+const MODEL_URL = 'https://raw.githubusercontent.com/shashank11yadav/AccuScan/d0b53c9d80825a49d9c6e1519c9f433838b5bf19/web/public/models/model.onnx';
+const input = document.getElementById('photo-input');
+const canvas = document.getElementById('photo-canvas');
+const wrap = document.getElementById('canvas-wrap');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+const modelStatus = document.getElementById('model-status');
+const modelStatusText = document.getElementById('model-status-text');
+const modelProgress = document.getElementById('model-progress');
+const recognizeButton = document.getElementById('recognize-button');
+const clearButton = document.getElementById('clear-button');
+const actionStatus = document.getElementById('action-status');
+const output = document.getElementById('recognized-text');
+const copyButton = document.getElementById('copy-button');
+let worker;
+let modelReady = false;
+let photoBitmap = null;
+let selection = null;
+let dragStart = null;
+let requestId = 0;
+
+function setModelStatus(state, message, progress) {
+  modelStatus.className = 'model-status ' + state;
+  modelStatusText.textContent = message;
+  if (Number.isFinite(progress)) modelProgress.style.width = Math.max(0, Math.min(100, progress)) + '%';
+}
+function redraw() {
+  if (!photoBitmap) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(photoBitmap, 0, 0, canvas.width, canvas.height);
+  if (selection) {
+    ctx.fillStyle = 'rgba(15, 23, 42, .42)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const { x, y, width, height } = selection;
+    const image = ctx.getImageData(Math.floor(x), Math.floor(y), Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
+    ctx.putImageData(image, Math.floor(x), Math.floor(y));
+    ctx.strokeStyle = '#f5c542';
+    ctx.lineWidth = Math.max(2, canvas.width / 500);
+    ctx.strokeRect(x, y, width, height);
+  }
+  recognizeButton.disabled = !modelReady || !selection;
+  clearButton.disabled = !selection;
+}
+function point(event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(canvas.width, (event.clientX - rect.left) * canvas.width / rect.width)),
+    y: Math.max(0, Math.min(canvas.height, (event.clientY - rect.top) * canvas.height / rect.height))
+  };
+}
+function rectBetween(a, b) {
+  return { x: Math.min(a.x,b.x), y: Math.min(a.y,b.y), width: Math.abs(b.x-a.x), height: Math.abs(b.y-a.y) };
+}
+function cropSelection() {
+  if (!selection) throw new Error('Select one line first.');
+  const {x,y,width,height}=selection;
+  const crop=ctx.getImageData(Math.floor(x),Math.floor(y),Math.max(1,Math.floor(width)),Math.max(1,Math.floor(height)));
+  return rgbaToGray(crop.data,crop.width,crop.height);
+}
+
+worker = new Worker('./handwriting-lab-worker.js?v=1', { type: 'module' });
+worker.onmessage = event => {
+  const m = event.data || {};
+  if (m.type === 'progress') {
+    setModelStatus('loading', m.message, m.progress);
+  } else if (m.type === 'ready') {
+    modelReady = true;
+    setModelStatus('ready', 'Handwriting model ready on this device.', 100);
+    recognizeButton.disabled = !selection;
+  } else if (m.type === 'init-error') {
+    modelReady = false;
+    setModelStatus('error', 'Could not load the handwriting model: ' + m.message, 0);
+  } else if (m.type === 'result' && m.id === requestId) {
+    output.value = m.text;
+    copyButton.disabled = !m.text;
+    actionStatus.textContent = 'Recognition finished in ' + Math.round(m.inferenceMs) + ' ms. Review and correct every word.';
+    recognizeButton.disabled = !selection;
+  } else if (m.type === 'error' && m.id === requestId) {
+    actionStatus.textContent = 'Recognition failed: ' + m.message;
+    recognizeButton.disabled = !selection;
+  }
+};
+worker.onerror = () => setModelStatus('error', 'The local recognition worker could not start. Reload and try again.', 0);
+worker.postMessage({ type: 'init', modelUrl: MODEL_URL });
+
+input.addEventListener('change', async () => {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+    actionStatus.textContent = 'Choose a non-empty image smaller than 15 MB.';
+    return;
+  }
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+    actionStatus.textContent = 'Choose a JPEG, PNG, or WebP image.';
+    return;
+  }
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    if (bitmap.width * bitmap.height > 50_000_000) {
+      bitmap.close();
+      throw new Error('This image is larger than 50 megapixels. Choose a smaller image.');
+    }
+    if (photoBitmap) photoBitmap.close();
+    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const scaled = document.createElement('canvas');
+    scaled.width = w; scaled.height = h;
+    scaled.getContext('2d').drawImage(bitmap,0,0,w,h);
+    bitmap.close();
+    const normalized = await createImageBitmap(scaled);
+    photoBitmap = normalized;
+    canvas.width = w; canvas.height = h;
+    selection = null;
+    output.value = '';
+    copyButton.disabled = true;
+    wrap.hidden = false;
+    actionStatus.textContent = 'Photo opened locally. Drag around one handwritten line.';
+    redraw();
+  } catch (error) {
+    actionStatus.textContent = error instanceof Error ? error.message : 'Could not open that photo.';
+  }
+});
+
+canvas.addEventListener('pointerdown', event => {
+  if (!photoBitmap) return;
+  canvas.setPointerCapture(event.pointerId);
+  dragStart = point(event);
+  selection = null;
+  redraw();
+});
+canvas.addEventListener('pointermove', event => {
+  if (!dragStart) return;
+  selection = rectBetween(dragStart, point(event));
+  redraw();
+});
+canvas.addEventListener('pointerup', event => {
+  if (!dragStart) return;
+  selection = rectBetween(dragStart, point(event));
+  dragStart = null;
+  const {width,height}=selection;
+  if(width<16||height<8){selection=null;actionStatus.textContent='Selection is too small. Draw a larger box around one line.';}
+  else if(width/height>32||height/width>2){selection=null;actionStatus.textContent='Select one line only. Make the box shorter and wider.';}
+  else actionStatus.textContent='Line selected. Select Recognize selected line.';
+  redraw();
+});
+canvas.addEventListener('pointercancel',()=>{dragStart=null;});
+
+recognizeButton.addEventListener('click', () => {
+  if (!modelReady || !selection) return;
+  try {
+    const image = cropSelection();
+    const prepared = preprocessHandwritingLine(image);
+    requestId += 1;
+    recognizeButton.disabled = true;
+    actionStatus.textContent = 'Recognizing locally…';
+    worker.postMessage({type:'recognise',id:requestId,input:prepared.data,width:prepared.width},[prepared.data.buffer]);
+  } catch (error) {
+    actionStatus.textContent = error instanceof Error ? error.message : 'Could not prepare that line.';
+    recognizeButton.disabled = !selection;
+  }
+});
+clearButton.addEventListener('click',()=>{selection=null;actionStatus.textContent='Selection cleared.';redraw();});
+copyButton.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(output.value);actionStatus.textContent='Corrected text copied.';}
+  catch(_){output.focus();output.select();actionStatus.textContent='Select the text and copy it manually.';}
+});
