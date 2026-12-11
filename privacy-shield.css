@@ -224,8 +224,9 @@
   font-weight: 600;
   line-height: 1.5;
 }
+body.dark-mode .privacy-send-reminder,
 @media (prefers-color-scheme: dark) {
-  .privacy-send-reminder {
+  body:not(.light-mode) .privacy-send-reminder {
     border-color: #9b7428;
     border-left-color: #d7a83e;
     background: rgba(154, 116, 40, .18);
