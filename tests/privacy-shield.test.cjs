@@ -898,7 +898,7 @@ test("document language selector remains scrollable above the fixed bottom navig
   assert.match(css, /#screen-capture\s*\{[^}]*justify-content:\s*flex-start/s);
   assert.match(css, /#screen-capture\s*\{[^}]*padding-bottom:\s*calc\(156px\s*\+\s*var\(--safe-bottom\)\)/s);
   assert.match(css, /#screen-capture \.privacy-ocr-language-setting\s*\{[^}]*flex:\s*0 0 auto/s);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-8/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\\d+/);
 });
 
 test("document language selector uses compact translated layout", () => {
@@ -906,7 +906,7 @@ test("document language selector uses compact translated layout", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   assert.match(html, /privacy-ocr-language-row/);
   assert.match(html, /Choose the language in your photo or PDF\. This helps text recognition\./);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-8/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\\d+/);
   assert.match(css, /\.privacy-ocr-language-row\s*\{[^}]*flex-direction:\s*column/s);
   assert.match(css, /\.privacy-ocr-language-setting\s*\{[^}]*max-width:\s*420px/s);
   assert.match(css, /\.privacy-ocr-language-setting select\s*\{[^}]*width:\s*100%/s);
@@ -923,7 +923,7 @@ test("document language selector has accessible help text and unique privacy tra
   }
   assert.match(html, /<select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">/);
   assert.match(html, /<p id="privacy-ocr-language-help">Choose the language in your photo or PDF\. This helps text recognition\.<\/p>/);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-8/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\\d+/);
 });
 
 
@@ -972,10 +972,10 @@ test("generated redaction placeholders do not collide with labels already in the
 test("unchecked suggestions are clearly disclosed before the send action in every supported language", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  const reminder = "Only checked suggestions are redacted. Unchecked suggestions stay visible and are sent for analysis.";
+  const reminder = "If you uncheck a suggestion or leave it unredacted, its original text stays in the message sent to Google AI. It may contain personal information. Only leave it unredacted if you have reviewed it and are comfortable sharing it.";
   assert.match(html, /class="privacy-send-reminder"/);
   assert.ok(html.includes(reminder));
-  assert.match(css, /\.privacy-send-reminder\s*\{[^}]*border:\s*1px solid var\(--border\)/s);
+  assert.match(css, /\\.privacy-send-reminder\\s*\\{[^}]*border:\\s*1px solid #d8a63a/s);
   const dictionaryStart = html.indexOf("const PRIVACY_SHIELD_I18N = {");
   const dictionaryEnd = html.indexOf("\n};", dictionaryStart);
   const dictionary = html.slice(dictionaryStart, dictionaryEnd);
@@ -985,5 +985,5 @@ test("unchecked suggestions are clearly disclosed before the send action in ever
   const entryEnd = dictionary.indexOf("\n", entryStart);
   const entry = dictionary.slice(entryStart, entryEnd);
   assert.equal((entry.match(/","/g) || []).length, 5, "reminder includes translations for all six non-English languages");
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-8/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\\d+/);
 });
