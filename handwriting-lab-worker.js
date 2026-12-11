@@ -38,13 +38,18 @@ async function recognise(message) {
   if(!session) throw new Error('The handwriting model is not ready.');
   const started=performance.now();
   const tensor=new ort.Tensor('float32',message.input,[1,1,HEIGHT,message.width]);
-  const outputs=await session.run({image:tensor});
-  const out=outputs.log_probs;
-  if(!out||out.dims.length!==3||out.dims[2]!==CLASSES) throw new Error('Unexpected handwriting model output shape.');
-  const data=await out.getData();
-  const text=greedyDecode(data,out.dims[0],out.dims[2]);
-  out.dispose(); tensor.dispose();
-  post({type:'result',id:message.id,text,inferenceMs:performance.now()-started});
+  let out = null;
+  try {
+    const outputs=await session.run({image:tensor});
+    out=outputs.log_probs;
+    if(!out||out.dims.length!==3||out.dims[2]!==CLASSES) throw new Error('Unexpected handwriting model output shape.');
+    const data=await out.getData();
+    const text=greedyDecode(data,out.dims[0],out.dims[2]);
+    post({type:'result',id:message.id,text,inferenceMs:performance.now()-started});
+  } finally {
+    if(out) out.dispose();
+    tensor.dispose();
+  }
 }
 self.onmessage=event=>{
   const m=event.data||{};
