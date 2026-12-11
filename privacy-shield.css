@@ -224,13 +224,18 @@
   font-weight: 600;
   line-height: 1.5;
 }
-body.dark-mode .privacy-send-reminder,
+body.dark-mode .privacy-send-reminder {
+  border-color: #9b7428;
+  border-left-color: #d7a83e;
+  background: rgba(154, 116, 40, .18);
+  color: #f1d99e;
+}
 @media (prefers-color-scheme: dark) {
   body:not(.light-mode) .privacy-send-reminder {
-    border-color: #9b7428;
-    border-left-color: #d7a83e;
-    background: rgba(154, 116, 40, .18);
-    color: #f1d99e;
+  border-color: #9b7428;
+  border-left-color: #d7a83e;
+  background: rgba(154, 116, 40, .18);
+  color: #f1d99e;
   }
 }
 
