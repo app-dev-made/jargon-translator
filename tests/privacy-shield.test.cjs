@@ -987,3 +987,26 @@ test("unchecked suggestions are clearly disclosed before the send action in ever
   assert.equal((entry.match(/","/g) || []).length, 5, "reminder includes translations for all six non-English languages");
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\d+/);
 });
+
+
+test("handwriting test lab keeps image processing local and pins its model source", () => {
+  const root = require("node:path").join(__dirname, "..");
+  const html = fs.readFileSync(require("node:path").join(root, "handwriting-lab.html"), "utf8");
+  const app = fs.readFileSync(require("node:path").join(root, "handwriting-lab.js"), "utf8");
+  const worker = fs.readFileSync(require("node:path").join(root, "handwriting-lab-worker.js"), "utf8");
+  const preprocess = fs.readFileSync(require("node:path").join(root, "handwriting-lab-preprocess.js"), "utf8");
+  const license = fs.readFileSync(require("node:path").join(root, "third-party", "accuscan-LICENSE.txt"), "utf8");
+
+  assert.match(html, /EXPERIMENTAL · ENGLISH ONLY/);
+  assert.match(html, /photo stays on this device/i);
+  assert.match(app, /raw\\.githubusercontent\\.com\\/shashank11yadav\\/AccuScan\\/d0b53c9d80825a49d9c6e1519c9f433838b5bf19/);
+  assert.match(app, /createImageBitmap\\(file, \\{ imageOrientation: 'from-image' \\} \\)/);
+  assert.match(worker, /onnxruntime-web@1\\.31\\.1/);
+  assert.match(worker, /executionProviders:\\['wasm'\\]/);
+  assert.match(worker, /fetch\\(modelUrl, \\{mode:'cors',credentials:'omit'/);
+  assert.match(worker, /greedyDecode/);
+  assert.match(preprocess, /INPUT_HEIGHT=64/);
+  assert.match(preprocess, /MIN_CONTRAST=24/);
+  assert.match(license, /MIT License/);
+  assert.doesNotMatch(app + worker, /FormData|XMLHttpRequest|sendBeacon/);
+});
