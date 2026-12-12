@@ -36,10 +36,16 @@
         <canvas id="photo-canvas" aria-label="Photo preview. Drag to select one handwritten line."></canvas>
       </div>
       <div class="actions">
-        <button id="recognize-button" disabled>Recognize selected line</button>
+        <button id="recognize-button" disabled>Recognize selected line (on this device)</button>
+        <button id="ai-recognize-button" class="secondary" disabled>Try Gemini AI on selected line</button>
         <button id="clear-button" class="secondary" disabled>Clear selection</button>
       </div>
       <p class="message" id="action-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="privacy-note" aria-label="AI handwriting privacy warning">
+      <strong>Optional AI second reading — privacy warning.</strong>
+      Only if you choose the Gemini button, the selected line image (not the whole photo) is sent to Google Gemini through EasyEnglish for transcription. It may still make mistakes. Do not send real names, addresses, school details, or private, medical, legal, or financial documents.
     </section>
 
     <section class="panel result-panel">
