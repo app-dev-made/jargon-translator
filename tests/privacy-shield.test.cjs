@@ -1027,10 +1027,15 @@ test("main image upload offers explicit Gemini consent and routes transcription 
   assert.match(html, /window\.confirm\([\s\S]*Handwriting recognition privacy notice/);
   assert.match(html, /image will be sent to Google Gemini/);
   assert.match(html, /messy, faint, or unclear handwriting/);
-  assert.match(html, /Choose OK to send the image to Gemini\. Choose Cancel to use local text recognition instead\./);
+  assert.match(html, /Choose OK to send the image to Gemini\. Choose Cancel to stop without sharing the image\./);
   assert.match(html, /handwritingOcrApproved:\s*true/);
   assert.match(html, /handwritingImage:\s*\{\s*mimeType:\s*'image\/jpeg',\s*data:\s*imageBase64\s*\}/);
   assert.match(html, /window\.beginPrivacyFileReview\(extracted, safeLabel\)/);
+  assert.match(html, /navigator\.mediaDevices\?\.getUserMedia/);
+  assert.match(html, /drawImage\(video, 0, 0, canvas\.width, canvas\.height\)/);
+  assert.match(html, /processImageFile\(photo\)/);
+  assert.match(html, /liveCameraStream\.getTracks\(\)\.forEach/);
+  assert.match(html, /Capture photo/);
   assert.match(apiProxy, /body\.handwritingOcrApproved === true/);
   assert.match(apiProxy, /handwritingImage\.data\.length <= 3200000/);
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\d+/);
