@@ -1001,6 +1001,9 @@ test("handwriting test lab keeps image processing local and pins its model sourc
   assert.match(html, /photo stays on this device/i);
   assert.match(html, /Try Gemini AI on selected line/i);
   assert.match(html, /Only if you choose the Gemini button, the selected line image \(not the whole photo\) is sent to Google Gemini/i);
+  assert.match(html, /AI handwriting transcription is not guaranteed to be accurate/i);
+  assert.match(html, /id="ai-recognized-text"/);
+  assert.ok(app.includes("aiOutput.value = transcription"));
   assert.ok(app.includes("handwritingOcrApproved: true"));
   assert.ok(app.includes("handwritingImage: { mimeType: 'image/jpeg', data: base64 }"));
   assert.ok(app.includes("selected line to Google Gemini"));
