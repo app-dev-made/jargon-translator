@@ -1019,3 +1019,25 @@ test("handwriting test lab keeps image processing local and pins its model sourc
   assert.match(license, /MIT License/);
   assert.doesNotMatch(app + worker, /FormData|XMLHttpRequest|sendBeacon/);
 });
+
+
+test("main image upload offers explicit Gemini consent and routes transcription into Privacy Shield", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const apiProxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
+  assert.match(html, /window\.confirm\([\s\S]*Handwriting recognition privacy notice/);
+  assert.match(html, /image will be sent to Google Gemini/);
+  assert.match(html, /messy, faint, or unclear handwriting/);
+  assert.match(html, /Choose OK to send the image to Gemini\. Choose Cancel to use local text recognition instead\./);
+  assert.match(html, /handwritingOcrApproved:\s*true/);
+  assert.match(html, /handwritingImage:\s*\{\s*mimeType:\s*'image\/jpeg',\s*data:\s*imageBase64\s*\}/);
+  assert.match(html, /window\.beginPrivacyFileReview\(extracted, safeLabel\)/);
+  assert.match(apiProxy, /body\.handwritingOcrApproved === true/);
+  assert.match(apiProxy, /handwritingImage\.data\.length <= 3200000/);
+  assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\d+/);
+});
+
+test("Gemini handwriting transcription asks for the full page in reading order without guessing", () => {
+  const backend = fs.readFileSync(require("node:path").join(__dirname, "..", "..", "easyenglish-api", "api", "translate.js"), "utf8");
+  assert.match(backend, /Transcribe all handwritten text visible in this document image/);
+  assert.match(backend, /Use \[unclear\] for any character or word you genuinely cannot read/);
+});
