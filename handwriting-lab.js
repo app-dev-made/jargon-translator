@@ -74,7 +74,7 @@ worker.onmessage = event => {
   } else if (m.type === 'result' && m.id === requestId) {
     output.value = m.text;
     copyButton.disabled = !m.text;
-    actionStatus.textContent = 'Recognition finished in ' + Math.round(m.inferenceMs) + ' ms. Review and correct every word.';
+    actionStatus.textContent = 'Draft transcription generated in ' + Math.round(m.inferenceMs) + ' ms. It has not been verified; compare every word with the photo.';
     recognizeButton.disabled = !selection;
   } else if (m.type === 'error' && m.id === requestId) {
     actionStatus.textContent = 'Recognition failed: ' + m.message;
