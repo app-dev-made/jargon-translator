@@ -999,6 +999,11 @@ test("handwriting test lab keeps image processing local and pins its model sourc
 
   assert.ok(html.includes("EXPERIMENTAL · ENGLISH ONLY"));
   assert.match(html, /photo stays on this device/i);
+  assert.match(html, /Try Gemini AI on selected line/i);
+  assert.match(html, /Only if you choose the Gemini button, the selected line image \(not the whole photo\) is sent to Google Gemini/i);
+  assert.ok(app.includes("handwritingOcrApproved: true"));
+  assert.ok(app.includes("handwritingImage: { mimeType: 'image/jpeg', data: base64 }"));
+  assert.ok(app.includes("selected line to Google Gemini"));
   assert.ok(app.includes("https://raw.githubusercontent.com/shashank11yadav/AccuScan/d0b53c9d80825a49d9c6e1519c9f433838b5bf19/web/public/models/model.onnx"));
   assert.ok(app.includes("createImageBitmap(file, { imageOrientation: 'from-image' })"));
   assert.ok(worker.includes("onnxruntime-web@1.31.1"));
