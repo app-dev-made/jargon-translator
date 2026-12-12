@@ -25,6 +25,14 @@ export default async function handler(req, res) {
   if (body.imageData) {
     return res.status(403).json({ error: "Image analysis is disabled until image redaction is supported." });
   }
+  const handwritingImage = body.handwritingImage;
+  const isHandwriting = body.handwritingOcrApproved === true &&
+    handwritingImage && typeof handwritingImage === "object" &&
+    ["image/jpeg", "image/png", "image/webp"].includes(handwritingImage.mimeType) &&
+    typeof handwritingImage.data === "string" &&
+    handwritingImage.data.length > 100 && handwritingImage.data.length <= 3200000 &&
+    handwritingImage.data.length % 4 === 0 &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(handwritingImage.data);
 
   const allowedLanguages = ["Spanish", "Chinese", "Simplified Chinese", "Hindi", "Telugu", "Korean", "Japanese"];
   const isUiTranslation = body.uiTranslation === true &&
@@ -40,7 +48,7 @@ export default async function handler(req, res) {
     body.prompt.trim().length > 0 && Buffer.byteLength(body.prompt, "utf8") <= 95000 &&
     body.privacyShieldApproved === true;
 
-  if (!isUiTranslation && !isSavedResultTranslation && !isAnalysis) {
+  if (!isUiTranslation && !isSavedResultTranslation && !isAnalysis && !isHandwriting) {
     return res.status(400).json({ error: "Invalid translation request." });
   }
 
