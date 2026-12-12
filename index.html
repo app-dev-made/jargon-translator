@@ -160,6 +160,11 @@ body.dark-mode {
       z-index:200; backdrop-filter:blur(4px);
     }
     .modal-overlay.open { display:flex; }
+    #live-camera-modal { align-items:center; padding:18px; }
+    #live-camera-modal .modal-sheet { border-radius:24px; padding:22px; max-height:92vh; overflow:auto; }
+    #live-camera-video { display:block; width:100%; max-height:62vh; min-height:220px; object-fit:contain; background:#111; border-radius:14px; }
+    .camera-help { color:var(--text-muted); font-size:.88rem; line-height:1.45; margin:12px 0; }
+    @media(max-width:600px){#live-camera-modal{align-items:flex-end;padding:0}#live-camera-modal .modal-sheet{border-radius:28px 28px 0 0}}
     .modal-sheet {
       background:var(--bg2); width:100%; max-width:600px;
       border-radius:28px 28px 0 0; padding:28px 20px 40px;
@@ -568,6 +573,18 @@ body.dark-mode {
 
   <input type="file" id="camera-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" capture="environment"/>
   <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,application/pdf,text/plain,text/csv,text/markdown"/>
+  <div class="modal-overlay" id="live-camera-modal" role="dialog" aria-modal="true" aria-labelledby="live-camera-title">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h2 class="modal-title" id="live-camera-title"></h2>
+      <video id="live-camera-video" autoplay playsinline muted></video>
+      <p class="camera-help" id="live-camera-help"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="live-camera-cancel"></button>
+        <button type="button" class="btn btn-primary" id="live-camera-capture"></button>
+      </div>
+    </div>
+  </div>
   <div class="privacy-ocr-language-setting">
     <div class="privacy-ocr-language-row">
       <label for="privacy-ocr-language">Document language</label>
@@ -1150,7 +1167,8 @@ const PRIVACY_SHIELD_I18N = {
 };
 
 const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, or text files", "PDF limit: 20 pages.",
-  "Handwriting recognition privacy notice",
+  "Take a document photo", "Position the document in the frame, then select Capture photo. Your image will not be sent to Gemini until you approve the separate sharing notice.", "Capture photo", "Camera is not ready yet. Please wait a moment.", "Could not capture a photo. Please try again.", "Could not open your camera. Check browser permission or choose an image file instead.",
+   "Handwriting recognition privacy notice",
   "If you continue, this image will be sent to Google Gemini so it can read the handwriting. The image is shared only after you choose OK. Redacting the recognized text later will not remove information from the image already shared.",
   "Handwriting accuracy warning",
   "Gemini can misread messy, faint, or unclear handwriting. Check every word, especially names, dates, addresses, and numbers, against the original. Do not rely on the transcription as an accurate or official copy.",
@@ -1729,7 +1747,64 @@ updateApiStatus();
 // ═══════════════════════════════════════════════════════════
 // ── FILE INPUTS ──
 // ═══════════════════════════════════════════════════════════
-function triggerCamera()     { document.getElementById('camera-input').click(); EE_CORE.info('INPUT','Camera triggered'); }
+let liveCameraStream = null;
+function stopLiveCamera() {
+  if (liveCameraStream) liveCameraStream.getTracks().forEach(track => track.stop());
+  liveCameraStream = null;
+  const video = document.getElementById('live-camera-video');
+  if (video) video.srcObject = null;
+  document.getElementById('live-camera-modal')?.classList.remove('open');
+}
+function closeLiveCamera() { stopLiveCamera(); }
+async function triggerCamera() {
+  EE_CORE.info('INPUT', 'Camera triggered');
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMobile || !navigator.mediaDevices?.getUserMedia) {
+    document.getElementById('camera-input').click();
+    return;
+  }
+  const modal = document.getElementById('live-camera-modal');
+  const video = document.getElementById('live-camera-video');
+  const title = document.getElementById('live-camera-title');
+  const help = document.getElementById('live-camera-help');
+  const cancel = document.getElementById('live-camera-cancel');
+  const capture = document.getElementById('live-camera-capture');
+  title.textContent = tx('Take a document photo');
+  help.textContent = tx('Position the document in the frame, then select Capture photo. Your image will not be sent to Gemini until you approve the separate sharing notice.');
+  cancel.textContent = tx('Cancel');
+  capture.textContent = tx('Capture photo');
+  cancel.onclick = stopLiveCamera;
+  capture.onclick = async () => {
+    if (!video.videoWidth || !video.videoHeight) {
+      showToast('⚠️ ' + tx('Camera is not ready yet. Please wait a moment.'));
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d', {alpha:false}).drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    stopLiveCamera();
+    if (!blob) {
+      showToast('⚠️ ' + tx('Could not capture a photo. Please try again.'));
+      return;
+    }
+    const photo = new File([blob], 'camera-capture.jpg', {type:'image/jpeg', lastModified:Date.now()});
+    processImageFile(photo);
+  };
+  try {
+    if (!window.isSecureContext) throw new Error('Camera access requires a secure connection (HTTPS).');
+    liveCameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false});
+    video.srcObject = liveCameraStream;
+    modal.classList.add('open');
+    await video.play();
+  } catch (error) {
+    stopLiveCamera();
+    EE_CORE.error('INPUT', 'Live camera could not be opened', error?.name || 'Error');
+    showToast('⚠️ ' + tx('Could not open your camera. Check browser permission or choose an image file instead.'), 6500);
+    document.getElementById('camera-input').click();
+  }
+}
 function triggerFileUpload() { document.getElementById('file-input').click();   EE_CORE.info('INPUT','File picker triggered'); }
 
 document.getElementById('camera-input').addEventListener('change', function() {
