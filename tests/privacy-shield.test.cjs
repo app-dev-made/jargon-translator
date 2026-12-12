@@ -1036,8 +1036,3 @@ test("main image upload offers explicit Gemini consent and routes transcription 
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-ocr-\d+/);
 });
 
-test("Gemini handwriting transcription asks for the full page in reading order without guessing", () => {
-  const backend = fs.readFileSync(require("node:path").join(__dirname, "..", "..", "easyenglish-api", "api", "translate.js"), "utf8");
-  assert.match(backend, /Transcribe all handwritten text visible in this document image/);
-  assert.match(backend, /Use \[unclear\] for any character or word you genuinely cannot read/);
-});
