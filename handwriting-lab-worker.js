@@ -1,4 +1,5 @@
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs';
+import { beamDecode } from './handwriting-lab-decode.js?v=1';
 
 let session = null;
 const CLASSES = 96;
@@ -20,20 +21,6 @@ async function init(modelUrl) {
     post({type:'init-error',message:error instanceof Error?error.message:String(error)});
   }
 }
-function greedyDecode(data,frames,classes) {
-  const chars=[];
-  let previous=-1;
-  for(let t=0;t<frames;t++){
-    let best=0,bestValue=data[t*classes]??-Infinity;
-    for(let c=1;c<classes;c++){
-      const value=data[t*classes+c]??-Infinity;
-      if(value>bestValue){bestValue=value;best=c;}
-    }
-    if(best!==0&&best!==previous) chars.push(String.fromCharCode(31+best));
-    previous=best;
-  }
-  return chars.join('');
-}
 async function recognise(message) {
   if(!session) throw new Error('The handwriting model is not ready.');
   const started=performance.now();
@@ -44,7 +31,7 @@ async function recognise(message) {
     out=outputs.log_probs;
     if(!out||out.dims.length!==3||out.dims[2]!==CLASSES) throw new Error('Unexpected handwriting model output shape.');
     const data=await out.getData();
-    const text=greedyDecode(data,out.dims[0],out.dims[2]);
+    const text=beamDecode(data,out.dims[0],out.dims[2],16);
     post({type:'result',id:message.id,text,inferenceMs:performance.now()-started});
   } finally {
     if(out) out.dispose();
