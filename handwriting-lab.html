@@ -54,7 +54,16 @@
       <div class="actions">
         <button id="copy-button" class="secondary" disabled>Copy corrected text</button>
       </div>
-      <p class="caution">Experimental accuracy only. This model can misread names, dates, numbers, and unusual handwriting. Do not rely on its output without checking the original document.</p>
+      <p class="caution">Experimental accuracy only. The local model can misread names, dates, numbers, and unusual handwriting. Do not rely on its output without checking the original photo.</p>
+    </section>
+
+    <section class="panel result-panel">
+      <label for="ai-recognized-text">Gemini AI second reading (also unverified)</label>
+      <textarea id="ai-recognized-text" rows="4" placeholder="The optional Gemini transcription will appear here. Compare it with the local draft and the original photo."></textarea>
+      <div class="actions">
+        <button id="ai-copy-button" class="secondary" disabled>Copy Gemini transcription</button>
+      </div>
+      <p class="caution">AI handwriting transcription is not guaranteed to be accurate. Gemini may still misread or invent words, especially when handwriting is unclear. Verify every word against the photo before using it.</p>
     </section>
 
     <footer>
