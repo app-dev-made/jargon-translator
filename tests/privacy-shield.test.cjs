@@ -1004,7 +1004,8 @@ test("handwriting test lab keeps image processing local and pins its model sourc
   assert.ok(worker.includes("onnxruntime-web@1.31.1"));
   assert.ok(worker.includes("executionProviders:['wasm']"));
   assert.ok(worker.includes("fetch(modelUrl, {mode:'cors',credentials:'omit'"));
-  assert.ok(worker.includes("greedyDecode"));
+  assert.ok(worker.includes("beamDecode"));
+  assert.ok(worker.includes("handwriting-lab-decode.js"));
   assert.ok(preprocess.includes("INPUT_HEIGHT=64"));
   assert.ok(preprocess.includes("MIN_CONTRAST=24"));
   assert.match(license, /MIT License/);
