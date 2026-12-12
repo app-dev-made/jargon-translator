@@ -14,6 +14,8 @@ const clearButton = document.getElementById('clear-button');
 const actionStatus = document.getElementById('action-status');
 const output = document.getElementById('recognized-text');
 const copyButton = document.getElementById('copy-button');
+const aiOutput = document.getElementById('ai-recognized-text');
+const aiCopyButton = document.getElementById('ai-copy-button');
 let worker;
 let modelReady = false;
 let sourceCanvas = null;
@@ -204,9 +206,9 @@ aiRecognizeButton.addEventListener('click', async () => {
       ?.map(part => typeof part.text === 'string' ? part.text : '')
       .join('').trim();
     if (!transcription) throw new Error('Gemini did not return a readable transcription.');
-    output.value = transcription;
-    copyButton.disabled = false;
-    actionStatus.textContent = 'Gemini produced a second-reading draft. Compare every word with the original photo; it can still be wrong.';
+    aiOutput.value = transcription;
+    aiCopyButton.disabled = false;
+    actionStatus.textContent = 'Gemini produced a second-reading draft below. Compare both drafts with the original photo; either can be wrong.';
   } catch (error) {
     actionStatus.textContent = (error instanceof Error ? error.message : 'Gemini transcription failed.') +
       ' Your previous local transcription has been kept.';
@@ -231,6 +233,10 @@ recognizeButton.addEventListener('click', () => {
   }
 });
 clearButton.addEventListener('click',()=>{selection=null;actionStatus.textContent='Selection cleared.';redraw();});
+aiCopyButton.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(aiOutput.value);actionStatus.textContent='Gemini transcription copied. Check it against the original photo.';}
+  catch(_){aiOutput.focus();aiOutput.select();actionStatus.textContent='Select the Gemini transcription and copy it manually.';}
+});
 copyButton.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(output.value);actionStatus.textContent='Corrected text copied.';}
   catch(_){output.focus();output.select();actionStatus.textContent='Select the text and copy it manually.';}
