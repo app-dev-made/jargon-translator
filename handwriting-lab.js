@@ -9,6 +9,7 @@ const modelStatus = document.getElementById('model-status');
 const modelStatusText = document.getElementById('model-status-text');
 const modelProgress = document.getElementById('model-progress');
 const recognizeButton = document.getElementById('recognize-button');
+const aiRecognizeButton = document.getElementById('ai-recognize-button');
 const clearButton = document.getElementById('clear-button');
 const actionStatus = document.getElementById('action-status');
 const output = document.getElementById('recognized-text');
@@ -40,6 +41,7 @@ function redraw() {
     ctx.strokeRect(x, y, width, height);
   }
   recognizeButton.disabled = !modelReady || !selection;
+  aiRecognizeButton.disabled = !selection;
   clearButton.disabled = !selection;
 }
 function point(event) {
@@ -68,6 +70,7 @@ worker.onmessage = event => {
     modelReady = true;
     setModelStatus('ready', 'Handwriting model ready on this device.', 100);
     recognizeButton.disabled = !selection;
+    aiRecognizeButton.disabled = !selection;
   } else if (m.type === 'init-error') {
     modelReady = false;
     setModelStatus('error', 'Could not load the handwriting model: ' + m.message, 0);
@@ -76,6 +79,7 @@ worker.onmessage = event => {
     copyButton.disabled = !m.text;
     actionStatus.textContent = 'Draft transcription generated in ' + Math.round(m.inferenceMs) + ' ms. It has not been verified; compare every word with the photo.';
     recognizeButton.disabled = !selection;
+    aiRecognizeButton.disabled = !selection;
   } else if (m.type === 'error' && m.id === requestId) {
     actionStatus.textContent = 'Recognition failed: ' + m.message;
     recognizeButton.disabled = !selection;
@@ -146,6 +150,71 @@ canvas.addEventListener('pointerup', event => {
   redraw();
 });
 canvas.addEventListener('pointercancel',()=>{dragStart=null;});
+
+
+aiRecognizeButton.addEventListener('click', async () => {
+  if (!selection || !sourceCanvas) return;
+  aiRecognizeButton.disabled = true;
+  recognizeButton.disabled = true;
+  actionStatus.textContent = 'Preparing only the selected line for the optional Gemini second reading…';
+  try {
+    const { x, y, width, height } = selection;
+    const crop = document.createElement('canvas');
+    crop.width = Math.max(1, Math.floor(width));
+    crop.height = Math.max(1, Math.floor(height));
+    crop.getContext('2d').drawImage(
+      sourceCanvas,
+      Math.floor(x), Math.floor(y), crop.width, crop.height,
+      0, 0, crop.width, crop.height
+    );
+    let blob = await new Promise((resolve, reject) => {
+      crop.toBlob(value => value ? resolve(value) : reject(new Error('Could not prepare the selected line image.')), 'image/jpeg', 0.88);
+    });
+    if (blob.size > 2300000) {
+      const scale = Math.sqrt(1800000 / blob.size);
+      const smaller = document.createElement('canvas');
+      smaller.width = Math.max(1, Math.floor(crop.width * scale));
+      smaller.height = Math.max(1, Math.floor(crop.height * scale));
+      smaller.getContext('2d').drawImage(crop, 0, 0, smaller.width, smaller.height);
+      blob = await new Promise((resolve, reject) => {
+        smaller.toBlob(value => value ? resolve(value) : reject(new Error('Could not compress the selected line image.')), 'image/jpeg', 0.82);
+      });
+    }
+    if (blob.size > 2300000) throw new Error('The selected line is too large to send. Select a smaller crop.');
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read the selected line image.'));
+      reader.readAsDataURL(blob);
+    });
+    const base64 = String(dataUrl).split(',')[1];
+    if (!base64) throw new Error('Could not prepare the selected line image.');
+    actionStatus.textContent = 'Sending the selected line to Google Gemini for a second reading…';
+    const response = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        handwritingOcrApproved: true,
+        handwritingImage: { mimeType: 'image/jpeg', data: base64 }
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Gemini transcription could not be completed.');
+    const transcription = result.candidates?.[0]?.content?.parts
+      ?.map(part => typeof part.text === 'string' ? part.text : '')
+      .join('').trim();
+    if (!transcription) throw new Error('Gemini did not return a readable transcription.');
+    output.value = transcription;
+    copyButton.disabled = false;
+    actionStatus.textContent = 'Gemini produced a second-reading draft. Compare every word with the original photo; it can still be wrong.';
+  } catch (error) {
+    actionStatus.textContent = (error instanceof Error ? error.message : 'Gemini transcription failed.') +
+      ' Your previous local transcription has been kept.';
+  } finally {
+    aiRecognizeButton.disabled = !selection;
+    recognizeButton.disabled = !modelReady || !selection;
+  }
+});
 
 recognizeButton.addEventListener('click', () => {
   if (!modelReady || !selection) return;
