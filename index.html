@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-ocr-12"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-ocr-13"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -474,7 +474,6 @@ body.dark-mode {
     /* Simple mode highlight */
     body.simple-mode [data-hard-word] { background:rgba(0,212,170,0.15); border-radius:3px; padding:0 2px; }
   </style>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-6"/>
 </head>
 <body>
 <!-- S-04 Splash Screen -->
@@ -701,6 +700,27 @@ body.dark-mode {
     <p class="privacy-caveat">OCR can miss or misread information. Check the extracted text carefully. Only the text you approve after redaction is sent for analysis.</p>
     <div class="modal-actions privacy-actions">
       <button class="btn btn-primary" id="privacy-image-dismiss">Got it</button>
+    </div>
+  </div>
+
+<div class="modal-overlay consent-overlay" id="handwriting-consent-modal" role="dialog" aria-modal="true" aria-labelledby="handwriting-consent-title" aria-describedby="handwriting-consent-intro" hidden>
+  <div class="modal-sheet consent-sheet">
+    <div class="modal-handle"></div>
+    <div class="privacy-kicker">🛡️ EASYENGLISH · PRIVACY CHOICE</div>
+    <h2 class="modal-title" id="handwriting-consent-title">Before Gemini reads your handwriting</h2>
+    <p class="consent-intro" id="handwriting-consent-intro">Please understand what will be shared before continuing.</p>
+    <section class="consent-section">
+      <h3>Privacy notice</h3>
+      <p>If you continue, this image will be sent to Google Gemini so it can read the handwriting. The image is shared only after you choose Continue. Redacting the recognized text later will not remove information from the image already shared.</p>
+    </section>
+    <section class="consent-section consent-accuracy">
+      <h3>Accuracy warning</h3>
+      <p>Gemini can misread messy, faint, or unclear handwriting. Check every word, especially names, dates, addresses, and numbers, against the original. Do not rely on the transcription as an accurate or official copy.</p>
+    </section>
+    <p class="consent-reminder">Only the recognized text will enter Privacy Shield for review. The original image is not redacted by that process.</p>
+    <div class="consent-actions">
+      <button type="button" class="btn btn-ghost" id="handwriting-consent-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="handwriting-consent-accept">I agree — Continue</button>
     </div>
   </div>
 </div>
@@ -2101,6 +2121,38 @@ async function transcribeHandwritingWithGemini(file) {
   }
   return transcription;
 }
+function requestHandwritingImageConsent() {
+  const modal = document.getElementById('handwriting-consent-modal');
+  const accept = document.getElementById('handwriting-consent-accept');
+  const cancel = document.getElementById('handwriting-consent-cancel');
+  if (!modal || !accept || !cancel) return Promise.resolve(false);
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = approved => {
+      if (settled) return;
+      settled = true;
+      modal.classList.remove('open');
+      modal.hidden = true;
+      accept.removeEventListener('click', onAccept);
+      cancel.removeEventListener('click', onCancel);
+      modal.removeEventListener('click', onBackdrop);
+      document.removeEventListener('keydown', onKeydown);
+      resolve(approved);
+    };
+    const onAccept = () => finish(true);
+    const onCancel = () => finish(false);
+    const onBackdrop = event => { if (event.target === modal) finish(false); };
+    const onKeydown = event => { if (event.key === 'Escape') finish(false); };
+    accept.addEventListener('click', onAccept);
+    cancel.addEventListener('click', onCancel);
+    modal.addEventListener('click', onBackdrop);
+    document.addEventListener('keydown', onKeydown);
+    modal.hidden = false;
+    modal.classList.add('open');
+    accept.focus();
+  });
+}
+
 async function processImageFile(file) {
   if (!file) return;
   setPrivacyOcrProgress('Preparing document…', 4);
@@ -2123,13 +2175,7 @@ async function processImageFile(file) {
     if (isPdf) {
       extracted = await extractPdfTextLocally(file);
     } else if (isImage) {
-      const approvedForGemini = window.confirm(
-        tx('Handwriting recognition privacy notice') + '\n\n' +
-        tx('If you continue, this image will be sent to Google Gemini so it can read the handwriting. The image is shared only after you choose OK. Redacting the recognized text later will not remove information from the image already shared.') + '\n\n' +
-        tx('Handwriting accuracy warning') + '\n' +
-        tx('Gemini can misread messy, faint, or unclear handwriting. Check every word, especially names, dates, addresses, and numbers, against the original. Do not rely on the transcription as an accurate or official copy.') + '\n\n' +
-        tx('Choose OK to send the image to Gemini. Choose Cancel to stop without sharing the image.')
-      );
+      const approvedForGemini = await requestHandwritingImageConsent();
       if (!approvedForGemini) return;
       extracted = await transcribeHandwritingWithGemini(file);
     } else if (isText) {
