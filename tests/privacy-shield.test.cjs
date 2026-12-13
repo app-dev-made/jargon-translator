@@ -94,7 +94,7 @@ test("false-positive attestations are carried only from unchecked review suggest
   const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
-  assert.match(privacy, /detections\\s*\.filter\\(item => item && item\.selected === false/);
+  assert.match(privacy, /detections\s*\.filter\(item => item && item\.selected === false/);
   assert.match(privacy, /confirmedFalsePositives/);
   assert.match(html, /privacyApprovedFalsePositives: Array\.isArray\(input\.privacyApprovedFalsePositives\)/);
   assert.match(html, /confirmedFalsePositives: currentAnalysis\.privacyApprovedFalsePositives/);
