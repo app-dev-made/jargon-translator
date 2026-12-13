@@ -90,6 +90,30 @@ test("saved-document comparison requires consent, sends reviewed texts, and veri
   assert.match(proxy, /privacy-shield-dev/);
 });
 
+test("false-positive attestations are carried only from unchecked review suggestions into later AI requests", () => {
+  const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
+  assert.match(privacy, /detections\\s*\.filter\\(item => item && item\.selected === false/);
+  assert.match(privacy, /confirmedFalsePositives/);
+  assert.match(html, /privacyApprovedFalsePositives: Array\.isArray\(input\.privacyApprovedFalsePositives\)/);
+  assert.match(html, /confirmedFalsePositives: currentAnalysis\.privacyApprovedFalsePositives/);
+  assert.match(proxy, /body\.confirmedFalsePositives/);
+});
+
+test("comparison only displays source-backed quotes and suppresses unsupported summary when no changes verify", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /verifiedComparisonQuote\(oldQuote, older\.documentContext\)/);
+  assert.match(html, /verifiedComparisonQuote\(newQuote, newer\.documentContext\)/);
+  assert.match(html, /No meaningful changes could be verified\./);
+});
+
+test("important-number page labels must refer to an extracted nonblank PDF page", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /item\.pageNumber <= pageCount && sourcePages\.has\(item\.pageNumber\)/);
+  assert.match(html, /replace\(\/\\s\+\/g, ' '\)/);
+});
+
 test("detection count matches distinct checklist suggestions, not repeated occurrences", () => {
   const text = "Patient Name: Rogers, Pamela. Ms. Rogers was referred. Ms. Rogers returned.";
   const matches = scan(text).filter(item => item.type === "person");
