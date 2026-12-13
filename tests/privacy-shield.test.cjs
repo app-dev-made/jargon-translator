@@ -254,6 +254,16 @@ test("detects labeled passport, driver's license, policy, claim, and employee id
   assert.equal(matches.filter(item => item.type === "id").length, 5);
 });
 
+test("identification-number detections receive a working redaction placeholder and key label", () => {
+  const text = "Passport number: X12345678";
+  const detected = scan(text);
+  const redacted = redact(text, detected);
+  assert.match(redacted, /\[ID_1\]/);
+  const key = buildRedactionMap(detected);
+  assert.equal(key[0].typeLabel, "Identification number");
+  assert.equal(key[0].value, "X12345678");
+});
+
 test("detects post-office box addresses without treating ordinary city names as personal data", () => {
   const text = "Mailing address: P.O. Box 1234. I live in San Jose and visit Chicago.";
   const matches = scan(text);
