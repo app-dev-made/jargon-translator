@@ -1164,7 +1164,7 @@ test("document follow-up blocks sending when the reviewed text still contains de
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
   assert.match(privacy, /window.hasPotentialPersonalInformation = function \(text, confirmedFalsePositives\)/);
-  assert.match(html, /window\.hasPotentialPersonalInformation\(currentAnalysis\.documentContext\)/);
+  assert.match(html, /window\.hasPotentialPersonalInformation\(currentAnalysis\.documentContext, currentAnalysis\.privacyApprovedFalsePositives/);
   assert.match(html, /Redact it before asking a follow-up question/);
 });
 
