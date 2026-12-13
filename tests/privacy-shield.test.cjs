@@ -1082,6 +1082,13 @@ test("analysis results render evidence status, source quotations, page reference
   assert.match(css, /\.next-step-list/);
 });
 
+test("history supports local search across saved document titles and analysis summaries", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /id="history-search"/);
+  assert.match(html, /item\.label, item\.headline, item\.bottomLine, item\.documentType/);
+  assert.match(html, /No matching analyses\./);
+});
+
 test("document follow-up is grounded in reviewed document context and verifies returned quotations", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
