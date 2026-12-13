@@ -813,15 +813,24 @@
   });
 
   window.callGeminiText = async function (text) {
-    const prompt = buildPrompt(text);
-    const promptBytes = new TextEncoder().encode(prompt).byteLength;
-    if (promptBytes > 95000) {
+    const documentText = String(text || "");
+    const requestBytes = new TextEncoder().encode(documentText).byteLength;
+    if (requestBytes > 85000) {
       throw new Error(tx("The document is too long to analyze safely. Split it into smaller sections."));
+    }
+    if (typeof window.hasPotentialPersonalInformation === "function" &&
+        window.hasPotentialPersonalInformation(documentText)) {
+      throw new Error(tx("Potential personal information remains in the reviewed text. Redact it before sending."));
     }
     const response = await fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, privacyShieldApproved: true }),
+      body: JSON.stringify({
+        documentAnalysis: true,
+        documentText,
+        language: LANGUAGES[getLang()]?.name || "English",
+        privacyShieldApproved: true
+      }),
       cache: "no-store"
     });
 
