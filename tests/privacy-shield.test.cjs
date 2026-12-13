@@ -126,6 +126,14 @@ test("Delete All My Data clears saved comparisons as well as history", () => {
   assert.match(html, /savedComparisons\.replaceChildren\(\)/);
 });
 
+test("evidence labels distinguish quote matching from verifying the underlying explanation", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /Quote found in source/);
+  assert.match(html, /Quote not found in source/);
+  assert.match(html, /does not independently prove the explanation is correct/);
+  assert.doesNotMatch(html, /tx\(p\.evidenceVerified \? "Source matched"/);
+});
+
 test("privacy policy accurately explains Gemini image sharing and local retention", () => {
   const policy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy.html"), "utf8");
   assert.match(policy, /image itself is sent to Google Gemini/);
