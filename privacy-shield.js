@@ -37,6 +37,14 @@
     dob: "Date of birth", account: "Account or routing number", id: "Identification number", location: "City, state, or country", custom: "Custom phrase"
   };
 
+  function verifyComparisonQuote(quote, source) {
+    const normalize = value => String(value || "")
+      .replace(/\\[PAGE\\s+\\d+\\]\\s*/gi, " ")
+      .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
+    const normalizedQuote = normalize(quote);
+    return normalizedQuote.length >= 12 && normalize(source).includes(normalizedQuote);
+  }
+
   function mergePrivacyPdfOcrText(selectableText, ocrText) {
     const base = String(selectableText || "").trim();
     const ocr = String(ocrText || "").trim();
@@ -529,7 +537,7 @@
 
   // Expose the remaining pure helpers only to the explicit test harness.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText };
+    window.__privacyShieldTest = { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText, verifyComparisonQuote };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
@@ -853,6 +861,7 @@
   window.hasPotentialPersonalInformation = function (text) {
     return scan(String(text || "")).length > 0;
   };
+  window.verifyDocumentComparisonQuote = verifyComparisonQuote;
   window.beginPrivacyFileReview = function (text, label) {
     const cleaned = String(text || "").trim();
     if (countWords(cleaned) < 5) {
