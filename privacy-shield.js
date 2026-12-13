@@ -366,22 +366,27 @@
   }
 
   function getResidualMatches(text, detectedItems) {
-    const allowed = [];
-    for (const item of (detectedItems || [])) {
-      if (!item.value || item.selected !== false) continue;
-      allowed.push({
-        key: String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase(),
-        occurrenceIndex: Number.isInteger(item.occurrenceIndex) ? item.occurrenceIndex : null,
+    const all = detectedItems || [];
+    const allowed = all.filter(item => item && item.value && item.selected === false).map(item => {
+      const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
+      const selectedBefore = Number.isInteger(item.occurrenceIndex)
+        ? all.filter(other => other && other.selected !== false &&
+            String(other.type || "unknown") + ":" + String(other.value || "").toLocaleLowerCase() === key &&
+            Number.isInteger(other.occurrenceIndex) && other.occurrenceIndex < item.occurrenceIndex).length
+        : 0;
+      return {
+        key,
+        occurrenceIndex: Number.isInteger(item.occurrenceIndex) ? Math.max(0, item.occurrenceIndex - selectedBefore) : null,
         prefix: item.prefix || "",
         suffix: item.suffix || ""
-      });
-    }
+      };
+    });
     return scan(text).filter(function (item) {
-      const key = String(item.type || "unknown") + ":" + String(item.value).toLocaleLowerCase();
+      const key = String(item.type || "unknown") + ":" + String(item.value || "").toLocaleLowerCase();
       const matchIndex = allowed.findIndex(function (candidate) {
         if (candidate.key !== key) return false;
-        // Prefer the occurrence's ordinal position: nearby redactions can change
-        // its context without changing which occurrence the user unchecked.
+        // The current preview no longer contains earlier checked occurrences:
+        // adjust the original ordinal by the number of those occurrences redacted.
         if (candidate.occurrenceIndex !== null) return candidate.occurrenceIndex === item.occurrenceIndex;
         const originalContext = candidate.prefix + item.value + candidate.suffix;
         const contextStart = text.indexOf(originalContext);
@@ -409,7 +414,11 @@
         if (old.selected !== false || old.type !== item.type ||
             String(old.value || "").toLocaleLowerCase() !== String(item.value || "").toLocaleLowerCase()) return false;
         if (Number.isInteger(old.occurrenceIndex) && Number.isInteger(item.occurrenceIndex)) {
-          return old.occurrenceIndex === item.occurrenceIndex;
+          const key = String(old.type || "unknown") + ":" + String(old.value || "").toLocaleLowerCase();
+          const redactedBefore = previous.filter(other => other && other.selected !== false &&
+            String(other.type || "unknown") + ":" + String(other.value || "").toLocaleLowerCase() === key &&
+            Number.isInteger(other.occurrenceIndex) && other.occurrenceIndex < old.occurrenceIndex).length;
+          return Math.max(0, old.occurrenceIndex - redactedBefore) === item.occurrenceIndex;
         }
         return old.prefix === item.prefix && old.suffix === item.suffix;
       });
@@ -732,9 +741,9 @@
     setReviewStatus(tx("Your requested phrase is now on the checklist and has been replaced in the text below. Review the full passage, then select Check."), false);
   });
   previewField.addEventListener("input", function () {
-    const previousUnchecked = detections.filter(item => item.selected === false);
+    const previousItems = detections.slice();
     const current = scan(previewField.value);
-    preserveUncheckedSelections(current, previousUnchecked);
+    preserveUncheckedSelections(current, previousItems);
     detections = retainVisibleRedactions(current, detections, previewField.value);
     renderDetectionChecklist();
     readyToSend = false;
