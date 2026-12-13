@@ -1178,7 +1178,9 @@ test("handwriting test lab keeps image processing local and pins its model sourc
 test("saved evidence verification survives rendering without retaining the original document text", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\) : item\.evidenceVerified === true/);
-  assert.match(html, /sourcePages\.get\(pageNumber\)/);
+  const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.match(html, /window\.verifyDocumentSourceQuote\(quote, sourceText, pageNumber\)/);
+  assert.match(privacy, /chunks\.find\(match => Number\(match\[1\]\) === pageNumber\)/);
 });
 
 test("analysis results render evidence status, source quotations, page references, and next steps", () => {
@@ -1233,7 +1235,8 @@ test("PDF extraction refuses image pages when OCR returns no readable content", 
 test("PDF evidence references map to actual page numbers even when earlier pages are blank", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /new Map\(pageChunks\.map\(match => \[Number\(match\[1\]\), match\[2\]\]\)\)/);
-  assert.match(html, /sourcePages\.get\(pageNumber\)/);
+  const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.match(privacy, /chunks\.find\(match => Number\(match\[1\]\) === pageNumber\)/);
   assert.match(html, /sourcePages\.has\(item\.pageNumber\)/);
 });
 
