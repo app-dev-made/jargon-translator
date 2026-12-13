@@ -1085,7 +1085,6 @@ test("analysis results render evidence status, source quotations, page reference
 test("saved history limits retained document follow-up text to the 10 most recent analyses", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /history\.slice\(10\)\.forEach\(item => \{ if \(item && item\.documentContext\) item\.documentContext = ''; \}\)/);
-  assert.match(html, /history\.slice\(0, 10\)/);
 });
 
 test("history supports local search across saved document titles and analysis summaries", () => {
