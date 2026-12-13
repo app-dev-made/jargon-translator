@@ -2853,6 +2853,7 @@ async function translateCurrentSavedResult() {
   const paths = [];
   const add = (obj, key) => { if (obj && typeof obj[key] === "string" && obj[key].trim()) paths.push({obj,key,value:obj[key]}); };
   add(translated,"headline"); add(translated,"bottomLine");
+  (translated.parties || []).forEach(p => add(p,"role"));
   (translated.glossary || []).forEach(g => { add(g,"simple"); add(g,"explain"); });
   (translated.redFlags || []).forEach(f => { add(f,"title"); add(f,"description"); });
   (translated.translations || []).forEach(t => add(t,"simple"));
@@ -2871,7 +2872,7 @@ async function translateCurrentSavedResult() {
     const values = JSON.parse(raw.replace(/^```json\s*/,"").replace(/\s*```$/,"").trim());
     if (!Array.isArray(values) || values.length !== paths.length || values.some(v=>typeof v!=="string" || !v.trim())) throw new Error("Invalid translation response");
     paths.forEach((p,i)=>{p.obj[p.key]=values[i];});
-    const version = { headline:translated.headline,bottomLine:translated.bottomLine,glossary:translated.glossary,redFlags:translated.redFlags,translations:translated.translations,draftEmail:translated.draftEmail };
+    const version = { headline:translated.headline,bottomLine:translated.bottomLine,parties:translated.parties,glossary:translated.glossary,redFlags:translated.redFlags,translations:translated.translations,draftEmail:translated.draftEmail };
     const history = JSON.parse(localStorage.getItem("jl_history") || "[]");
     const index = history.findIndex(item=>item.id===base.id);
     if (index>=0) {
@@ -3314,7 +3315,7 @@ async function translateHistoryPreview(id) {
     const response = await fetch("/api/translate", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:LANGUAGES[target].name,strings:fields.map(item=>item.value),confirmedFalsePositives:item.privacyApprovedFalsePositives || []})
+      body: JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:LANGUAGES[target].name,strings:fields.map(item=>item.value),confirmedFalsePositives:saved.privacyApprovedFalsePositives || []})
     });
     if (!response.ok) throw new Error("API " + response.status);
     const data = await response.json();
