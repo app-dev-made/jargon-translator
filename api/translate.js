@@ -49,11 +49,23 @@ export default async function handler(req, res) {
     typeof body.question === "string" && body.question.trim().length > 0 && body.question.length <= 2000 &&
     typeof body.documentText === "string" && body.documentText.trim().length >= 5 &&
     Buffer.byteLength(body.documentText, "utf8") <= 85000;
-  const isAnalysis = typeof body.prompt === "string" &&
+  const isDocumentAnalysis = body.documentAnalysis === true &&
+    body.privacyShieldApproved === true &&
+    typeof body.documentText === "string" && body.documentText.trim().length >= 5 &&
+    Buffer.byteLength(body.documentText, "utf8") <= 85000 &&
+    typeof body.language === "string" && body.language.length <= 40;
+  const isDocumentComparison = body.documentComparison === true &&
+    body.privacyShieldApproved === true &&
+    typeof body.olderDocumentText === "string" && body.olderDocumentText.trim().length >= 5 &&
+    typeof body.newerDocumentText === "string" && body.newerDocumentText.trim().length >= 5 &&
+    Buffer.byteLength(body.olderDocumentText, "utf8") + Buffer.byteLength(body.newerDocumentText, "utf8") <= 85000 &&
+    typeof body.language === "string" && body.language.length <= 40;
+  const isLegacyAnalysis = typeof body.prompt === "string" &&
     body.prompt.trim().length > 0 && Buffer.byteLength(body.prompt, "utf8") <= 95000 &&
     body.privacyShieldApproved === true;
 
-  if (!isUiTranslation && !isSavedResultTranslation && !isAnalysis && !isHandwriting && !isDocumentQuestion) {
+  if (!isUiTranslation && !isSavedResultTranslation && !isLegacyAnalysis && !isDocumentAnalysis &&
+      !isDocumentComparison && !isHandwriting && !isDocumentQuestion) {
     return res.status(400).json({ error: "Invalid translation request." });
   }
 
