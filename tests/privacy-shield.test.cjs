@@ -70,7 +70,8 @@ test("analysis sends the reviewed text separately and the API constructs the pro
   assert.match(privacy, /documentAnalysis: true/);
   assert.match(privacy, /documentText,/);
   assert.match(privacy, /Potential personal information remains in the reviewed text/);
-  assert.match(proxy, /JSON\.stringify\(req\.body\)/);
+  assert.match(proxy, /isDocumentAnalysis/);
+  assert.match(proxy, /JSON\.stringify\(body\)/);
   assert.match(proxy, /privacy-shield-dev/);
   assert.doesNotMatch(privacy, /body: JSON\.stringify\(\{ prompt, privacyShieldApproved: true \}\)/);
 });
@@ -84,7 +85,8 @@ test("saved-document comparison requires consent, sends reviewed texts, and veri
   assert.match(html, /window\.confirm\(disclosure\)/);
   assert.match(html, /verifiedComparisonQuote\(oldQuote, older\.documentContext\)/);
   assert.match(html, /verifiedComparisonQuote\(newQuote, newer\.documentContext\)/);
-  assert.match(proxy, /JSON\.stringify\(req\.body\)/);
+  assert.match(proxy, /isDocumentComparison/);
+  assert.match(proxy, /JSON\.stringify\(body\)/);
   assert.match(proxy, /privacy-shield-dev/);
 });
 
@@ -896,8 +898,9 @@ test("Privacy Shield enforces the UTF-8 request size limit before sending and in
   const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.ok(script.includes('new TextEncoder().encode(documentText).byteLength'));
-  assert.ok(script.includes('promptBytes > 95000'));
-  assert.ok(proxy.includes('Buffer.byteLength(body.prompt, "utf8") <= 95000'));
+  assert.ok(script.includes('requestBytes > 85000'));
+  assert.ok(proxy.includes('Buffer.byteLength(body.documentText, "utf8") <= 85000'));
+  assert.ok(proxy.includes('Buffer.byteLength(body.olderDocumentText, "utf8") + Buffer.byteLength(body.newerDocumentText, "utf8") <= 85000'));
   assert.ok(html.includes('MAX_PRIVACY_EXTRACTED_CHARS = 90_000'));
   assert.ok(html.includes('The document is too long to analyze safely. Split it into smaller sections.'));
 });
