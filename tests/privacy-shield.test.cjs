@@ -1099,6 +1099,13 @@ test("document follow-up is grounded in reviewed document context and verifies r
   assert.match(proxy, /body\.documentQuestion === true/);
 });
 
+test("PDF extraction refuses image pages when OCR returns no readable content", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /unreadableImagePages\.push\(pageNumber\)/);
+  assert.match(html, /if \(unreadableImagePages\.length\)/);
+  assert.match(html, /Some PDF pages could not be read/);
+});
+
 test("analysis validation verifies exact source quotations and preserves uncertainty labels", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /evidenceVerified: sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\) : item\.evidenceVerified === true/);
