@@ -3363,8 +3363,8 @@ function normalizeComparisonEvidence(value) {
   return String(value || '').replace(/\[PAGE\s+\d+\]\s*/gi, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 }
 function verifiedComparisonQuote(quote, source) {
-  const normalized = normalizeComparisonEvidence(quote);
-  return normalized.length >= 12 && normalizeComparisonEvidence(source).includes(normalized);
+  return typeof window.verifyDocumentComparisonQuote === 'function' &&
+    window.verifyDocumentComparisonQuote(quote, source);
 }
 async function compareSelectedDocuments() {
   if (selectedComparisonIds.size !== 2) {
