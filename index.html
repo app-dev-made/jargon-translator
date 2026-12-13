@@ -2653,24 +2653,12 @@ function validateAnalysisResult(value, sourceText = "") {
       throw new Error('The AI result contains an invalid ' + field + ' section.');
     }
   }
-  const normalizeEvidence = text => String(text || '').replace(/\[PAGE\s+\d+\]\s*/gi, ' ')
-    .replace(/\s+/g, ' ').trim().toLocaleLowerCase();
-  const normalizedSource = normalizeEvidence(sourceText);
   const pageChunks = [...String(sourceText || '').matchAll(/\[PAGE\s+(\d+)\]\s*([\s\S]*?)(?=\[PAGE\s+\d+\]|$)/gi)];
   const sourcePages = new Map(pageChunks.map(match => [Number(match[1]), match[2]]));
   const pageCount = sourcePages.size ? Math.max(...sourcePages.keys()) : 0;
-  const verifyQuote = (quote, pageNumber) => {
-    const normalizedQuote = normalizeEvidence(quote);
-    if (!normalizedQuote || normalizedQuote.length < 12) return false;
-    if (sourceText) {
-      if (sourcePages.size && Number.isInteger(pageNumber) && pageNumber > 0) {
-        const citedPage = sourcePages.get(pageNumber);
-        return typeof citedPage === 'string' && normalizeEvidence(citedPage).includes(normalizedQuote);
-      }
-      return normalizedSource.includes(normalizedQuote);
-    }
-    return false;
-  };
+  const verifyQuote = (quote, pageNumber) => typeof window.verifyDocumentSourceQuote === 'function'
+    ? window.verifyDocumentSourceQuote(quote, sourceText, pageNumber)
+    : false;
   const keyFindings = value.keyFindings.map(item => ({
     ...item,
     evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
