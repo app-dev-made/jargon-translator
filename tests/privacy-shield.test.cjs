@@ -1111,6 +1111,13 @@ test("PDF extraction refuses image pages when OCR returns no readable content", 
   assert.match(html, /Some PDF pages could not be read/);
 });
 
+test("PDF evidence references map to actual page numbers even when earlier pages are blank", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /new Map\(pageChunks\.map\(match => \[Number\(match\[1\]\), match\[2\]\]\)\)/);
+  assert.match(html, /sourcePages\.get\(pageNumber\)/);
+  assert.match(html, /sourcePages\.has\(item\.pageNumber\)/);
+});
+
 test("analysis validation verifies exact source quotations and preserves uncertainty labels", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /evidenceVerified: sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\) : item\.evidenceVerified === true/);
