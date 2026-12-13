@@ -328,6 +328,30 @@ test("editing nearby text does not reset an unchecked suggestion", () => {
   assert.equal(currentAlex.selected, false);
 });
 
+test("unchecked duplicate remains exempt after an earlier identical occurrence is redacted", () => {
+  const original = "My name is Alex Rivera. Alex Rivera will attend the meeting.";
+  const detected = scan(original).filter(item => item.type === "person" && item.value === "Alex Rivera");
+  assert.equal(detected.length, 2);
+  detected[0].selected = true;
+  detected[1].selected = false;
+  const reviewed = redact(original, detected);
+  assert.match(reviewed, /\[NAME_1\]/);
+  assert.match(reviewed, /Alex Rivera will attend/);
+  assert.equal(getResidualMatches(reviewed, detected).length, 0);
+});
+
+test("editing the preview preserves unchecked duplicate selection after earlier redaction", () => {
+  const original = "My name is Alex Rivera. Alex Rivera will attend.";
+  const detected = scan(original).filter(item => item.type === "person" && item.value === "Alex Rivera");
+  detected[0].selected = true;
+  detected[1].selected = false;
+  const reviewed = redact(original, detected) + " next week";
+  const rescanned = scan(reviewed);
+  preserveUncheckedSelections(rescanned, detected);
+  const remaining = rescanned.find(item => item.value === "Alex Rivera");
+  assert.equal(remaining.selected, false);
+});
+
 test("unchecked occurrence remains exempt when a nearby selected email is redacted", () => {
   const original = "Alex Rivera emailed jane@example.com about the meeting tomorrow.";
   const detected = scan(original);
