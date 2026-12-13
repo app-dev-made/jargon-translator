@@ -803,8 +803,7 @@ body.dark-mode {
     <div class="settings-row" style="border-top: 1px solid #333; padding-top: 15px; margin-top: 10px;">
     <p style="font-size: 0.75rem; color: #888; line-height: 1.3; margin: 0;">
         <i class="fas fa-user-shield" style="margin-right: 5px;"></i>
-        <strong>Privacy Disclosure:</strong> Text submitted for translation is processed by Google Gemini. 
-        On our free version, this data may be used by the provider to improve AI services. 
+        <strong>Privacy Disclosure:</strong> Only the reviewed text you approve is sent to Google Gemini for analysis. If you choose Send to Gemini for handwriting recognition, the image itself is sent first; later text redaction does not remove information from that image. 
         <a href="/jargon-translator/privacy.html" style="color: #6c63ff; text-decoration: none;">View Full Privacy Policy</a>
       </p>
     </div>
@@ -812,7 +811,7 @@ body.dark-mode {
       <p style="font-size:0.72rem;color:var(--text-muted);line-height:1.6;text-align:center;width:100%;">
         <strong>Not legal advice.</strong> Results are AI-generated for educational purposes only.<br/>
         Always consult a licensed attorney for legal decisions.<br/>
-        Anything you scan or paste is sent to Google AI to be explained. Do not include Social Security numbers, passwords, or bank, medical, or immigration details.
+        Review the full text before sending. Detection can miss personal information. If you send an image to Gemini for handwriting recognition, the image is shared before text redaction.
       </p>
     </div>
   </div>
@@ -1275,6 +1274,9 @@ const PRIVACY_SHIELD_I18N = {
   "Send to Gemini": ["Gemini को भेजें","发送给 Gemini","Geminiకి పంపండి","Gemini로 보내기","Enviar a Gemini","Gemini に送信"],
   "Use local OCR": ["स्थानीय OCR इस्तेमाल करें","使用本地 OCR","స్థానిక OCR ఉపయోగించండి","로컬 OCR 사용","Usar OCR local","ローカル OCR を使用"],
 
+  "Only the reviewed text you approve is sent to Google Gemini for analysis. If you choose Send to Gemini for handwriting recognition, the image itself is sent first; later text redaction does not remove information from that image.": ["विश्लेषण के लिए केवल वही टेक्स्ट Google Gemini को भेजा जाता है जिसे आप मंज़ूरी देते हैं। यदि आप हस्तलेखन पहचान के लिए Send to Gemini चुनते हैं, तो तस्वीर पहले भेजी जाती है; बाद में टेक्स्ट छिपाने से तस्वीर की जानकारी नहीं हटती।","只有您批准的已审核文本才会发送给 Google Gemini 进行分析。如果您选择 Send to Gemini 进行手写识别，图片本身会先被发送；之后对文本进行脱敏也不会删除图片中的信息。","మీరు ఆమోదించిన సమీక్షించిన వచనం మాత్రమే విశ్లేషణ కోసం Google Geminiకి పంపబడుతుంది. చేతిరాత గుర్తింపుకు Send to Gemini ఎంచుకుంటే, చిత్రం ముందుగా పంపబడుతుంది; తర్వాత వచనాన్ని దాచడం వల్ల చిత్రంలోని సమాచారం తొలగించబడదు.","승인한 검토 텍스트만 분석을 위해 Google Gemini로 전송됩니다. 손글씨 인식을 위해 Send to Gemini를 선택하면 이미지 자체가 먼저 전송되며, 나중에 텍스트를 가려도 이미지의 정보는 제거되지 않습니다.","Solo se envía a Google Gemini el texto revisado que apruebas. Si eliges Send to Gemini para reconocer escritura, primero se envía la imagen; ocultar el texto después no elimina la información de esa imagen.","承認した確認済みテキストのみが分析のため Google Gemini に送信されます。手書き認識で Send to Gemini を選ぶと、画像自体が先に送信されます。その後テキストを伏せ字にしても、画像内の情報は削除されません。"],
+  "Review the full text before sending. Detection can miss personal information. If you send an image to Gemini for handwriting recognition, the image is shared before text redaction.": ["भेजने से पहले पूरा टेक्स्ट जाँचें। पहचान प्रणाली व्यक्तिगत जानकारी छोड़ सकती है। यदि आप हस्तलेखन पहचान के लिए तस्वीर Gemini को भेजते हैं, तो टेक्स्ट छिपाने से पहले तस्वीर साझा होती है।","发送前请检查完整文本。检测可能遗漏个人信息。如果您将图片发送给 Gemini 进行手写识别，图片会在文本脱敏之前共享。","పంపే ముందు పూర్తి వచనాన్ని పరిశీలించండి. గుర్తింపు వ్యక్తిగత సమాచారాన్ని మిస్ కావచ్చు. చేతిరాత గుర్తింపుకు చిత్రాన్ని Geminiకి పంపితే, వచనాన్ని దాచే ముందే చిత్రం పంచబడుతుంది.","보내기 전에 전체 텍스트를 확인하세요. 감지 기능은 개인 정보를 놓칠 수 있습니다. 손글씨 인식을 위해 이미지를 Gemini에 보내면 텍스트를 가리기 전에 이미지가 공유됩니다.","Revisa todo el texto antes de enviarlo. La detección puede omitir información personal. Si envías una imagen a Gemini para reconocer escritura, se comparte antes de ocultar el texto.","送信前に全文を確認してください。検出機能は個人情報を見落とすことがあります。手書き認識のために画像を Gemini に送信すると、テキストを伏せ字にする前に画像が共有されます。"],
+
 };
 
 const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, or text files", "PDF limit: 20 pages.",
@@ -1548,7 +1550,7 @@ const EE_CORE = {
   wipeSensitiveData() {
     this.info('PRIVACY', 'User initiated sensitive data wipe');
     try {
-      const wipeKeys = ['jl_api_key','jl_history','jl_demo_mode','history-toggle','jl_bookmarks','simple-word-mode','image-auto-enhance','haptic-feedback','app-theme','ee_lang'];
+      const wipeKeys = ['jl_api_key','jl_history','jl_comparisons','jl_demo_mode','history-toggle','jl_bookmarks','simple-word-mode','image-auto-enhance','haptic-feedback','app-theme','ee_lang'];
       wipeKeys.forEach(k => localStorage.removeItem(k));
       Object.keys(localStorage).filter(k => k.startsWith('ee_i18n_v2_')).forEach(k => localStorage.removeItem(k));
       Object.keys(sessionStorage).filter(k => k.startsWith('ee_')).forEach(k => sessionStorage.removeItem(k));
@@ -1560,8 +1562,11 @@ const EE_CORE = {
       if (pt) pt.value = '';
       const resultScreen = document.getElementById('screen-result');
       if (resultScreen) resultScreen.replaceChildren();
+      selectedComparisonIds.clear();
       const historyList = document.getElementById('history-list');
       if (historyList) historyList.replaceChildren();
+      const savedComparisons = document.getElementById('saved-comparisons');
+      if (savedComparisons) savedComparisons.replaceChildren();
       const logViewer = document.getElementById('log-viewer');
       if (logViewer) logViewer.replaceChildren();
       const draftText = document.getElementById('draft-text');
