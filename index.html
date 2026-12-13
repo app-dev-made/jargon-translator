@@ -2667,7 +2667,8 @@ function validateAnalysisResult(value, sourceText = "") {
   const importantNumbers = value.importantNumbers.map(item => ({
     ...item,
     evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
-    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount ? item.pageNumber : null
+    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 &&
+      item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) ? item.pageNumber : null
   }));
   return {
     ...value,
