@@ -2899,7 +2899,7 @@ function renderResult(r) {
   }
   stopReadAloud();
   EE_CORE.info('RENDER', 'Rendering results to UI');
-  const evidenceItems = [...(r.keyFindings || []), ...(r.importantNumbers || [])];
+  const evidenceItems = [...(r.parties || []), ...(r.keyFindings || []), ...(r.importantNumbers || [])];
   const verifiedEvidence = evidenceItems.filter(item => item.evidenceVerified).length;
   const evidencePercent = evidenceItems.length ? Math.round(verifiedEvidence / evidenceItems.length * 100) : 0;
   const evidenceColor = evidencePercent >= 90 ? '#27834a' : evidencePercent >= 60 ? '#c58a16' : '#b42318';
