@@ -82,7 +82,7 @@
     "text": "Description | Amount\nService charge | $40.00\nTax | $4.00\nTotal due | $44.00\nPayment due by April 10, 2027.",
     "expectedQuotes": [
       "Service charge | $40.00",
-      "Tax | $4.00",
+      "Service charge | $40.00\nTax | $4.00\nTotal due | $44.00",
       "Total due | $44.00",
       "Payment due by April 10, 2027."
     ]
