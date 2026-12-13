@@ -37,12 +37,23 @@
     dob: "Date of birth", account: "Account or routing number", id: "Identification number", location: "City, state, or country", custom: "Custom phrase"
   };
 
-  function verifyComparisonQuote(quote, source) {
-    const normalize = value => String(value || "")
+  function normalizeEvidenceText(value) {
+    return String(value || "")
       .replace(/\[PAGE\s+\d+\]\s*/gi, " ")
       .replace(/\s+/g, " ").trim().toLocaleLowerCase();
-    const normalizedQuote = normalize(quote);
-    return normalizedQuote.length >= 12 && normalize(source).includes(normalizedQuote);
+  }
+  function verifySourceQuote(quote, sourceText, pageNumber) {
+    const normalizedQuote = normalizeEvidenceText(quote);
+    if (normalizedQuote.length < 12 || !String(sourceText || "").trim()) return false;
+    const chunks = [...String(sourceText).matchAll(/\[PAGE\s+(\d+)\]\s*([\s\S]*?)(?=\[PAGE\s+\d+\]|$)/gi)];
+    if (chunks.length && Number.isInteger(pageNumber) && pageNumber > 0) {
+      const page = chunks.find(match => Number(match[1]) === pageNumber);
+      return !!page && normalizeEvidenceText(page[2]).includes(normalizedQuote);
+    }
+    return normalizeEvidenceText(sourceText).includes(normalizedQuote);
+  }
+  function verifyComparisonQuote(quote, source) {
+    return verifySourceQuote(quote, source, null);
   }
 
   function mergePrivacyPdfOcrText(selectableText, ocrText) {
@@ -537,7 +548,7 @@
 
   // Expose the remaining pure helpers only to the explicit test harness.
   if (window.__PRIVACY_SHIELD_TEST__ === true) {
-    window.__privacyShieldTest = { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText, verifyComparisonQuote };
+    window.__privacyShieldTest = { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText, verifyComparisonQuote, verifySourceQuote };
   }
 
   function replaceWholePhrase(text, phrase, replacement) {
@@ -876,6 +887,7 @@
     return scan(maskConfirmedFalsePositives(text, confirmedFalsePositives)).length > 0;
   };
   window.verifyDocumentComparisonQuote = verifyComparisonQuote;
+  window.verifyDocumentSourceQuote = verifySourceQuote;
   window.beginPrivacyFileReview = function (text, label) {
     const cleaned = String(text || "").trim();
     if (countWords(cleaned) < 5) {
