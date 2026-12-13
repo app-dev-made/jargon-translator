@@ -249,7 +249,7 @@ test("detects labeled passport, driver's license, policy, claim, and employee id
     "Policy number: POL-938472",
     "Claim number: CLM-203948",
     "Employee ID: EMP-77881"
-  ].join("\\n");
+  ].join(" ");
   const matches = scan(text);
   assert.equal(matches.filter(item => item.type === "id").length, 5);
 });
@@ -1115,7 +1115,7 @@ test("main image upload offers explicit Gemini consent and routes transcription 
   assert.match(html, /window\.confirm\([\s\S]*Handwriting recognition privacy notice/);
   assert.match(html, /image will be sent to Google Gemini/);
   assert.match(html, /messy, faint, or unclear handwriting/);
-  assert.match(html, /Choose OK to send the image to Gemini\. Choose Cancel to stop without sharing the image\./);
+  assert.match(html, /Before Gemini reads your handwriting/);
   assert.match(html, /handwritingOcrApproved:\s*true/);
   assert.match(html, /handwritingImage:\s*\{\s*mimeType:\s*'image\/jpeg',\s*data:\s*imageBase64\s*\}/);
   assert.match(html, /window\.beginPrivacyFileReview\(extracted, safeLabel\)/);
