@@ -249,3 +249,42 @@ body.dark-mode .privacy-send-reminder {
   line-height: 1.45;
   text-align: center;
 }
+
+
+/* Consistent, accessible Gemini handwriting consent on desktop and mobile. */
+.consent-overlay { z-index: 420; align-items: center; padding: 18px; }
+.consent-overlay[hidden] { display: none !important; }
+.consent-sheet {
+  width: min(100%, 560px);
+  max-height: min(90dvh, 760px);
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  box-shadow: 0 24px 80px rgba(0,0,0,.38);
+}
+.consent-intro { color: var(--text-muted); line-height: 1.5; margin: -4px 0 18px; }
+.consent-section {
+  padding: 15px 16px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.consent-section h3 { font-size: .96rem; margin-bottom: 7px; color: var(--text); }
+.consent-section p { color: var(--text); font-size: .93rem; line-height: 1.6; overflow-wrap: anywhere; }
+.consent-accuracy { border-left: 4px solid #c58a16; }
+.consent-reminder {
+  margin: 14px 0 18px;
+  color: var(--text-muted);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+.consent-actions { display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: -30px; padding: 12px 0 0; background: var(--bg2); }
+.consent-actions .btn { min-height: 46px; }
+@media (max-width: 600px) {
+  .consent-overlay { align-items: flex-end; padding: 0; }
+  .consent-sheet { width: 100%; max-height: min(88dvh, 760px); border-radius: 24px 24px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .consent-actions { flex-direction: column-reverse; bottom: -22px; }
+  .consent-actions .btn { width: 100%; }
+}
