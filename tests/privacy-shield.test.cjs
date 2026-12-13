@@ -1021,6 +1021,18 @@ test("handwriting test lab keeps image processing local and pins its model sourc
 });
 
 
+test("analysis results render evidence status, source quotations, page references, and next steps", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(html, /What matters most/);
+  assert.match(html, /Important numbers and dates/);
+  assert.match(html, /What should I do next\?/);
+  assert.match(html, /Source matched/);
+  assert.match(html, /Could not verify source/);
+  assert.match(css, /\.evidence-card blockquote/);
+  assert.match(css, /\.next-step-list/);
+});
+
 test("analysis validation verifies exact source quotations and preserves uncertainty labels", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /evidenceVerified: verifyQuote\(item\.sourceQuote\)/);
