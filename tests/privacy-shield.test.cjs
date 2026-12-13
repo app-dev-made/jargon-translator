@@ -1197,8 +1197,8 @@ test("analysis results render evidence status, source quotations, page reference
   assert.match(html, /What matters most/);
   assert.match(html, /Important numbers and dates/);
   assert.match(html, /What should I do next\?/);
-  assert.match(html, /Source matched/);
-  assert.match(html, /Could not verify source/);
+  assert.match(html, /Quote found in source/);
+  assert.match(html, /Quote not found in source/);
   assert.match(css, /\.evidence-card blockquote/);
   assert.match(css, /\.next-step-list/);
 });
