@@ -828,6 +828,9 @@
 
   let reviewOrigin = "paste";
   let pendingFileLabel = "";
+  window.hasPotentialPersonalInformation = function (text) {
+    return scan(String(text || "")).length > 0;
+  };
   window.beginPrivacyFileReview = function (text, label) {
     const cleaned = String(text || "").trim();
     if (countWords(cleaned) < 5) {
