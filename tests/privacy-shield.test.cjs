@@ -1021,6 +1021,16 @@ test("handwriting test lab keeps image processing local and pins its model sourc
 });
 
 
+test("analysis validation verifies exact source quotations and preserves uncertainty labels", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /evidenceVerified: verifyQuote\(item\.sourceQuote\)/);
+  assert.match(html, /certainty: \['explicit', 'interpretation', 'possible'\]/);
+  assert.match(html, /Every keyFinding and importantNumber must include an exact continuous sourceQuote/);
+  assert.match(html, /\[PAGE n\]/);
+  assert.match(html, /pages\.push\('\[PAGE '/);
+});
+
+
 test("Gemini handwriting consent uses a responsive accessible EasyEnglish dialog, not a browser alert", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
