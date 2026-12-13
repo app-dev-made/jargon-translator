@@ -2812,6 +2812,38 @@ function renderResult(r) {
   const el = document.getElementById('screen-result');
   el.innerHTML = `
     ${savedTranslationBanner(r)}
+    ${Array.isArray(r.redactionMap) && r.redactionMap.length ? `
+    <details class="redaction-key-panel fade-in">
+      <summary>🔐 ${escHtml(tx('Redaction key'))} (${r.redactionMap.length})</summary>
+      <p>${escHtml(tx('These labels replace personal information in the text sent for analysis.'))}</p>
+      <div class="redaction-key-row redaction-key-header"><span>${escHtml(tx("Redacted label"))}</span><span>${escHtml(tx("Type"))}</span><span>${escHtml(tx("Original text"))}</span></div>
+      <div class="redaction-key-list">
+        ${r.redactionMap.map(item => `
+          <div class="redaction-key-row">
+            <span class="redaction-key-placeholder">${escHtml(item.placeholder)}</span>
+            <span class="redaction-key-type">${escHtml(tx(item.typeLabel))}</span>
+            <strong>${escHtml(item.value)}</strong>
+          </div>`).join('')}
+      </div>
+      <small>${escHtml(tx('This key is saved only in your on-device history and is not sent to the AI.'))}</small>
+    </details>` : ''}
+    <div class="result-headline fade-in">
+      <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
+      <h2>${escHtml(r.headline)}</h2>
+      <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
+      <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:12px" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
+      ${r.documentType ? `<p class="document-type-label">${escHtml(tx("Document type"))}: <strong>${escHtml(r.documentType)}</strong></p>` : ''}
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label">
+          <span>🔎 ${escHtml(tx("Evidence verification"))}</span>
+          <span style="color:${evidenceColor};font-weight:700">${escHtml(evidenceLabel)}</span>
+        </div>
+        <div class="confidence-track">
+          <div class="confidence-fill" style="width:0%;background:${evidenceColor}" id="conf-fill"></div>
+        </div>
+      </div>
+    </div>
+
     ${r.keyFindings?.length ? `
     <section class="evidence-section fade-in">
       <div class="section-title">🧭 ${escHtml(tx("What matters most"))}</div>
@@ -2850,38 +2882,6 @@ function renderResult(r) {
         ${r.nextSteps.map(n => `<li><strong>${escHtml(n.action)}</strong><p>${escHtml(n.reason)}</p></li>`).join('')}
       </ol>
     </section>` : ''}
-    ${Array.isArray(r.redactionMap) && r.redactionMap.length ? `
-    <details class="redaction-key-panel fade-in">
-      <summary>🔐 ${escHtml(tx('Redaction key'))} (${r.redactionMap.length})</summary>
-      <p>${escHtml(tx('These labels replace personal information in the text sent for analysis.'))}</p>
-      <div class="redaction-key-row redaction-key-header"><span>${escHtml(tx("Redacted label"))}</span><span>${escHtml(tx("Type"))}</span><span>${escHtml(tx("Original text"))}</span></div>
-      <div class="redaction-key-list">
-        ${r.redactionMap.map(item => `
-          <div class="redaction-key-row">
-            <span class="redaction-key-placeholder">${escHtml(item.placeholder)}</span>
-            <span class="redaction-key-type">${escHtml(tx(item.typeLabel))}</span>
-            <strong>${escHtml(item.value)}</strong>
-          </div>`).join('')}
-      </div>
-      <small>${escHtml(tx('This key is saved only in your on-device history and is not sent to the AI.'))}</small>
-    </details>` : ''}
-    <div class="result-headline fade-in">
-      <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
-      <h2>${escHtml(r.headline)}</h2>
-      <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
-      <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:12px" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
-      ${r.documentType ? `<p class="document-type-label">${escHtml(tx("Document type"))}: <strong>${escHtml(r.documentType)}</strong></p>` : ''}
-      <div class="confidence-bar-wrap">
-        <div class="confidence-label">
-          <span>🔎 ${escHtml(tx("Evidence verification"))}</span>
-          <span style="color:${evidenceColor};font-weight:700">${escHtml(evidenceLabel)}</span>
-        </div>
-        <div class="confidence-track">
-          <div class="confidence-fill" style="width:0%;background:${evidenceColor}" id="conf-fill"></div>
-        </div>
-      </div>
-    </div>
-
     ${r.glossary?.length ? `
     <div class="fade-in">
       <div class="section-title">
