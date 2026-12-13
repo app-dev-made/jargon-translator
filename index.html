@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-19"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-20"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1227,6 +1227,8 @@ const PRIVACY_SHIELD_I18N = {
   "Search past documents": ["पिछले दस्तावेज़ खोजें","搜索以前的文档","గత పత్రాలను శోధించండి","이전 문서 검색","Buscar documentos anteriores","過去の文書を検索"],
   "No matching analyses.": ["कोई मेल खाने वाला विश्लेषण नहीं मिला।","没有找到匹配的分析。","సరిపోలే విశ్లేషణలు కనబడలేదు.","일치하는 분석이 없습니다.","No hay análisis coincidentes.","一致する分析がありません。"],
 
+  "Some PDF pages could not be read. Check the original or upload clearer images.": ["PDF के कुछ पृष्ठ पढ़े नहीं जा सके। मूल दस्तावेज़ जाँचें या अधिक स्पष्ट तस्वीरें अपलोड करें।","部分 PDF 页面无法读取。请检查原件或上传更清晰的图片。","కొన్ని PDF పేజీలను చదవలేకపోయాం. అసలైన పత్రాన్ని తనిఖీ చేయండి లేదా మరింత స్పష్టమైన చిత్రాలను అప్‌లోడ్ చేయండి.","일부 PDF 페이지를 읽을 수 없습니다. 원본을 확인하거나 더 선명한 이미지를 업로드하세요.","No se pudieron leer algunas páginas del PDF. Revisa el original o sube imágenes más claras.","PDF の一部ページを読み取れませんでした。原本を確認するか、より鮮明な画像をアップロードしてください。"],
+
 };
 
 const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, or text files", "PDF limit: 20 pages.",
@@ -2032,6 +2034,7 @@ async function extractPdfTextLocally(file) {
   let pdf = null;
   let ocrWorker = null;
   const pages = [];
+  const unreadableImagePages = [];
   let totalCharacters = 0;
   try {
     // Keep the loading task inside the cleanup scope: malformed PDFs can reject
@@ -2087,6 +2090,9 @@ async function extractPdfTextLocally(file) {
             canvas.height = 0;
           }
         }
+        if (pageHasImages && pageText.replace(/\s/g, '').length < 5) {
+          unreadableImagePages.push(pageNumber);
+        }
         if (pageText) {
           totalCharacters += pageText.length + 2;
           if (totalCharacters > MAX_PRIVACY_EXTRACTED_CHARS) {
@@ -2097,6 +2103,9 @@ async function extractPdfTextLocally(file) {
       } finally {
         try { page.cleanup(); } catch (_) {}
       }
+    }
+    if (unreadableImagePages.length) {
+      throw new Error('Some PDF pages could not be read. Check the original or upload clearer images.');
     }
     return pages.join('\n\n').trim();
   } finally {
