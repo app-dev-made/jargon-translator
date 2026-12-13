@@ -3417,7 +3417,8 @@ async function compareSelectedDocuments() {
     const changes = parsed.changes.filter(change => {
       if (!change || !['added','removed','changed'].includes(change.changeType) ||
           typeof change.topic !== 'string' || typeof change.whatChanged !== 'string' ||
-          typeof change.whyItMatters !== 'string') return false;
+          typeof change.whyItMatters !== 'string' ||
+          !['explicit','interpretation','possible'].includes(change.certainty)) return false;
       const oldQuote = String(change.olderWording || '');
       const newQuote = String(change.newerWording || '');
       if (change.changeType === 'added') return !oldQuote && verifiedComparisonQuote(newQuote, newer.documentContext);
@@ -3428,7 +3429,9 @@ async function compareSelectedDocuments() {
       id: Date.now(), olderId: older.id, newerId: newer.id,
       olderLabel: older.headline || older.label || tx('Older document'),
       newerLabel: newer.headline || newer.label || tx('Newer document'),
-      date: new Date().toISOString(), summary: parsed.summary.slice(0, 5000), changes
+      date: new Date().toISOString(),
+      summary: changes.length ? parsed.summary.slice(0, 5000) : tx('No meaningful changes could be verified.'),
+      changes
     };
     const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
     reports.unshift(report);
@@ -3456,6 +3459,7 @@ function renderComparisonReport(report) {
       <article class="evidence-card comparison-change">
         <div class="evidence-card-heading"><strong>${escHtml(change.topic)}</strong><span class="evidence-status">${escHtml(label(change.changeType))}</span></div>
         <p>${escHtml(change.whatChanged)}</p>
+        <small>${escHtml(tx(change.certainty === 'explicit' ? 'Stated in document' : change.certainty === 'interpretation' ? 'Plain-language interpretation' : 'Possible concern'))}</small>
         ${change.olderWording ? '<small>' + escHtml(tx('Older document')) + '</small><blockquote>' + escHtml(change.olderWording) + '</blockquote>' : ''}
         ${change.newerWording ? '<small>' + escHtml(tx('Newer document')) + '</small><blockquote>' + escHtml(change.newerWording) + '</blockquote>' : ''}
         <small><strong>${escHtml(tx('Why it may matter'))}:</strong> ${escHtml(change.whyItMatters)}</small>
