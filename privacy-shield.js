@@ -34,7 +34,7 @@
   const types = {
     email: "Email address", phone: "Phone number", ssn: "Social Security number",
     payment: "Payment card number", person: "Person name", address: "Street address",
-    dob: "Date of birth", account: "Account or routing number", location: "City, state, or country", custom: "Custom phrase"
+    dob: "Date of birth", account: "Account or routing number", id: "Identification number", location: "City, state, or country", custom: "Custom phrase"
   };
 
   function mergePrivacyPdfOcrText(selectableText, ocrText) {
@@ -140,6 +140,9 @@
       ["location", /\b(?:moved|move|moving|relocated|travel(?:ed|ling)?)\s+from\s+(?:the\s+)?(?:San\s+Jose|San\s+Francisco|Los\s+Angeles|New\s+York(?:\s+City)?|Chicago|Houston|Phoenix|Philadelphia|San\s+Diego|Dallas|Austin|San\s+Antonio|San\s+Mateo|Oakland|Seattle|Portland|Boston|Miami|Atlanta|Denver|Las\s+Vegas|Washington(?:,\s*D\.?C\.?)?|London|Paris|Tokyo|Beijing|Shanghai|Hong\s+Kong|Mumbai|Delhi|Bengaluru|Hyderabad|Singapore|Toronto|Vancouver|Montreal|Sydney|Melbourne|Auckland|Dublin|Berlin|Rome|Madrid|Barcelona|Amsterdam|Seoul|Mexico\s+City|Dubai|Cairo|Johannesburg|California|Texas|New\s+York|Florida|Illinois|Washington|Oregon|Arizona|Nevada|Colorado|Massachusetts|Georgia|Alaska|Hawaii|United\s+States|United\s+Kingdom|Canada|Mexico|India|China|Japan|South\s+Korea|Australia|New\s+Zealand|France|Germany|Italy|Spain|Ireland|Singapore|Brazil|South\s+Africa)\s+to\s+(?:the\s+)?(San\s+Jose|San\s+Francisco|Los\s+Angeles|New\s+York(?:\s+City)?|Chicago|Houston|Phoenix|Philadelphia|San\s+Diego|Dallas|Austin|San\s+Antonio|San\s+Mateo|Oakland|Seattle|Portland|Boston|Miami|Atlanta|Denver|Las\s+Vegas|Washington(?:,\s*D\.?C\.?)?|London|Paris|Tokyo|Beijing|Shanghai|Hong\s+Kong|Mumbai|Delhi|Bengaluru|Hyderabad|Singapore|Toronto|Vancouver|Montreal|Sydney|Melbourne|Auckland|Dublin|Berlin|Rome|Madrid|Barcelona|Amsterdam|Seoul|Mexico\s+City|Dubai|Cairo|Johannesburg|California|Texas|New\s+York|Florida|Illinois|Washington|Oregon|Arizona|Nevada|Colorado|Massachusetts|Georgia|Alaska|Hawaii|United\s+States|United\s+Kingdom|Canada|Mexico|India|China|Japan|South\s+Korea|Australia|New\s+Zealand|France|Germany|Italy|Spain|Ireland|Singapore|Brazil|South\s+Africa)\b/gi],
       ["dob", /\b(?:DOB|Date of Birth|Birth Date)[ \t]*[:#-][ \t]*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})/gi],
       ["account", /\b(?:account number|account no\.?|routing number|member ID)\s*[:#-]?\s*([A-Z0-9][A-Z0-9-]{5,19})\b/gi],
+      ["id", /\b(?:passport(?: number)?|passport no\.?|driver'?s license(?: number| no\.?)?|state ID(?: number| no\.?)?|national ID(?: number| no\.?)?|government ID(?: number| no\.?)?|employee ID|customer ID|policy number|claim number)\s*[:#-]?\s*([A-Z0-9][A-Z0-9-]{4,19})\b/gi],
+      ["address", /\b(?:P\.?O\.?\s*Box|Post Office Box)\s*#?\s*\d{1,8}\b/gi],
+      ["dob", /\b(?:born on|date of birth|birth date)\s*[:#-]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})/gi],
       // Person-name detection is handled separately below. Never infer a name
       // merely because two adjacent words are capitalized.
 
@@ -355,7 +358,7 @@
   }
 
   function buildRedactionMap(items) {
-    const labels = { person: "Person name", email: "Email address", phone: "Phone number", address: "Street address", location: "City, state, or country", ssn: "Social Security number", payment: "Payment card number", dob: "Date of birth", account: "Account or routing number", custom: "Custom phrase" };
+    const labels = { person: "Person name", email: "Email address", phone: "Phone number", address: "Street address", location: "City, state, or country", ssn: "Social Security number", payment: "Payment card number", dob: "Date of birth", account: "Account or routing number", id: "Identification number", custom: "Custom phrase" };
     const result = [];
     (items || []).filter(item => item && item.selected !== false && item.placeholder && item.value).forEach(item => {
       if (!result.some(entry => entry.placeholder === item.placeholder)) {
