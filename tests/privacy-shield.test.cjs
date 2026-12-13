@@ -1238,7 +1238,8 @@ test("Gemini handwriting consent uses a responsive accessible EasyEnglish dialog
   assert.match(css, /\.consent-overlay\[hidden\]/);
   assert.match(css, /@media \(max-width: 600px\)[\s\S]*\.consent-actions/);
   assert.match(html, /"Before Gemini reads your handwriting": \[/);
-  assert.match(html, /"Send to Gemini": \[/);\n  assert.match(html, /"Use local OCR": \[/);
+  assert.match(html, /"Send to Gemini": \[/);
+  assert.match(html, /"Use local OCR": [/);
   assert.doesNotMatch(html, /window\.confirm\([\s\S]*Handwriting recognition privacy notice/);
 });
 
