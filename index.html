@@ -2552,7 +2552,7 @@ async function runAnalysis(input) {
     if (input.privacyShield && input.type === 'text') {
       // Privacy Shield requests use the backend's server-side Gemini key.
       // A personal key stored in the browser is not required.
-      result = await window.callGeminiText(input.text, apiKey);
+      result = await window.callGeminiText(input.text, input.privacyApprovedFalsePositives || []);
     } else if (apiKey && input.type === 'text') {
       result = await callGeminiText(input.text, apiKey);
     } else if (apiKey && input.type === 'image') {
@@ -2589,7 +2589,7 @@ async function runAnalysis(input) {
   document.getElementById('processing-percent').textContent = '100%';
   await delay(400);
 
-  currentAnalysis = { ...result, label: input.label, date: new Date().toISOString(), elapsed, lang: result.lang || getLang(), redactionMap: Array.isArray(input.redactionMap) ? input.redactionMap : [], documentContext: input.privacyShield && typeof input.text === 'string' && input.text.length <= 85000 ? input.text : '', followUpQuestions: [] };
+  currentAnalysis = { ...result, label: input.label, date: new Date().toISOString(), elapsed, lang: result.lang || getLang(), redactionMap: Array.isArray(input.redactionMap) ? input.redactionMap : [], privacyApprovedFalsePositives: Array.isArray(input.privacyApprovedFalsePositives) ? input.privacyApprovedFalsePositives.slice(0,30) : [], documentContext: input.privacyShield && typeof input.text === 'string' && input.text.length <= 85000 ? input.text : '', followUpQuestions: [] };
   if (localStorage.getItem('history-toggle') !== 'false') saveToHistory(currentAnalysis);
 
   renderResult(currentAnalysis);
@@ -3046,7 +3046,7 @@ function renderResult(r) {
 async function askDocumentQuestion() {
   if (!currentAnalysis || !currentAnalysis.documentContext) return;
   if (typeof window.hasPotentialPersonalInformation === 'function' &&
-      window.hasPotentialPersonalInformation(currentAnalysis.documentContext)) {
+      window.hasPotentialPersonalInformation(currentAnalysis.documentContext, currentAnalysis.privacyApprovedFalsePositives || [])) {
     showToast(tx('Potential personal information remains in the reviewed text. Redact it before asking a follow-up question.'), 6500);
     return;
   }
@@ -3062,7 +3062,8 @@ async function askDocumentQuestion() {
       body: JSON.stringify({
         documentQuestion: true, privacyShieldApproved: true,
         language: LANGUAGES[getLang()]?.name || 'English',
-        question, documentText: currentAnalysis.documentContext
+        question, documentText: currentAnalysis.documentContext,
+        confirmedFalsePositives: currentAnalysis.privacyApprovedFalsePositives || []
       }), cache: 'no-store'
     });
     if (!response.ok) throw new Error('API ' + response.status);
@@ -3383,7 +3384,7 @@ async function compareSelectedDocuments() {
   }
   const [older, newer] = selected.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   if (typeof window.hasPotentialPersonalInformation === 'function' &&
-      (window.hasPotentialPersonalInformation(older.documentContext) || window.hasPotentialPersonalInformation(newer.documentContext))) {
+      (window.hasPotentialPersonalInformation(older.documentContext, older.privacyApprovedFalsePositives || []) || window.hasPotentialPersonalInformation(newer.documentContext, newer.privacyApprovedFalsePositives || []))) {
     showToast(tx('Potential personal information remains in one of these documents. Redact it before comparing.'), 6500);
     return;
   }
@@ -3398,7 +3399,9 @@ async function compareSelectedDocuments() {
         documentComparison: true, privacyShieldApproved: true,
         language: LANGUAGES[getLang()]?.name || 'English',
         olderDocumentText: older.documentContext,
-        newerDocumentText: newer.documentContext
+        newerDocumentText: newer.documentContext,
+        olderConfirmedFalsePositives: older.privacyApprovedFalsePositives || [],
+        newerConfirmedFalsePositives: newer.privacyApprovedFalsePositives || []
       }), cache: 'no-store'
     });
     if (!response.ok) throw new Error('API ' + response.status);
