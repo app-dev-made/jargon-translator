@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-20"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-21"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1212,7 +1212,7 @@ const PRIVACY_SHIELD_I18N = {
   "Identification number": ["पहचान संख्या","身份证号码","గుర్తింపు సంఖ్య","신분증 번호","Número de identificación","身分証明番号"],
 
   "Ask a question about this document": ["इस दस्तावेज़ के बारे में प्रश्न पूछें","询问有关此文档的问题","ఈ పత్రం గురించి ప్రశ్న అడగండి","이 문서에 대해 질문하기","Haz una pregunta sobre este documento","この文書について質問する"],
-  "Each question sends the reviewed text shown here to Google Gemini again. Only the redacted version is retained for follow-up. Unchecked information may still be included.": ["हर प्रश्न के साथ यहाँ दिखाया गया समीक्षा किया हुआ टेक्स्ट फिर से Google Gemini को भेजा जाएगा। आगे के प्रश्नों के लिए केवल छिपाई गई जानकारी वाला संस्करण रखा जाता है। बिना चेक की गई जानकारी शामिल हो सकती है।","每个问题都会再次将此处显示的已审核文本发送给 Google Gemini。后续提问仅保留脱敏版本。未勾选的信息仍可能包含在内。","ప్రతి ప్రశ్నతో ఇక్కడ చూపిన సమీక్షించిన వచనం మళ్లీ Google Geminiకి పంపబడుతుంది. తదుపరి ప్రశ్నల కోసం రెడాక్ట్ చేసిన సంస్కరణ మాత్రమే నిల్వ ఉంటుంది. ఎంపిక చేయని సమాచారం కూడా ఉండవచ్చు.","질문할 때마다 여기에 표시된 검토된 텍스트가 Google Gemini로 다시 전송됩니다. 후속 질문에는 가린 버전만 보관됩니다. 체크 해제된 정보는 포함될 수 있습니다.","Cada pregunta vuelve a enviar a Google Gemini el texto revisado que se muestra aquí. Para las preguntas posteriores solo se conserva la versión con datos ocultos. La información sin marcar puede seguir incluida.","質問するたびに、ここに表示された確認済みテキストが Google Gemini に再送信されます。追加質問用に保持されるのは伏せ字処理済みの版のみです。チェックを外した情報は含まれる場合があります。"],
+  "If Save History is on, the reviewed text—including unchecked items—is stored on this device for follow-up in up to 10 recent analyses. Each question sends that text to Google Gemini again.": ["हर प्रश्न के साथ यहाँ दिखाया गया समीक्षा किया हुआ टेक्स्ट फिर से Google Gemini को भेजा जाएगा। आगे के प्रश्नों के लिए केवल छिपाई गई जानकारी वाला संस्करण रखा जाता है। बिना चेक की गई जानकारी शामिल हो सकती है।","每个问题都会再次将此处显示的已审核文本发送给 Google Gemini。后续提问仅保留脱敏版本。未勾选的信息仍可能包含在内。","ప్రతి ప్రశ్నతో ఇక్కడ చూపిన సమీక్షించిన వచనం మళ్లీ Google Geminiకి పంపబడుతుంది. తదుపరి ప్రశ్నల కోసం రెడాక్ట్ చేసిన సంస్కరణ మాత్రమే నిల్వ ఉంటుంది. ఎంపిక చేయని సమాచారం కూడా ఉండవచ్చు.","질문할 때마다 여기에 표시된 검토된 텍스트가 Google Gemini로 다시 전송됩니다. 후속 질문에는 가린 버전만 보관됩니다. 체크 해제된 정보는 포함될 수 있습니다.","Cada pregunta vuelve a enviar a Google Gemini el texto revisado que se muestra aquí. Para las preguntas posteriores solo se conserva la versión con datos ocultos. La información sin marcar puede seguir incluida.","質問するたびに、ここに表示された確認済みテキストが Google Gemini に再送信されます。追加質問用に保持されるのは伏せ字処理済みの版のみです。チェックを外した情報は含まれる場合があります。"],
   "Your question": ["आपका प्रश्न","您的问题","మీ ప్రశ్న","질문","Tu pregunta","質問"],
   "What happens if I cancel?": ["अगर मैं रद्द करूँ तो क्या होगा?","如果我取消会怎样？","నేను రద్దు చేస్తే ఏమవుతుంది?","취소하면 어떻게 되나요?","¿Qué pasa si cancelo?","キャンセルするとどうなりますか？"],
   "Ask about this document": ["इस दस्तावेज़ के बारे में पूछें","询问此文档","ఈ పత్రం గురించి అడగండి","이 문서에 대해 질문","Preguntar sobre este documento","この文書について質問"],
@@ -1228,6 +1228,8 @@ const PRIVACY_SHIELD_I18N = {
   "No matching analyses.": ["कोई मेल खाने वाला विश्लेषण नहीं मिला।","没有找到匹配的分析。","సరిపోలే విశ్లేషణలు కనబడలేదు.","일치하는 분석이 없습니다.","No hay análisis coincidentes.","一致する分析がありません。"],
 
   "Some PDF pages could not be read. Check the original or upload clearer images.": ["PDF के कुछ पृष्ठ पढ़े नहीं जा सके। मूल दस्तावेज़ जाँचें या अधिक स्पष्ट तस्वीरें अपलोड करें।","部分 PDF 页面无法读取。请检查原件或上传更清晰的图片。","కొన్ని PDF పేజీలను చదవలేకపోయాం. అసలైన పత్రాన్ని తనిఖీ చేయండి లేదా మరింత స్పష్టమైన చిత్రాలను అప్‌లోడ్ చేయండి.","일부 PDF 페이지를 읽을 수 없습니다. 원본을 확인하거나 더 선명한 이미지를 업로드하세요.","No se pudieron leer algunas páginas del PDF. Revisa el original o sube imágenes más claras.","PDF の一部ページを読み取れませんでした。原本を確認するか、より鮮明な画像をアップロードしてください。"],
+
+  "If Save History is on, the reviewed text—including unchecked items—is stored on this device for follow-up in up to 10 recent analyses. Each question sends that text to Google Gemini again.": ["यदि Save History चालू है, तो समीक्षा किया गया टेक्स्ट—बिना चेक किए गए आइटम सहित—10 हालिया विश्लेषणों तक इस डिवाइस पर आगे के प्रश्नों के लिए संग्रहीत रहता है। हर प्रश्न के साथ यह टेक्स्ट फिर से Google Gemini को भेजा जाता है।","如果开启了“保存历史记录”，已审核文本（包括未勾选的项目）会保存在此设备上，供最近 10 次分析的后续提问使用。每个问题都会再次将该文本发送给 Google Gemini。","Save History ఆన్‌లో ఉంటే, ఎంపిక చేయని అంశాలతో సహా సమీక్షించిన వచనం, ఇటీవలి 10 విశ్లేషణల వరకు ఈ పరికరంలో తదుపరి ప్రశ్నల కోసం నిల్వ చేయబడుతుంది. ప్రతి ప్రశ్నతో ఆ వచనం మళ్లీ Google Geminiకి పంపబడుతుంది.","기록 저장이 켜져 있으면 체크 해제된 항목을 포함한 검토된 텍스트가 최근 10개 분석의 후속 질문을 위해 이 기기에 저장됩니다. 질문할 때마다 해당 텍스트가 Google Gemini로 다시 전송됩니다.","Si Guardar historial está activado, el texto revisado —incluidos los elementos sin marcar— se guarda en este dispositivo para preguntas posteriores de hasta 10 análisis recientes. Cada pregunta vuelve a enviar ese texto a Google Gemini.","履歴保存がオンの場合、チェックを外した項目を含む確認済みテキストは、直近 10 件の分析について追加質問用にこの端末へ保存されます。質問するたびに、そのテキストが Google Gemini に再送信されます。"],
 
 };
 
@@ -2601,14 +2603,16 @@ function validateAnalysisResult(value, sourceText = "") {
   const normalizeEvidence = text => String(text || '').replace(/\[PAGE\s+\d+\]\s*/gi, ' ')
     .replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
   const normalizedSource = normalizeEvidence(sourceText);
-  const sourcePages = String(sourceText || '').split(/(?=\[PAGE\s+\d+\])/gi).filter(Boolean);
-  const pageCount = sourcePages.length;
+  const pageChunks = [...String(sourceText || '').matchAll(/\[PAGE\s+(\d+)\]\s*([\s\S]*?)(?=\[PAGE\s+\d+\]|$)/gi)];
+  const sourcePages = new Map(pageChunks.map(match => [Number(match[1]), match[2]]));
+  const pageCount = sourcePages.size ? Math.max(...sourcePages.keys()) : 0;
   const verifyQuote = (quote, pageNumber) => {
     const normalizedQuote = normalizeEvidence(quote);
     if (!normalizedQuote || normalizedQuote.length < 12) return false;
     if (sourceText) {
-      if (pageCount > 0 && Number.isInteger(pageNumber) && pageNumber > 0 && pageNumber <= pageCount) {
-        return normalizeEvidence(sourcePages[pageNumber - 1]).includes(normalizedQuote);
+      if (sourcePages.size && Number.isInteger(pageNumber) && pageNumber > 0) {
+        const citedPage = sourcePages.get(pageNumber);
+        return typeof citedPage === 'string' && normalizeEvidence(citedPage).includes(normalizedQuote);
       }
       return normalizedSource.includes(normalizedQuote);
     }
@@ -2617,7 +2621,7 @@ function validateAnalysisResult(value, sourceText = "") {
   const keyFindings = value.keyFindings.map(item => ({
     ...item,
     evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
-    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount ? item.pageNumber : null,
+    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) ? item.pageNumber : null,
     certainty: ['explicit', 'interpretation', 'possible'].includes(item.certainty) ? item.certainty : 'possible'
   }));
   const importantNumbers = value.importantNumbers.map(item => ({
@@ -2919,7 +2923,7 @@ function renderResult(r) {
         ${r.nextSteps.map(n => `<li><strong>${escHtml(n.action)}</strong><p>${escHtml(n.reason)}</p></li>`).join('')}
       </ol>
     </section>` : ''}
-    ${r.documentContext ? '<section class="followup-section fade-in"><div class="section-title">💬 ' + escHtml(tx("Ask a question about this document")) + '</div><p class="followup-disclosure">' + escHtml(tx("Each question sends the reviewed text shown here to Google Gemini again. Only the redacted version is retained for follow-up. Unchecked information may still be included.")) + '</p><label class="sr-only" for="document-question">' + escHtml(tx("Your question")) + '</label><textarea id="document-question" class="paste-textarea" rows="3" maxlength="2000" placeholder="' + escHtml(tx("What happens if I cancel?")) + '"></textarea><button type="button" class="action-btn action-primary" id="ask-document-question" onclick="askDocumentQuestion()">' + escHtml(tx("Ask about this document")) + '</button><div id="followup-answer-list">' + (r.followUpQuestions || []).map(item => '<article class="followup-answer"><strong>' + escHtml(item.question) + '</strong><p>' + escHtml(item.answer) + '</p>' + (item.sourceQuotes || []).map(quote => '<blockquote>' + escHtml(quote) + '</blockquote>').join('') + (!(item.sourceQuotes || []).length ? '<small>' + escHtml(tx("No supporting quotation could be verified in the reviewed text.")) + '</small>' : '') + '</article>').join('') + '</div></section>' : ''}
+    ${r.documentContext ? '<section class="followup-section fade-in"><div class="section-title">💬 ' + escHtml(tx("Ask a question about this document")) + '</div><p class="followup-disclosure">' + escHtml(tx("If Save History is on, the reviewed text—including unchecked items—is stored on this device for follow-up in up to 10 recent analyses. Each question sends that text to Google Gemini again.")) + '</p><label class="sr-only" for="document-question">' + escHtml(tx("Your question")) + '</label><textarea id="document-question" class="paste-textarea" rows="3" maxlength="2000" placeholder="' + escHtml(tx("What happens if I cancel?")) + '"></textarea><button type="button" class="action-btn action-primary" id="ask-document-question" onclick="askDocumentQuestion()">' + escHtml(tx("Ask about this document")) + '</button><div id="followup-answer-list">' + (r.followUpQuestions || []).map(item => '<article class="followup-answer"><strong>' + escHtml(item.question) + '</strong><p>' + escHtml(item.answer) + '</p>' + (item.sourceQuotes || []).map(quote => '<blockquote>' + escHtml(quote) + '</blockquote>').join('') + (!(item.sourceQuotes || []).length ? '<small>' + escHtml(tx("No supporting quotation could be verified in the reviewed text.")) + '</small>' : '') + '</article>').join('') + '</div></section>' : ''}
     ${r.glossary?.length ? `
     <div class="fade-in">
       <div class="section-title">
