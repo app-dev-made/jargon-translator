@@ -3313,6 +3313,8 @@ function renderHistory() {
   if (!history.length) {
     const emptyMessage = allHistory.length ? tx('No matching analyses.') : tx('No analyses yet.');
     el.innerHTML = '<div class="history-empty">📭<br/><br/>' + escHtml(emptyMessage) + (allHistory.length ? '' : '<br/>' + escHtml(tx('Scan your first document to get started!'))) + '</div>';
+    updateHistoryComparisonControls();
+    renderSavedComparisons();
     applyI18n();
     return;
   }
