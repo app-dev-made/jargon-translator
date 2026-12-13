@@ -1163,7 +1163,7 @@ test("history supports local search across saved document titles and analysis su
 test("document follow-up blocks sending when the reviewed text still contains detected identifiers", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
-  assert.match(privacy, /window\.hasPotentialPersonalInformation = function \(text\)/);
+  assert.match(privacy, /window.hasPotentialPersonalInformation = function \(text, confirmedFalsePositives\)/);
   assert.match(html, /window\.hasPotentialPersonalInformation\(currentAnalysis\.documentContext\)/);
   assert.match(html, /Redact it before asking a follow-up question/);
 });
