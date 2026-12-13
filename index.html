@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-21"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-22"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -643,8 +643,22 @@ body.dark-mode {
   </div>
   <label class="sr-only" for="history-search">Search your history</label>
   <input id="history-search" class="history-search" type="search" placeholder="Search past documents" oninput="renderHistory()" autocomplete="off"/>
+  <div id="history-compare-controls" class="history-compare-controls" style="margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);">
+    <p id="history-compare-help" style="margin:0 0 8px;">Select two saved documents with available reviewed text to compare them.</p>
+    <button id="history-compare-button" class="btn btn-primary" type="button" onclick="compareSelectedDocuments()" disabled>Compare selected</button>
+  </div>
   <div id="history-list"></div>
+  <section id="saved-comparisons" aria-label="Saved comparisons"></section>
 </section>
+
+<div class="modal-overlay" id="document-comparison-modal" role="dialog" aria-modal="true" aria-labelledby="document-comparison-title" hidden>
+  <div class="modal-sheet" style="max-width:760px;max-height:85vh;overflow:auto;">
+    <div class="modal-handle"></div>
+    <h2 id="document-comparison-title" class="modal-title">Document comparison</h2>
+    <div id="document-comparison-content"></div>
+    <div class="modal-actions"><button class="btn btn-primary" type="button" onclick="closeComparisonReport()">Close</button></div>
+  </div>
+</div>
 
 <!-- ── PASTE MODAL ── -->
 <div class="modal-overlay" id="paste-modal" role="dialog" aria-modal="true" aria-label="Paste text" onclick="closePasteModal(event)">
@@ -828,6 +842,7 @@ body.dark-mode {
 // ═══════════════════════════════════════════════════════════
 let currentAnalysis = null;
 let deferredInstallPrompt = null;
+let selectedComparisonIds = new Set();
 
 // ═══════════════════════════════════════════════════════════
 // ── LANGUAGE MODES + READ ALOUD ──
@@ -1232,6 +1247,25 @@ const PRIVACY_SHIELD_I18N = {
   "If Save History is on, the reviewed text—including unchecked items—is stored on this device for follow-up in up to 10 recent analyses. Each question sends that text to Google Gemini again.": ["यदि Save History चालू है, तो समीक्षा किया गया टेक्स्ट—बिना चेक किए गए आइटम सहित—10 हालिया विश्लेषणों तक इस डिवाइस पर आगे के प्रश्नों के लिए संग्रहीत रहता है। हर प्रश्न के साथ यह टेक्स्ट फिर से Google Gemini को भेजा जाता है।","如果开启了“保存历史记录”，已审核文本（包括未勾选的项目）会保存在此设备上，供最近 10 次分析的后续提问使用。每个问题都会再次将该文本发送给 Google Gemini。","Save History ఆన్‌లో ఉంటే, ఎంపిక చేయని అంశాలతో సహా సమీక్షించిన వచనం, ఇటీవలి 10 విశ్లేషణల వరకు ఈ పరికరంలో తదుపరి ప్రశ్నల కోసం నిల్వ చేయబడుతుంది. ప్రతి ప్రశ్నతో ఆ వచనం మళ్లీ Google Geminiకి పంపబడుతుంది.","기록 저장이 켜져 있으면 체크 해제된 항목을 포함한 검토된 텍스트가 최근 10개 분석의 후속 질문을 위해 이 기기에 저장됩니다. 질문할 때마다 해당 텍스트가 Google Gemini로 다시 전송됩니다.","Si Guardar historial está activado, el texto revisado —incluidos los elementos sin marcar— se guarda en este dispositivo para preguntas posteriores de hasta 10 análisis recientes. Cada pregunta vuelve a enviar ese texto a Google Gemini.","履歴保存がオンの場合、チェックを外した項目を含む確認済みテキストは、直近 10 件の分析について追加質問用にこの端末へ保存されます。質問するたびに、そのテキストが Google Gemini に再送信されます。"],
 
   "Potential personal information remains in the reviewed text. Redact it before asking a follow-up question.": ["समीक्षा किए गए टेक्स्ट में संभावित व्यक्तिगत जानकारी बाकी है। आगे प्रश्न पूछने से पहले उसे छिपाएँ।","已审核文本中仍可能包含个人信息。请先进行脱敏，再提出后续问题。","సమీక్షించిన వచనంలో వ్యక్తిగత సమాచారం ఉండవచ్చు. తదుపరి ప్రశ్న అడగడానికి ముందు దాన్ని రెడాక్ట్ చేయండి.","검토된 텍스트에 개인 정보가 남아 있을 수 있습니다. 후속 질문을 하기 전에 가리세요.","El texto revisado aún puede contener información personal. Ocúltala antes de hacer otra pregunta.","確認済みテキストに個人情報が残っている可能性があります。追加質問の前に伏せ字にしてください。"],
+
+  "Select to compare": ["तुलना के लिए चुनें","选择以进行比较","పోల్చడానికి ఎంచుకోండి","비교할 항목 선택","Seleccionar para comparar","比較する項目を選択"],
+  "Select two saved documents with available reviewed text to compare them.": ["तुलना के लिए समीक्षा किया गया टेक्स्ट उपलब्ध वाले दो दस्तावेज़ चुनें।","选择两份有可用已审核文本的已保存文档进行比较。","సమీక్షించిన వచనం అందుబాటులో ఉన్న రెండు సేవ్ చేసిన పత్రాలను పోల్చడానికి ఎంచుకోండి.","검토된 텍스트가 저장된 문서 두 개를 선택해 비교하세요.","Selecciona dos documentos guardados con texto revisado disponible para compararlos.","確認済みテキストが保存されている文書を 2 つ選択して比較してください。"],
+  "Compare selected": ["चुने हुए दस्तावेज़ों की तुलना करें","比较所选文档","ఎంచుకున్న వాటిని పోల్చండి","선택 항목 비교","Comparar seleccionados","選択した文書を比較"],
+  "Only recent analyses with saved reviewed text can be compared.": ["केवल हाल के वे विश्लेषण तुलना किए जा सकते हैं जिनका समीक्षा किया गया टेक्स्ट सहेजा गया है।","只有保存了已审核文本的近期分析才能进行比较。","సమీక్షించిన వచనం సేవ్ చేసిన ఇటీవలి విశ్లేషణలను మాత్రమే పోల్చవచ్చు.","검토된 텍스트가 저장된 최근 분석만 비교할 수 있습니다.","Solo se pueden comparar análisis recientes cuyo texto revisado esté guardado.","確認済みテキストが保存されている最近の分析のみ比較できます。"],
+  "This will send the reviewed text of both documents to Google Gemini again. The texts are sent only after you confirm.": ["दोनों दस्तावेज़ों का समीक्षा किया गया टेक्स्ट फिर से Google Gemini को भेजा जाएगा। आपकी पुष्टि के बाद ही टेक्स्ट भेजे जाएँगे।","这会再次将两份文档的已审核文本发送给 Google Gemini。只有在您确认后才会发送。","రెండు పత్రాల సమీక్షించిన వచనం మళ్లీ Google Geminiకి పంపబడుతుంది. మీరు నిర్ధారించిన తర్వాతే పంపబడుతుంది.","두 문서의 검토된 텍스트가 Google Gemini로 다시 전송됩니다. 확인한 후에만 전송됩니다.","Esto volverá a enviar a Google Gemini el texto revisado de ambos documentos. Solo se enviará después de que confirmes.","両方の文書の確認済みテキストが Google Gemini に再送信されます。確認した後にのみ送信されます。"],
+  "Comparison": ["तुलना","比较","పోలిక","비교","Comparación","比較"],
+  "Document comparison": ["दस्तावेज़ों की तुलना","文档比较","పత్రాల పోలిక","문서 비교","Comparación de documentos","文書の比較"],
+  "Older document": ["पुराना दस्तावेज़","较早的文档","పాత పత్రం","이전 문서","Documento anterior","以前の文書"],
+  "Newer document": ["नया दस्तावेज़","较新的文档","కొత్త పత్రం","최신 문서","Documento más reciente","新しい文書"],
+  "Added": ["जोड़ा गया","新增","జోడించబడింది","추가됨","Añadido","追加"],
+  "Removed": ["हटाया गया","已删除","తొలగించబడింది","삭제됨","Eliminado","削除"],
+  "Changed": ["बदला गया","已更改","మార్చబడింది","변경됨","Cambiado","変更"],
+  "Why it may matter": ["यह क्यों महत्वपूर्ण हो सकता है","为什么这可能很重要","ఇది ఎందుకు ముఖ్యమై ఉండవచ్చు","중요할 수 있는 이유","Por qué puede importar","重要になる可能性がある理由"],
+  "No meaningful changes could be verified.": ["कोई महत्वपूर्ण बदलाव सत्यापित नहीं किया जा सका।","无法验证有意义的更改。","అర్థవంతమైన మార్పులను ధృవీకరించలేకపోయాం.","의미 있는 변경 사항을 확인할 수 없습니다.","No se pudieron verificar cambios significativos.","意味のある変更を確認できませんでした。"],
+  "Saved comparisons": ["सहेजी गई तुलनाएँ","已保存的比较","సేవ్ చేసిన పోలికలు","저장된 비교","Comparaciones guardadas","保存した比較"],
+  "Select exactly two documents.": ["ठीक दो दस्तावेज़ चुनें।","请准确选择两份文档。","ఖచ్చితంగా రెండు పత్రాలను ఎంచుకోండి.","문서 두 개를 정확히 선택하세요.","Selecciona exactamente dos documentos.","文書を 2 つ選択してください。"],
+  "Potential personal information remains in one of these documents. Redact it before comparing.": ["इन दस्तावेज़ों में संभावित व्यक्तिगत जानकारी बाकी है। तुलना करने से पहले उसे छिपाएँ।","其中一份文档仍可能包含个人信息。请先脱敏再比较。","ఈ పత్రాల్లో ఒకదానిలో వ్యక్తిగత సమాచారం ఉండవచ్చు. పోల్చే ముందు దాన్ని దాచండి.","문서 중 하나에 개인 정보가 남아 있을 수 있습니다. 비교하기 전에 가리세요.","Uno de estos documentos aún puede contener información personal. Ocúltala antes de compararlos.","いずれかの文書に個人情報が残っている可能性があります。比較する前に伏せ字にしてください。"],
+  "Comparison could not be completed.": ["दस्तावेज़ों की तुलना पूरी नहीं हो सकी।","无法完成文档比较。","పత్రాల పోలికను పూర్తి చేయలేకపోయాం.","문서 비교를 완료할 수 없습니다.","No se pudo completar la comparación.","文書を比較できませんでした。"],
 
 };
 
@@ -3286,17 +3320,156 @@ function renderHistory() {
     const localizedPreview = h.translatedPreviews && h.translatedPreviews[getLang()];
     const localizedFull = h.translatedVersions && h.translatedVersions[getLang()];
     const preview = localizedPreview || localizedFull || h;
+    const canCompare = typeof h.documentContext === 'string' && h.documentContext.trim().length >= 5;
     return `
     <div class="history-item" onclick="loadHistoryItem(${h.id})" role="button" tabindex="0"
          onkeydown="if(event.key==='Enter')loadHistoryItem(${h.id})">
       <button class="history-del" onclick="event.stopPropagation();deleteHistoryItem(${h.id})" aria-label="${escHtml(tx('Delete'))}">✕</button>
+      ${canCompare ? '<label class="history-compare-choice" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;font-size:.82rem;"><input type="checkbox" ' + (selectedComparisonIds.has(h.id) ? 'checked' : '') + ' onchange="toggleHistoryComparison(' + h.id + ',this.checked)" />' + escHtml(tx('Select to compare')) + '</label>' : ''}
       <h4>${escHtml(h.emoji || '📋')} ${escHtml(preview.headline || h.label || tx('Analysis'))}</h4>
       <p>${escHtml(preview.bottomLine || tx('Tap to view details'))}</p>
       <div class="history-date">${new Date(h.date).toLocaleDateString(({hi:'hi-IN',zh:'zh-CN',te:'te-IN',ko:'ko-KR',es:'es-ES',ja:'ja-JP'})[getLang()] || undefined, {month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
       ${historyPreviewNotice(h)}
     </div>`;
   }).join('');
+  updateHistoryComparisonControls();
+  renderSavedComparisons();
   applyI18n();
+}
+
+function toggleHistoryComparison(id, checked) {
+  const history = JSON.parse(localStorage.getItem('jl_history') || '[]');
+  const item = history.find(entry => entry && entry.id === id);
+  if (!item || typeof item.documentContext !== 'string' || item.documentContext.trim().length < 5) {
+    showToast(tx('Only recent analyses with saved reviewed text can be compared.'));
+    selectedComparisonIds.delete(id);
+  } else if (checked) {
+    selectedComparisonIds.add(id);
+  } else {
+    selectedComparisonIds.delete(id);
+  }
+  updateHistoryComparisonControls();
+}
+function updateHistoryComparisonControls() {
+  const button = document.getElementById('history-compare-button');
+  const help = document.getElementById('history-compare-help');
+  if (button) button.disabled = selectedComparisonIds.size !== 2;
+  if (help) help.textContent = tx('Select two saved documents with available reviewed text to compare them.') +
+    ' (' + selectedComparisonIds.size + '/2)';
+}
+function normalizeComparisonEvidence(value) {
+  return String(value || '').replace(/\\[PAGE\\s+\\d+\\]\\s*/gi, ' ').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+}
+function verifiedComparisonQuote(quote, source) {
+  const normalized = normalizeComparisonEvidence(quote);
+  return normalized.length >= 12 && normalizeComparisonEvidence(source).includes(normalized);
+}
+async function compareSelectedDocuments() {
+  if (selectedComparisonIds.size !== 2) {
+    showToast(tx('Select exactly two documents.'));
+    return;
+  }
+  const history = JSON.parse(localStorage.getItem('jl_history') || '[]');
+  const selected = [...selectedComparisonIds].map(id => history.find(item => item && item.id === id));
+  if (selected.length !== 2 || selected.some(item => !item || typeof item.documentContext !== 'string' || item.documentContext.trim().length < 5)) {
+    showToast(tx('Only recent analyses with saved reviewed text can be compared.'));
+    selectedComparisonIds.clear();
+    renderHistory();
+    return;
+  }
+  const [older, newer] = selected.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  if (typeof window.hasPotentialPersonalInformation === 'function' &&
+      (window.hasPotentialPersonalInformation(older.documentContext) || window.hasPotentialPersonalInformation(newer.documentContext))) {
+    showToast(tx('Potential personal information remains in one of these documents. Redact it before comparing.'), 6500);
+    return;
+  }
+  const disclosure = tx('This will send the reviewed text of both documents to Google Gemini again. The texts are sent only after you confirm.');
+  if (!window.confirm(disclosure)) return;
+  const button = document.getElementById('history-compare-button');
+  if (button) { button.disabled = true; button.textContent = tx('Loading…'); }
+  try {
+    const response = await fetch('/api/translate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        documentComparison: true, privacyShieldApproved: true,
+        language: LANGUAGES[getLang()]?.name || 'English',
+        olderDocumentText: older.documentContext,
+        newerDocumentText: newer.documentContext
+      }), cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('API ' + response.status);
+    const data = await response.json();
+    const raw = data.candidates?.[0]?.content?.parts?.find(part => typeof part.text === 'string')?.text || '';
+    const parsed = JSON.parse(raw.trim());
+    if (!parsed || typeof parsed.summary !== 'string' || !Array.isArray(parsed.changes) || parsed.changes.length > 30) {
+      throw new Error('Invalid comparison response');
+    }
+    const changes = parsed.changes.filter(change => {
+      if (!change || !['added','removed','changed'].includes(change.changeType) ||
+          typeof change.topic !== 'string' || typeof change.whatChanged !== 'string' ||
+          typeof change.whyItMatters !== 'string') return false;
+      const oldQuote = String(change.olderWording || '');
+      const newQuote = String(change.newerWording || '');
+      if (change.changeType === 'added') return !oldQuote && verifiedComparisonQuote(newQuote, newer.documentContext);
+      if (change.changeType === 'removed') return !newQuote && verifiedComparisonQuote(oldQuote, older.documentContext);
+      return verifiedComparisonQuote(oldQuote, older.documentContext) && verifiedComparisonQuote(newQuote, newer.documentContext);
+    }).slice(0, 30);
+    const report = {
+      id: Date.now(), olderId: older.id, newerId: newer.id,
+      olderLabel: older.headline || older.label || tx('Older document'),
+      newerLabel: newer.headline || newer.label || tx('Newer document'),
+      date: new Date().toISOString(), summary: parsed.summary.slice(0, 5000), changes
+    };
+    const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
+    reports.unshift(report);
+    localStorage.setItem('jl_comparisons', JSON.stringify(reports.slice(0, 25)));
+    selectedComparisonIds.clear();
+    renderHistory();
+    renderComparisonReport(report);
+  } catch (error) {
+    EE_CORE.error('COMPARE', 'Document comparison failed', error.message);
+    showToast(tx('Comparison could not be completed.'));
+  } finally {
+    if (button) { button.disabled = selectedComparisonIds.size !== 2; button.textContent = tx('Compare selected'); }
+  }
+}
+function renderComparisonReport(report) {
+  const modal = document.getElementById('document-comparison-modal');
+  const content = document.getElementById('document-comparison-content');
+  if (!modal || !content) return;
+  const label = type => tx(type === 'added' ? 'Added' : type === 'removed' ? 'Removed' : 'Changed');
+  content.innerHTML = `
+    <p class="comparison-summary">${escHtml(report.summary || tx('No meaningful changes could be verified.'))}</p>
+    <p><strong>${escHtml(tx('Older document'))}:</strong> ${escHtml(report.olderLabel)}</p>
+    <p><strong>${escHtml(tx('Newer document'))}:</strong> ${escHtml(report.newerLabel)}</p>
+    ${report.changes.length ? report.changes.map(change => `
+      <article class="evidence-card comparison-change">
+        <div class="evidence-card-heading"><strong>${escHtml(change.topic)}</strong><span class="evidence-status">${escHtml(label(change.changeType))}</span></div>
+        <p>${escHtml(change.whatChanged)}</p>
+        ${change.olderWording ? '<small>' + escHtml(tx('Older document')) + '</small><blockquote>' + escHtml(change.olderWording) + '</blockquote>' : ''}
+        ${change.newerWording ? '<small>' + escHtml(tx('Newer document')) + '</small><blockquote>' + escHtml(change.newerWording) + '</blockquote>' : ''}
+        <small><strong>${escHtml(tx('Why it may matter'))}:</strong> ${escHtml(change.whyItMatters)}</small>
+      </article>`).join('') : '<p>' + escHtml(tx('No meaningful changes could be verified.')) + '</p>'}
+  `;
+  modal.hidden = false;
+  modal.classList.add('open');
+}
+function closeComparisonReport() {
+  const modal = document.getElementById('document-comparison-modal');
+  if (modal) { modal.classList.remove('open'); modal.hidden = true; }
+}
+function renderSavedComparisons() {
+  const target = document.getElementById('saved-comparisons');
+  if (!target) return;
+  const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
+  if (!reports.length) { target.innerHTML = ''; return; }
+  target.innerHTML = '<h3 style="font-size:1rem;margin:18px 0 8px;">' + escHtml(tx('Saved comparisons')) + '</h3>' +
+    reports.slice(0,25).map(report => '<button type="button" class="history-item" style="width:100%;text-align:left;" onclick="openSavedComparison(' + Number(report.id) + ')"><strong>' + escHtml(report.olderLabel) + ' ↔ ' + escHtml(report.newerLabel) + '</strong><p>' + escHtml(report.summary) + '</p><small>' + escHtml(new Date(report.date).toLocaleDateString()) + '</small></button>').join('');
+}
+function openSavedComparison(id) {
+  const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
+  const report = reports.find(item => item && item.id === id);
+  if (report) renderComparisonReport(report);
 }
 
 function loadHistoryItem(id) {
