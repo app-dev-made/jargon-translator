@@ -1082,6 +1082,16 @@ test("analysis results render evidence status, source quotations, page reference
   assert.match(css, /\.next-step-list/);
 });
 
+test("document follow-up is grounded in reviewed document context and verifies returned quotations", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
+  assert.match(html, /documentQuestion: true/);
+  assert.match(html, /documentText: currentAnalysis\.documentContext/);
+  assert.match(html, /source.includes\(q\)/);
+  assert.match(html, /currentAnalysis\.documentContext/);
+  assert.match(proxy, /body\.documentQuestion === true/);
+});
+
 test("analysis validation verifies exact source quotations and preserves uncertainty labels", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /evidenceVerified: sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\) : item\.evidenceVerified === true/);
