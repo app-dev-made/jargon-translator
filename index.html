@@ -2261,7 +2261,8 @@ async function processImageFile(file) {
       'File is too large. Please upload a file smaller than 15 MB.',
       'Image dimensions are too large to process safely. Please use a smaller image or crop it.',
       'The image could not be decoded. Try a JPEG, PNG, WebP, BMP, or GIF image.',
-      'The document contains too much text to review safely. Split it into smaller sections.'
+      'The document contains too much text to review safely. Split it into smaller sections.',
+      'Some PDF pages could not be read. Check the original or upload clearer images.'
     ]);
     const userMessage = knownFileErrors.has(rawMessage) ? tx(rawMessage) : tx('Could not read that file. Please try another.');
     showToast('⚠️ ' + userMessage.slice(0, 180), 6500);
@@ -3187,6 +3188,9 @@ function saveToHistory(analysis) {
     while (history.some(item => item.id === id)) id += 1;
     const savedAnalysis = { ...analysis, id };
     history.unshift(savedAnalysis);
+    // Keep follow-up source context only for the 10 most recent saved analyses.
+    // The full analysis history remains available without retaining every document's text.
+    history.slice(10).forEach(item => { if (item && item.documentContext) item.documentContext = ''; });
     if (history.length > 50) history.splice(50);
     localStorage.setItem('jl_history', JSON.stringify(history));
     analysis.id = id;
@@ -3257,7 +3261,7 @@ function renderHistory() {
     : [];
   const query = String(document.getElementById('history-search')?.value || '').trim().toLocaleLowerCase();
   const history = query ? allHistory.filter(item =>
-    [item.label, item.headline, item.bottomLine, item.documentType]
+    [item.label, item.headline, item.bottomLine, item.documentType, item.documentContext]
       .some(value => typeof value === 'string' && value.toLocaleLowerCase().includes(query))
   ) : allHistory;
   const el = document.getElementById('history-list');
