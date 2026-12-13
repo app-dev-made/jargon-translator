@@ -814,20 +814,25 @@
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
     const redactionMap = buildRedactionMap(detections, reviewed);
+    const privacyApprovedFalsePositives = [...new Set(detections
+      .filter(item => item && item.selected === false && item.value)
+      .map(item => String(item.value).trim()).filter(Boolean))].slice(0, 30);
     const analysisLabel = reviewOrigin === "file" ? (pendingFileLabel || "Uploaded document") : "Pasted text";
     // Keep the review state until analysis succeeds so a network/API failure
     // can return the user to the same reviewed text without losing their work.
-    runAnalysis({ type: "text", text: reviewed, label: analysisLabel, privacyShield: true, redactionMap });
+    runAnalysis({ type: "text", text: reviewed, label: analysisLabel, privacyShield: true, redactionMap, privacyApprovedFalsePositives });
   });
 
-  window.callGeminiText = async function (text) {
+  window.callGeminiText = async function (text, approvedFalsePositives) {
     const documentText = String(text || "");
     const requestBytes = new TextEncoder().encode(documentText).byteLength;
+    const confirmedFalsePositives = [...new Set((Array.isArray(approvedFalsePositives) ? approvedFalsePositives : [])
+      .filter(value => typeof value === "string" && value.trim() && value.length <= 120))].slice(0, 30);
     if (requestBytes > 85000) {
       throw new Error(tx("The document is too long to analyze safely. Split it into smaller sections."));
     }
     if (typeof window.hasPotentialPersonalInformation === "function" &&
-        window.hasPotentialPersonalInformation(documentText)) {
+        window.hasPotentialPersonalInformation(documentText, confirmedFalsePositives)) {
       throw new Error(tx("Potential personal information remains in the reviewed text. Redact it before sending."));
     }
     const response = await fetch("/api/translate", {
@@ -836,6 +841,7 @@
       body: JSON.stringify({
         documentAnalysis: true,
         documentText,
+        confirmedFalsePositives,
         language: LANGUAGES[getLang()]?.name || "English",
         privacyShieldApproved: true
       }),
@@ -858,8 +864,16 @@
 
   let reviewOrigin = "paste";
   let pendingFileLabel = "";
-  window.hasPotentialPersonalInformation = function (text) {
-    return scan(String(text || "")).length > 0;
+  function maskConfirmedFalsePositives(text, values) {
+    let output = String(text || "");
+    (Array.isArray(values) ? values : []).slice(0, 30).forEach(value => {
+      if (typeof value !== "string" || !value.trim() || value.length > 120) return;
+      output = replaceWholePhrase(output, value.trim(), "[USER_CONFIRMED_FALSE_POSITIVE]");
+    });
+    return output;
+  }
+  window.hasPotentialPersonalInformation = function (text, confirmedFalsePositives) {
+    return scan(maskConfirmedFalsePositives(text, confirmedFalsePositives)).length > 0;
   };
   window.verifyDocumentComparisonQuote = verifyComparisonQuote;
   window.beginPrivacyFileReview = function (text, label) {
