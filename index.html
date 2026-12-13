@@ -3461,7 +3461,9 @@ async function compareSelectedDocuments() {
       olderLabel: older.headline || older.label || tx('Older document'),
       newerLabel: newer.headline || newer.label || tx('Newer document'),
       date: new Date().toISOString(),
-      summary: changes.length ? parsed.summary.slice(0, 5000) : tx('No meaningful changes could be verified.'),
+      summary: changes.length
+        ? changes.slice(0, 4).map(change => change.whatChanged).join(' ')
+        : tx('No meaningful changes could be verified.'),
       changes
     };
     const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
