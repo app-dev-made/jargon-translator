@@ -58,10 +58,14 @@ test("redaction ignores stale offsets and does not create a false redaction-key 
   assert.equal(buildRedactionMap(items, reviewed).length, 0);
 });
 
-test("document comparison quotations must be exact source passages after whitespace normalization", () => {
-  assert.equal(window.verifyDocumentComparisonQuote("The monthly rent is $2,000.", "[PAGE 2]\\nThe monthly rent is $2,000.\\nPayment is due."), true);
-  assert.equal(window.verifyDocumentComparisonQuote("The monthly rent is $3,000.", "[PAGE 2] The monthly rent is $2,000."), false);
+test("document comparison and analysis quotations must match exact source passages after whitespace normalization", () => {
+  const pageText = "[PAGE 2]\\nThe monthly rent is $2,000.\\nPayment is due.";
+  assert.equal(window.verifyDocumentComparisonQuote("The monthly rent is $2,000.", pageText), true);
+  assert.equal(window.verifyDocumentComparisonQuote("The monthly rent is $3,000.", pageText), false);
   assert.equal(window.verifyDocumentComparisonQuote("Due $2,000.", "Due $2,000."), false);
+  assert.equal(window.verifyDocumentSourceQuote("The monthly rent is $2,000.", pageText, 2), true);
+  assert.equal(window.verifyDocumentSourceQuote("The monthly rent is $2,000.", "[PAGE 1] The monthly rent is $2,000.", 2), false);
+  assert.equal(window.verifyDocumentSourceQuote("The monthly rent is $3,000.", pageText, 2), false);
 });
 
 test("analysis sends the reviewed text separately and the API constructs the prompt server-side", () => {
@@ -110,8 +114,9 @@ test("comparison only displays source-backed quotes and suppresses unsupported s
 
 test("important-number page labels must refer to an extracted nonblank PDF page", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
   assert.match(html, /item\.pageNumber <= pageCount && sourcePages\.has\(item\.pageNumber\)/);
-  assert.match(html, /replace\(\/\\s\+\/g, ' '\)/);
+  assert.match(privacy, /replace\(\/\\s\+\/g, " "\)/);
 });
 
 test("Delete All My Data clears saved comparisons as well as history", () => {
