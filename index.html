@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-16"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-17"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2571,21 +2571,28 @@ function validateAnalysisResult(value, sourceText = "") {
   const normalizeEvidence = text => String(text || '').replace(/\[PAGE\s+\d+\]\s*/gi, ' ')
     .replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
   const normalizedSource = normalizeEvidence(sourceText);
-  const verifyQuote = quote => {
+  const sourcePages = String(sourceText || '').split(/(?=\[PAGE\s+\d+\])/gi).filter(Boolean);
+  const pageCount = sourcePages.length;
+  const verifyQuote = (quote, pageNumber) => {
     const normalizedQuote = normalizeEvidence(quote);
-    return !!normalizedQuote && normalizedQuote.length >= 12 && normalizedSource.includes(normalizedQuote);
+    if (!normalizedQuote || normalizedQuote.length < 12) return false;
+    if (sourceText) {
+      if (pageCount > 0 && Number.isInteger(pageNumber) && pageNumber > 0 && pageNumber <= pageCount) {
+        return normalizeEvidence(sourcePages[pageNumber - 1]).includes(normalizedQuote);
+      }
+      return normalizedSource.includes(normalizedQuote);
+    }
+    return false;
   };
-  const pageMatches = String(sourceText || '').match(/\[PAGE\s+\d+\]/gi) || [];
-  const pageCount = pageMatches.length;
   const keyFindings = value.keyFindings.map(item => ({
     ...item,
-    evidenceVerified: verifyQuote(item.sourceQuote),
+    evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
     pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount ? item.pageNumber : null,
     certainty: ['explicit', 'interpretation', 'possible'].includes(item.certainty) ? item.certainty : 'possible'
   }));
   const importantNumbers = value.importantNumbers.map(item => ({
     ...item,
-    evidenceVerified: verifyQuote(item.sourceQuote),
+    evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
     pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount ? item.pageNumber : null
   }));
   return {
