@@ -1021,6 +1021,23 @@ test("handwriting test lab keeps image processing local and pins its model sourc
 });
 
 
+test("Gemini handwriting consent uses a responsive accessible EasyEnglish dialog, not a browser alert", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(html, /id="handwriting-consent-modal"[^>]*role="dialog"[^>]*aria-modal="true"/);
+  assert.match(html, /id="handwriting-consent-accept"/);
+  assert.match(html, /id="handwriting-consent-cancel"/);
+  assert.match(html, /requestHandwritingImageConsent\(\)/);
+  assert.match(html, /await requestHandwritingImageConsent\(\)/);
+  assert.match(html, /Escape/);
+  assert.match(css, /\.consent-overlay\[hidden\]/);
+  assert.match(css, /@media \(max-width: 600px\)[\s\S]*\.consent-actions/);
+  assert.match(html, /"Before Gemini reads your handwriting": \[/);
+  assert.match(html, /"I agree — Continue": \[/);
+  assert.doesNotMatch(html, /window\.confirm\([\s\S]*Handwriting recognition privacy notice/);
+});
+
+
 test("main image upload offers explicit Gemini consent and routes transcription into Privacy Shield", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const apiProxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
