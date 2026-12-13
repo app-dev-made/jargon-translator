@@ -35,6 +35,60 @@ const source = fs.readFileSync(require("node:path").join(__dirname, "..", "priva
 vm.runInNewContext(source, context);
 const { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText } = window.__privacyShieldTest;
 
+test("redaction resolves overlapping detections without corrupting or exposing the original span", () => {
+  const source = "Jordan Lee";
+  const items = [
+    { type: "person", value: "Jordan Lee", start: 0, end: 10, selected: true },
+    { type: "person", value: "Lee", start: 7, end: 10, selected: true, placeholder: "[NAME_9]" }
+  ];
+  const reviewed = redact(source, items);
+  assert.equal(reviewed, "[NAME_1]");
+  assert.equal(items[1].placeholder, undefined);
+  const key = buildRedactionMap(items, reviewed);
+  assert.equal(key.length, 1);
+  assert.equal(key[0].value, "Jordan Lee");
+});
+
+test("redaction ignores stale offsets and does not create a false redaction-key entry", () => {
+  const source = "Jordan Lee signed the form.";
+  const items = [{ type: "person", value: "Jordan Lee", start: 0, end: 10, selected: true, placeholder: "[NAME_1]" }];
+  const reviewed = redact("A different source sentence.", items);
+  assert.equal(reviewed, "A different source sentence.");
+  assert.equal(items[0].placeholder, undefined);
+  assert.deepEqual(buildRedactionMap(items, reviewed), []);
+});
+
+test("document comparison quotations must be exact source passages after whitespace normalization", () => {
+  assert.equal(window.verifyDocumentComparisonQuote("The monthly rent is $2,000.", "[PAGE 2]\\nThe monthly rent is $2,000.\\nPayment is due."), true);
+  assert.equal(window.verifyDocumentComparisonQuote("The monthly rent is $3,000.", "[PAGE 2] The monthly rent is $2,000."), false);
+  assert.equal(window.verifyDocumentComparisonQuote("Rent is $2,000.", "Rent is $2,000."), false);
+});
+
+test("analysis sends the reviewed text separately and the API constructs the prompt server-side", () => {
+  const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const api = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
+  assert.match(privacy, /documentAnalysis: true/);
+  assert.match(privacy, /documentText,/);
+  assert.match(api, /body\.documentAnalysis === true/);
+  assert.match(api, /containsPotentialPersonalInformation\(documentText\)/);
+  assert.match(api, /DOCUMENT TEXT:/);
+  assert.doesNotMatch(privacy, /body: JSON\.stringify\(\{ prompt, privacyShieldApproved: true \}\)/);
+});
+
+test("saved-document comparison requires consent, sends reviewed texts, and verifies both source quotations", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const api = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
+  assert.match(html, /documentComparison: true/);
+  assert.match(html, /olderDocumentText: older\.documentContext/);
+  assert.match(html, /newerDocumentText: newer\.documentContext/);
+  assert.match(html, /window\.confirm\(disclosure\)/);
+  assert.match(html, /verifiedComparisonQuote\(oldQuote, older\.documentContext\)/);
+  assert.match(html, /verifiedComparisonQuote\(newQuote, newer\.documentContext\)/);
+  assert.match(api, /body\.documentComparison === true/);
+  assert.match(api, /containsPotentialPersonalInformation\(olderText\)/);
+  assert.match(api, /containsPotentialPersonalInformation\(newerText\)/);
+});
+
 test("detection count matches distinct checklist suggestions, not repeated occurrences", () => {
   const text = "Patient Name: Rogers, Pamela. Ms. Rogers was referred. Ms. Rogers returned.";
   const matches = scan(text).filter(item => item.type === "person");
