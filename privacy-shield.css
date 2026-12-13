@@ -305,3 +305,13 @@ body.dark-mode .privacy-send-reminder {
 .next-step-list li { padding-left:4px; line-height:1.5; }
 .next-step-list p { color:var(--text-muted); margin-top:3px; }
 @media(max-width:520px) { .evidence-card,.number-card { padding:12px; } .evidence-card-heading { flex-direction:column; } }
+
+
+/* Document-grounded follow-up conversation. */
+.followup-section { margin:20px 0; padding:16px; border:1px solid var(--border); border-radius:16px; background:var(--bg2); }
+.followup-disclosure { color:var(--text-muted); font-size:.82rem; line-height:1.5; margin:0 0 12px; }
+.followup-section textarea { width:100%; min-height:88px; }
+.followup-section .action-btn { width:100%; margin-top:10px; }
+.followup-answer { margin-top:12px; padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+.followup-answer p { margin:8px 0; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.followup-answer blockquote { margin:8px 0 0; padding:9px 11px; border-left:3px solid var(--primary); background:var(--bg2); border-radius:0 8px 8px 0; font-size:.86rem; line-height:1.5; overflow-wrap:anywhere; }
