@@ -43,7 +43,9 @@ export default async function handler(req, res) {
     body.privacyShieldApproved === true &&
     ["English", ...allowedLanguages].includes(body.language) &&
     Array.isArray(body.strings) && body.strings.length >= 1 && body.strings.length <= 100 &&
-    body.strings.every(value => typeof value === "string" && value.trim() && value.length <= 3000);
+    body.strings.every(value => typeof value === "string" && value.trim() && value.length <= 3000) &&
+    (body.confirmedFalsePositives === undefined || (Array.isArray(body.confirmedFalsePositives) &&
+      body.confirmedFalsePositives.length <= 30 && body.confirmedFalsePositives.every(value => typeof value === "string" && value.trim() && value.length <= 120)));
   const isDocumentQuestion = body.documentQuestion === true &&
     body.privacyShieldApproved === true &&
     typeof body.question === "string" && body.question.trim().length > 0 && body.question.length <= 2000 &&
