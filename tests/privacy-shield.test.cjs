@@ -114,6 +114,22 @@ test("important-number page labels must refer to an extracted nonblank PDF page"
   assert.match(html, /replace\(\/\\s\+\/g, ' '\)/);
 });
 
+test("Delete All My Data clears saved comparisons as well as history", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /'jl_api_key','jl_history','jl_comparisons'/);
+  assert.match(html, /selectedComparisonIds\.clear\(\)/);
+  assert.match(html, /savedComparisons\.replaceChildren\(\)/);
+});
+
+test("privacy policy accurately explains Gemini image sharing and local retention", () => {
+  const policy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy.html"), "utf8");
+  assert.match(policy, /image itself is sent to Google Gemini/);
+  assert.match(policy, /Redacting the transcription later does not remove information/);
+  assert.match(policy, /local storage/);
+  assert.match(policy, /up to the 10 most recent saved analyses/);
+  assert.match(policy, /does not delete content already sent to Google Gemini/);
+});
+
 test("detection count matches distinct checklist suggestions, not repeated occurrences", () => {
   const text = "Patient Name: Rogers, Pamela. Ms. Rogers was referred. Ms. Rogers returned.";
   const matches = scan(text).filter(item => item.type === "person");
