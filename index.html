@@ -1231,6 +1231,8 @@ const PRIVACY_SHIELD_I18N = {
 
   "If Save History is on, the reviewed text—including unchecked items—is stored on this device for follow-up in up to 10 recent analyses. Each question sends that text to Google Gemini again.": ["यदि Save History चालू है, तो समीक्षा किया गया टेक्स्ट—बिना चेक किए गए आइटम सहित—10 हालिया विश्लेषणों तक इस डिवाइस पर आगे के प्रश्नों के लिए संग्रहीत रहता है। हर प्रश्न के साथ यह टेक्स्ट फिर से Google Gemini को भेजा जाता है।","如果开启了“保存历史记录”，已审核文本（包括未勾选的项目）会保存在此设备上，供最近 10 次分析的后续提问使用。每个问题都会再次将该文本发送给 Google Gemini。","Save History ఆన్‌లో ఉంటే, ఎంపిక చేయని అంశాలతో సహా సమీక్షించిన వచనం, ఇటీవలి 10 విశ్లేషణల వరకు ఈ పరికరంలో తదుపరి ప్రశ్నల కోసం నిల్వ చేయబడుతుంది. ప్రతి ప్రశ్నతో ఆ వచనం మళ్లీ Google Geminiకి పంపబడుతుంది.","기록 저장이 켜져 있으면 체크 해제된 항목을 포함한 검토된 텍스트가 최근 10개 분석의 후속 질문을 위해 이 기기에 저장됩니다. 질문할 때마다 해당 텍스트가 Google Gemini로 다시 전송됩니다.","Si Guardar historial está activado, el texto revisado —incluidos los elementos sin marcar— se guarda en este dispositivo para preguntas posteriores de hasta 10 análisis recientes. Cada pregunta vuelve a enviar ese texto a Google Gemini.","履歴保存がオンの場合、チェックを外した項目を含む確認済みテキストは、直近 10 件の分析について追加質問用にこの端末へ保存されます。質問するたびに、そのテキストが Google Gemini に再送信されます。"],
 
+  "Potential personal information remains in the reviewed text. Redact it before asking a follow-up question.": ["समीक्षा किए गए टेक्स्ट में संभावित व्यक्तिगत जानकारी बाकी है। आगे प्रश्न पूछने से पहले उसे छिपाएँ।","已审核文本中仍可能包含个人信息。请先进行脱敏，再提出后续问题。","సమీక్షించిన వచనంలో వ్యక్తిగత సమాచారం ఉండవచ్చు. తదుపరి ప్రశ్న అడగడానికి ముందు దాన్ని రెడాక్ట్ చేయండి.","검토된 텍스트에 개인 정보가 남아 있을 수 있습니다. 후속 질문을 하기 전에 가리세요.","El texto revisado aún puede contener información personal. Ocúltala antes de hacer otra pregunta.","確認済みテキストに個人情報が残っている可能性があります。追加質問の前に伏せ字にしてください。"],
+
 };
 
 const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, or text files", "PDF limit: 20 pages.",
@@ -3007,6 +3009,11 @@ function renderResult(r) {
 
 async function askDocumentQuestion() {
   if (!currentAnalysis || !currentAnalysis.documentContext) return;
+  if (typeof window.hasPotentialPersonalInformation === 'function' &&
+      window.hasPotentialPersonalInformation(currentAnalysis.documentContext)) {
+    showToast(tx('Potential personal information remains in the reviewed text. Redact it before asking a follow-up question.'), 6500);
+    return;
+  }
   const input = document.getElementById('document-question');
   const question = String(input?.value || '').trim();
   const button = document.getElementById('ask-document-question');
