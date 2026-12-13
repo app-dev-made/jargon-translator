@@ -336,6 +336,7 @@
 
   function redact(text, items = detections) {
     const original = String(text || "");
+    (items || []).forEach(d => { if (d && Number.isInteger(d.start) && d.start >= 0) delete d.placeholder; });
     const selected = (items || []).filter(d => d && d.selected !== false &&
       Number.isInteger(d.start) && Number.isInteger(d.end) && d.start >= 0 &&
       d.end > d.start && d.end <= original.length && original.slice(d.start, d.end).toLocaleLowerCase() === String(d.value || "").toLocaleLowerCase()
@@ -368,10 +369,11 @@
     return out;
   }
 
-  function buildRedactionMap(items) {
+  function buildRedactionMap(items, reviewedText) {
     const labels = { person: "Person name", email: "Email address", phone: "Phone number", address: "Street address", location: "City, state, or country", ssn: "Social Security number", payment: "Payment card number", dob: "Date of birth", account: "Account or routing number", id: "Identification number", custom: "Custom phrase" };
     const result = [];
-    (items || []).filter(item => item && item.selected !== false && item.placeholder && item.value).forEach(item => {
+    (items || []).filter(item => item && item.selected !== false && item.placeholder && item.value &&
+      (typeof reviewedText !== "string" || reviewedText.includes(item.placeholder))).forEach(item => {
       if (!result.some(entry => entry.placeholder === item.placeholder)) {
         result.push({ placeholder: String(item.placeholder), value: String(item.value), typeLabel: labels[item.type] || "Personal information" });
       }
@@ -803,7 +805,7 @@
     }
     document.getElementById("privacy-review-modal").classList.remove("open");
     try { sessionStorage.removeItem("ee_draft"); } catch (_) {}
-    const redactionMap = buildRedactionMap(detections);
+    const redactionMap = buildRedactionMap(detections, reviewed);
     const analysisLabel = reviewOrigin === "file" ? (pendingFileLabel || "Uploaded document") : "Pasted text";
     // Keep the review state until analysis succeeds so a network/API failure
     // can return the user to the same reviewed text without losing their work.
