@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-14"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-15"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2566,13 +2566,13 @@ function validateAnalysisResult(value, sourceText = "") {
   const keyFindings = value.keyFindings.map(item => ({
     ...item,
     evidenceVerified: verifyQuote(item.sourceQuote),
-    pageNumber: Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= Math.max(pageCount, item.pageNumber) ? item.pageNumber : null,
+    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount ? item.pageNumber : null,
     certainty: ['explicit', 'interpretation', 'possible'].includes(item.certainty) ? item.certainty : 'possible'
   }));
   const importantNumbers = value.importantNumbers.map(item => ({
     ...item,
     evidenceVerified: verifyQuote(item.sourceQuote),
-    pageNumber: Number.isInteger(item.pageNumber) && item.pageNumber > 0 ? item.pageNumber : null
+    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount ? item.pageNumber : null
   }));
   return {
     ...value,
@@ -2794,6 +2794,44 @@ function renderResult(r) {
   const el = document.getElementById('screen-result');
   el.innerHTML = `
     ${savedTranslationBanner(r)}
+    ${r.keyFindings?.length ? `
+    <section class="evidence-section fade-in">
+      <div class="section-title">🧭 ${escHtml(tx("What matters most"))}</div>
+      <div class="evidence-list">
+        ${r.keyFindings.map(f => `
+          <article class="evidence-card">
+            <div class="evidence-card-heading">
+              <strong>${escHtml(f.title)}</strong>
+              <span class="evidence-status ${f.evidenceVerified ? 'verified' : 'unverified'}">${escHtml(tx(f.evidenceVerified ? "Source matched" : "Could not verify source"))}</span>
+            </div>
+            <p>${escHtml(f.whatItMeans)}</p>
+            <small>${escHtml(tx(f.certainty === "explicit" ? "Stated in document" : f.certainty === "interpretation" ? "Plain-language interpretation" : "Possible concern"))}</small>
+            <blockquote>${escHtml(f.sourceQuote)}</blockquote>
+            ${f.pageNumber ? `<small>${escHtml(tx("Page"))} ${f.pageNumber}</small>` : ''}
+          </article>`).join('')}
+      </div>
+    </section>` : ''}
+    ${r.importantNumbers?.length ? `
+    <section class="evidence-section fade-in">
+      <div class="section-title">🔢 ${escHtml(tx("Important numbers and dates"))}</div>
+      <div class="number-list">
+        ${r.importantNumbers.map(n => `
+          <article class="number-card">
+            <strong>${escHtml(n.label)}: ${escHtml(n.value)}</strong>
+            <p>${escHtml(n.context)}</p>
+            <span class="evidence-status ${n.evidenceVerified ? 'verified' : 'unverified'}">${escHtml(tx(n.evidenceVerified ? "Source matched" : "Could not verify source"))}</span>
+            <blockquote>${escHtml(n.sourceQuote)}</blockquote>
+            ${n.pageNumber ? `<small>${escHtml(tx("Page"))} ${n.pageNumber}</small>` : ''}
+          </article>`).join('')}
+      </div>
+    </section>` : ''}
+    ${r.nextSteps?.length ? `
+    <section class="evidence-section fade-in">
+      <div class="section-title">➡️ ${escHtml(tx("What should I do next?"))}</div>
+      <ol class="next-step-list">
+        ${r.nextSteps.map(n => `<li><strong>${escHtml(n.action)}</strong><p>${escHtml(n.reason)}</p></li>`).join('')}
+      </ol>
+    </section>` : ''}
     ${Array.isArray(r.redactionMap) && r.redactionMap.length ? `
     <details class="redaction-key-panel fade-in">
       <summary>🔐 ${escHtml(tx('Redaction key'))} (${r.redactionMap.length})</summary>
