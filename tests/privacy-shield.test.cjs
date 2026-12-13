@@ -257,7 +257,7 @@ test("detects labeled passport, driver's license, policy, claim, and employee id
 test("detects post-office box addresses without treating ordinary city names as personal data", () => {
   const text = "Mailing address: P.O. Box 1234. I live in San Jose and visit Chicago.";
   const matches = scan(text);
-  assert.ok(matches.some(item => item.type === "address" && /P\\.?O\\.?\\s*Box/i.test(item.value)));
+  assert.ok(matches.some(item => item.type === "address" && /P\.?O\.?\s*Box/i.test(item.value)));
   assert.equal(matches.filter(item => item.type === "location").length, 1);
 });
 
