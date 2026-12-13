@@ -288,3 +288,20 @@ body.dark-mode .privacy-send-reminder {
   .consent-actions { flex-direction: column-reverse; bottom: -22px; }
   .consent-actions .btn { width: 100%; }
 }
+
+
+/* Evidence-backed findings and document-specific next steps. */
+.evidence-section { margin: 18px 0; }
+.evidence-list, .number-list { display: grid; gap: 10px; }
+.evidence-card, .number-card { min-width:0; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.evidence-card-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.evidence-card p, .number-card p { margin:8px 0; line-height:1.55; overflow-wrap:anywhere; }
+.evidence-card small, .number-card small { color:var(--text-muted); display:block; margin-top:7px; }
+.evidence-card blockquote, .number-card blockquote { margin:10px 0 0; padding:10px 12px; border-left:3px solid var(--primary); border-radius:0 8px 8px 0; background:var(--bg2); font-size:.88rem; line-height:1.5; overflow-wrap:anywhere; }
+.evidence-status { font-size:.72rem; font-weight:750; padding:4px 8px; border-radius:999px; white-space:normal; }
+.evidence-status.verified { color:#176b38; background:rgba(39,131,74,.12); }
+.evidence-status.unverified { color:#8a4b08; background:rgba(197,138,22,.14); }
+.next-step-list { padding-left:22px; display:grid; gap:12px; }
+.next-step-list li { padding-left:4px; line-height:1.5; }
+.next-step-list p { color:var(--text-muted); margin-top:3px; }
+@media(max-width:520px) { .evidence-card,.number-card { padding:12px; } .evidence-card-heading { flex-direction:column; } }
