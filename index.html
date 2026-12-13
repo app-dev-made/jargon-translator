@@ -2862,7 +2862,7 @@ async function translateCurrentSavedResult() {
   try {
     const response = await fetch("/api/translate", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:targetName,strings:paths.map(p=>p.value)})
+      body:JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:targetName,strings:paths.map(p=>p.value),confirmedFalsePositives:currentAnalysis.privacyApprovedFalsePositives || []})
     });
     if (!response.ok) throw new Error("API " + response.status);
     const data = await response.json();
@@ -3297,7 +3297,7 @@ async function translateHistoryPreview(id) {
     const response = await fetch("/api/translate", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:LANGUAGES[target].name,strings:fields.map(item=>item.value)})
+      body: JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:LANGUAGES[target].name,strings:fields.map(item=>item.value),confirmedFalsePositives:item.privacyApprovedFalsePositives || []})
     });
     if (!response.ok) throw new Error("API " + response.status);
     const data = await response.json();
