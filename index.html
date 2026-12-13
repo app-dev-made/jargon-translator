@@ -3360,7 +3360,7 @@ function updateHistoryComparisonControls() {
     ' (' + selectedComparisonIds.size + '/2)';
 }
 function normalizeComparisonEvidence(value) {
-  return String(value || '').replace(/\\[PAGE\\s+\\d+\\]\\s*/gi, ' ').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+  return String(value || '').replace(/\[PAGE\s+\d+\]\s*/gi, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 }
 function verifiedComparisonQuote(quote, source) {
   const normalized = normalizeComparisonEvidence(quote);
