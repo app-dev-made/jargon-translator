@@ -3490,6 +3490,9 @@ function deleteHistoryItem(id) {
   let history = JSON.parse(localStorage.getItem('jl_history') || '[]');
   history = history.filter(h => h.id !== id);
   localStorage.setItem('jl_history', JSON.stringify(history));
+  const comparisons = JSON.parse(localStorage.getItem('jl_comparisons') || '[]')
+    .filter(report => report && report.olderId !== id && report.newerId !== id);
+  localStorage.setItem('jl_comparisons', JSON.stringify(comparisons));
   renderHistory();
   showToast('🗑️ ' + tx('Removed'));
   EE_CORE.info('HISTORY', `Deleted item ${id}`);
@@ -3498,6 +3501,8 @@ function deleteHistoryItem(id) {
 function clearHistory() {
   if (confirm(tx('Clear all history? This cannot be undone.'))) {
     localStorage.removeItem('jl_history');
+    localStorage.removeItem('jl_comparisons');
+    selectedComparisonIds.clear();
     renderHistory();
     showToast('🗑️ ' + tx('History cleared'));
     EE_CORE.info('HISTORY', 'All history cleared by user');
