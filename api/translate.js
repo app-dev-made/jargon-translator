@@ -48,18 +48,25 @@ export default async function handler(req, res) {
     body.privacyShieldApproved === true &&
     typeof body.question === "string" && body.question.trim().length > 0 && body.question.length <= 2000 &&
     typeof body.documentText === "string" && body.documentText.trim().length >= 5 &&
-    Buffer.byteLength(body.documentText, "utf8") <= 85000;
+    Buffer.byteLength(body.documentText, "utf8") <= 85000 &&
+    (body.confirmedFalsePositives === undefined || (Array.isArray(body.confirmedFalsePositives) &&
+      body.confirmedFalsePositives.length <= 30 && body.confirmedFalsePositives.every(value => typeof value === "string" && value.trim() && value.length <= 120)));
   const isDocumentAnalysis = body.documentAnalysis === true &&
     body.privacyShieldApproved === true &&
     typeof body.documentText === "string" && body.documentText.trim().length >= 5 &&
     Buffer.byteLength(body.documentText, "utf8") <= 85000 &&
-    typeof body.language === "string" && body.language.length <= 40;
+    typeof body.language === "string" && body.language.length <= 40 &&
+    (body.confirmedFalsePositives === undefined || (Array.isArray(body.confirmedFalsePositives) &&
+      body.confirmedFalsePositives.length <= 30 && body.confirmedFalsePositives.every(value => typeof value === "string" && value.trim() && value.length <= 120)));
   const isDocumentComparison = body.documentComparison === true &&
     body.privacyShieldApproved === true &&
     typeof body.olderDocumentText === "string" && body.olderDocumentText.trim().length >= 5 &&
     typeof body.newerDocumentText === "string" && body.newerDocumentText.trim().length >= 5 &&
     Buffer.byteLength(body.olderDocumentText, "utf8") + Buffer.byteLength(body.newerDocumentText, "utf8") <= 85000 &&
-    typeof body.language === "string" && body.language.length <= 40;
+    typeof body.language === "string" && body.language.length <= 40 &&
+    [body.olderConfirmedFalsePositives, body.newerConfirmedFalsePositives].every(values =>
+      values === undefined || (Array.isArray(values) && values.length <= 30 &&
+        values.every(value => typeof value === "string" && value.trim() && value.length <= 120)));
   const isLegacyAnalysis = typeof body.prompt === "string" &&
     body.prompt.trim().length > 0 && Buffer.byteLength(body.prompt, "utf8") <= 95000 &&
     body.privacyShieldApproved === true;
