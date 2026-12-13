@@ -1248,6 +1248,20 @@ test("document parties are displayed only with verified source quotations", () =
   assert.match(html, /evidenceVerified: sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\)/);
 });
 
+test("document evidence benchmark covers consumer document types and all seven supported languages", () => {
+  const fixtures = JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "fixtures", "document-benchmark.json"), "utf8"));
+  const supported = new Set(["English", "Hindi", "Chinese", "Telugu", "Korean", "Spanish", "Japanese"]);
+  assert.ok(fixtures.length >= 14);
+  for (const fixture of fixtures) {
+    assert.ok(fixture.id && fixture.type && supported.has(fixture.language));
+    assert.ok(fixture.expectedQuotes.length > 0);
+    for (const quote of fixture.expectedQuotes) {
+      assert.equal(window.verifyDocumentSourceQuote(quote, fixture.text, null), true, fixture.id + ": " + quote);
+    }
+    assert.equal(window.verifyDocumentSourceQuote("This unsupported fee is $999.99.", fixture.text, null), false, fixture.id);
+  }
+});
+
 test("analysis validation verifies exact source quotations and preserves uncertainty labels", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /evidenceVerified: sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\) : item\.evidenceVerified === true/);
