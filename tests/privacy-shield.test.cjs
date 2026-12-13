@@ -242,6 +242,25 @@ test("a contextual multi-token name is still found at repeated occurrences", () 
   assert.equal(matches.length, 2);
 });
 
+test("detects labeled passport, driver's license, policy, claim, and employee identifiers", () => {
+  const text = [
+    "Passport number: X12345678",
+    "Driver's license: D123-4567-8901",
+    "Policy number: POL-938472",
+    "Claim number: CLM-203948",
+    "Employee ID: EMP-77881"
+  ].join("\\n");
+  const matches = scan(text);
+  assert.equal(matches.filter(item => item.type === "id").length, 5);
+});
+
+test("detects post-office box addresses without treating ordinary city names as personal data", () => {
+  const text = "Mailing address: P.O. Box 1234. I live in San Jose and visit Chicago.";
+  const matches = scan(text);
+  assert.ok(matches.some(item => item.type === "address" && /P\\.?O\\.?\\s*Box/i.test(item.value)));
+  assert.equal(matches.filter(item => item.type === "location").length, 1);
+});
+
 test("detects common identifier types in synthetic text", () => {
   const text = [
     "SSN 123-45-6789",
