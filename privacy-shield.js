@@ -449,7 +449,7 @@
   function placeholderForType(type, text) {
     const labels = {
       person: "NAME", email: "EMAIL", phone: "PHONE", address: "ADDRESS",
-      ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", location: "LOCATION", custom: "CUSTOM"
+      ssn: "SSN", payment: "CARD", dob: "DATE", account: "ACCOUNT", id: "ID", location: "LOCATION", custom: "CUSTOM"
     };
     const label = labels[type] || "PERSONAL_INFO";
     const pattern = new RegExp("\\[" + label + "_(\\d+)\\]", "gi");
