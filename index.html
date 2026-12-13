@@ -2639,7 +2639,7 @@ function validateAnalysisResult(value, sourceText = "") {
     }
   }
   const normalizeEvidence = text => String(text || '').replace(/\[PAGE\s+\d+\]\s*/gi, ' ')
-    .replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+    .replace(/\s+/g, ' ').trim().toLocaleLowerCase();
   const normalizedSource = normalizeEvidence(sourceText);
   const pageChunks = [...String(sourceText || '').matchAll(/\[PAGE\s+(\d+)\]\s*([\s\S]*?)(?=\[PAGE\s+\d+\]|$)/gi)];
   const sourcePages = new Map(pageChunks.map(match => [Number(match[1]), match[2]]));
