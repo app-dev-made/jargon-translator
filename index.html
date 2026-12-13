@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-15"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-16"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1193,6 +1193,20 @@ const PRIVACY_SHIELD_I18N = {
   "Only the recognized text will enter Privacy Shield for review. The original image is not redacted by that process.": ["केवल पहचाना गया टेक्स्ट समीक्षा के लिए Privacy Shield में जाएगा। इस प्रक्रिया से मूल छवि की जानकारी नहीं छिपती।","只有识别出的文本会进入 Privacy Shield 进行检查。此过程不会对原始图片进行脱敏。","గుర్తించిన వచనం మాత్రమే సమీక్ష కోసం Privacy Shieldలోకి వెళ్తుంది. ఈ ప్రక్రియ అసలు చిత్రంలోని సమాచారాన్ని తొలగించదు.","인식된 텍스트만 Privacy Shield 검토로 전달됩니다. 이 과정에서 원본 이미지가 가려지는 것은 아닙니다.","Solo el texto reconocido pasará a Privacy Shield para su revisión. Este proceso no oculta información de la imagen original.","認識されたテキストのみが Privacy Shield の確認に送られます。この処理で元の画像が伏せ字になるわけではありません。"],
   "I agree — Continue": ["मैं सहमत हूँ — जारी रखें","我同意 — 继续","నేను అంగీకరిస్తున్నాను — కొనసాగించండి","동의함 — 계속","Acepto — Continuar","同意して続行"],
 
+  "Document type": ["दस्तावेज़ का प्रकार","文件类型","పత్రం రకం","문서 유형","Tipo de documento","文書の種類"],
+  "What matters most": ["सबसे महत्वपूर्ण बातें","最重要事项","అత్యంత ముఖ్యమైన విషయాలు","가장 중요한 내용","Lo más importante","最も重要な点"],
+  "Important numbers and dates": ["महत्वपूर्ण संख्याएँ और तारीखें","重要数字和日期","ముఖ్యమైన సంఖ్యలు మరియు తేదీలు","중요한 숫자와 날짜","Números y fechas importantes","重要な数字と日付"],
+  "What should I do next?": ["मुझे आगे क्या करना चाहिए?","接下来我该怎么做？","తర్వాత నేను ఏమి చేయాలి?","다음에 무엇을 해야 하나요?","¿Qué debo hacer ahora?","次に何をすればよいですか？"],
+  "Source matched": ["स्रोत से मिलान हुआ","来源匹配","మూల వచనంతో సరిపోలింది","출처와 일치함","Fuente coincidente","出典と一致"],
+  "Could not verify source": ["स्रोत की पुष्टि नहीं हो सकी","无法验证来源","మూలాన్ని ధృవీకరించలేకపోయాం","출처를 확인할 수 없음","No se pudo verificar la fuente","出典を確認できませんでした"],
+  "Stated in document": ["दस्तावेज़ में स्पष्ट रूप से लिखा है","文件中明确写明","పత్రంలో స్పష్టంగా పేర్కొంది","문서에 명시됨","Indicado en el documento","文書に明記"],
+  "Plain-language interpretation": ["सरल भाषा में अर्थ","通俗解释","సరళమైన భాషలో అర్థం","쉬운 말로 풀이","Interpretación en lenguaje sencillo","わかりやすい解釈"],
+  "Possible concern": ["संभावित चिंता","可能存在的问题","సంభావ్య ఆందోళన","가능한 우려 사항","Posible motivo de preocupación","考えられる懸念"],
+  "Page": ["पृष्ठ","页","పేజీ","페이지","Página","ページ"],
+  "Evidence verification": ["साक्ष्य की पुष्टि","证据核验","ఆధార నిర్ధారణ","근거 확인","Verificación de evidencia","根拠の検証"],
+  "source quotations matched": ["स्रोत उद्धरणों का मिलान हुआ","条来源引文匹配","మూల ఉల్లేఖనాలు సరిపోలాయి","출처 인용문 일치","citas de origen coinciden","件の引用元が一致"],
+  "No source quotations available to verify": ["सत्यापन के लिए कोई स्रोत उद्धरण उपलब्ध नहीं है","没有可供核验的来源引文","ధృవీకరించడానికి మూల ఉల్లేఖనాలు లేవు","확인할 출처 인용문이 없습니다","No hay citas de origen para verificar","検証できる引用元がありません"],
+
 };
 
 const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, or text files", "PDF limit: 20 pages.",
@@ -2058,7 +2072,7 @@ async function extractPdfTextLocally(file) {
           if (totalCharacters > MAX_PRIVACY_EXTRACTED_CHARS) {
             throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
           }
-          pages.push('[PAGE ' + pageNumber + ']\\n' + pageText);
+          pages.push('[PAGE ' + pageNumber + ']\n' + pageText);
         }
       } finally {
         try { page.cleanup(); } catch (_) {}
@@ -2788,9 +2802,13 @@ function renderResult(r) {
   }
   stopReadAloud();
   EE_CORE.info('RENDER', 'Rendering results to UI');
-  const confScore   = r.confidenceScore || 80;
-  const confColor   = confScore >= 75 ? '#2ed573' : confScore >= 50 ? '#ffa502' : '#ff4757';
-  const confLabel   = confScore >= 75 ? tx('High confidence') : confScore >= 50 ? tx('Moderate confidence') : tx('Low confidence — verify manually');
+  const evidenceItems = [...(r.keyFindings || []), ...(r.importantNumbers || [])];
+  const verifiedEvidence = evidenceItems.filter(item => item.evidenceVerified).length;
+  const evidencePercent = evidenceItems.length ? Math.round(verifiedEvidence / evidenceItems.length * 100) : 0;
+  const evidenceColor = evidencePercent >= 90 ? '#27834a' : evidencePercent >= 60 ? '#c58a16' : '#b42318';
+  const evidenceLabel = evidenceItems.length
+    ? verifiedEvidence + ' / ' + evidenceItems.length + ' ' + tx('source quotations matched')
+    : tx('No source quotations available to verify');
   const el = document.getElementById('screen-result');
   el.innerHTML = `
     ${savedTranslationBanner(r)}
@@ -2852,13 +2870,14 @@ function renderResult(r) {
       <h2>${escHtml(r.headline)}</h2>
       <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
       <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:12px" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
+      ${r.documentType ? `<p class="document-type-label">${escHtml(tx("Document type"))}: <strong>${escHtml(r.documentType)}</strong></p>` : ''}
       <div class="confidence-bar-wrap">
         <div class="confidence-label">
-          <span>🎯 AI Confidence</span>
-          <span style="color:${confColor};font-weight:700">${confScore}% — ${confLabel}</span>
+          <span>🔎 ${escHtml(tx("Evidence verification"))}</span>
+          <span style="color:${evidenceColor};font-weight:700">${escHtml(evidenceLabel)}</span>
         </div>
         <div class="confidence-track">
-          <div class="confidence-fill" style="width:0%;background:${confColor}" id="conf-fill"></div>
+          <div class="confidence-fill" style="width:0%;background:${evidenceColor}" id="conf-fill"></div>
         </div>
       </div>
     </div>
@@ -2937,7 +2956,7 @@ function renderResult(r) {
   requestAnimationFrame(() => {
     setTimeout(() => {
       const fill = document.getElementById('conf-fill');
-      if (fill) fill.style.width = confScore + '%';
+      if (fill) fill.style.width = evidencePercent + '%';
     }, 300);
   });
 
