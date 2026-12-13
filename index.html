@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-18"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-19"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -641,6 +641,8 @@ body.dark-mode {
     <h2 style="font-size:1.2rem;font-weight:800;">📋 Your History</h2>
     <button class="btn btn-ghost" style="padding:8px 14px;font-size:0.8rem;" onclick="exportHistory()">📤 Export</button>
   </div>
+  <label class="sr-only" for="history-search">Search your history</label>
+  <input id="history-search" class="history-search" type="search" placeholder="Search past documents" oninput="renderHistory()" autocomplete="off"/>
   <div id="history-list"></div>
 </section>
 
@@ -1220,6 +1222,10 @@ const PRIVACY_SHIELD_I18N = {
   "The answer format was invalid.": ["उत्तर का प्रारूप मान्य नहीं था।","答案格式无效。","సమాధాన ఫార్మాట్ చెల్లదు.","답변 형식이 올바르지 않습니다.","El formato de la respuesta no es válido.","回答の形式が無効です。"],
   "Answer ready.": ["उत्तर तैयार है।","答案已准备好。","సమాధానం సిద్ధంగా ఉంది.","답변이 준비되었습니다.","Respuesta lista.","回答の準備ができました。"],
   "Could not answer from this document. Please try again.": ["इस दस्तावेज़ के आधार पर उत्तर नहीं मिल सका। कृपया फिर कोशिश करें।","无法根据此文档回答。请重试。","ఈ పత్రం ఆధారంగా సమాధానం ఇవ్వలేకపోయాం. మళ్లీ ప్రయత్నించండి.","이 문서를 바탕으로 답변할 수 없습니다. 다시 시도하세요.","No se pudo responder a partir de este documento. Inténtalo de nuevo.","この文書に基づいて回答できませんでした。もう一度お試しください。"],
+
+  "Search your history": ["अपना इतिहास खोजें","搜索历史记录","మీ చరిత్రను శోధించండి","기록 검색","Buscar en el historial","履歴を検索"],
+  "Search past documents": ["पिछले दस्तावेज़ खोजें","搜索以前的文档","గత పత్రాలను శోధించండి","이전 문서 검색","Buscar documentos anteriores","過去の文書を検索"],
+  "No matching analyses.": ["कोई मेल खाने वाला विश्लेषण नहीं मिला।","没有找到匹配的分析。","సరిపోలే విశ్లేషణలు కనబడలేదు.","일치하는 분석이 없습니다.","No hay análisis coincidentes.","一致する分析がありません。"],
 
 };
 
@@ -3237,12 +3243,18 @@ async function translateHistoryPreview(id) {
 
 function renderHistory() {
   const storedHistory = JSON.parse(localStorage.getItem('jl_history') || '[]');
-  const history = Array.isArray(storedHistory)
+  const allHistory = Array.isArray(storedHistory)
     ? storedHistory.filter(item => item && Number.isSafeInteger(item.id) && item.id > 0)
     : [];
+  const query = String(document.getElementById('history-search')?.value || '').trim().toLocaleLowerCase();
+  const history = query ? allHistory.filter(item =>
+    [item.label, item.headline, item.bottomLine, item.documentType]
+      .some(value => typeof value === 'string' && value.toLocaleLowerCase().includes(query))
+  ) : allHistory;
   const el = document.getElementById('history-list');
   if (!history.length) {
-    el.innerHTML = '<div class="history-empty">📭<br/><br/>' + escHtml(tx('No analyses yet.')) + '<br/>' + escHtml(tx('Scan your first document to get started!')) + '</div>';
+    const emptyMessage = allHistory.length ? tx('No matching analyses.') : tx('No analyses yet.');
+    el.innerHTML = '<div class="history-empty">📭<br/><br/>' + escHtml(emptyMessage) + (allHistory.length ? '' : '<br/>' + escHtml(tx('Scan your first document to get started!'))) + '</div>';
     applyI18n();
     return;
   }
