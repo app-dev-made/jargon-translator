@@ -1237,6 +1237,14 @@ test("PDF evidence references map to actual page numbers even when earlier pages
   assert.match(html, /sourcePages\.has\(item\.pageNumber\)/);
 });
 
+test("document parties are displayed only with verified source quotations", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /const parties = Array\.isArray\(value\.parties\)/);
+  assert.match(html, /r\.parties\?\.length/);
+  assert.match(html, /Parties involved/);
+  assert.match(html, /evidenceVerified: sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\)/);
+});
+
 test("analysis validation verifies exact source quotations and preserves uncertainty labels", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /evidenceVerified: sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\) : item\.evidenceVerified === true/);
