@@ -1077,7 +1077,7 @@ test("handwriting test lab keeps image processing local and pins its model sourc
 test("saved evidence verification survives rendering without retaining the original document text", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /sourceText \? verifyQuote\(item\.sourceQuote, item\.pageNumber\) : item\.evidenceVerified === true/);
-  assert.match(html, /normalizeEvidence\(sourcePages\[pageNumber - 1\]\)/);
+  assert.match(html, /sourcePages\.get\(pageNumber\)/);
 });
 
 test("analysis results render evidence status, source quotations, page references, and next steps", () => {
