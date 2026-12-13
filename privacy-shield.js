@@ -39,8 +39,8 @@
 
   function verifyComparisonQuote(quote, source) {
     const normalize = value => String(value || "")
-      .replace(/\\[PAGE\\s+\\d+\\]\\s*/gi, " ")
-      .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
+      .replace(/\[PAGE\s+\d+\]\s*/gi, " ")
+      .replace(/\s+/g, " ").trim().toLocaleLowerCase();
     const normalizedQuote = normalize(quote);
     return normalizedQuote.length >= 12 && normalize(source).includes(normalizedQuote);
   }
