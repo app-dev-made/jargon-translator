@@ -335,23 +335,34 @@
   }
 
   function redact(text, items = detections) {
-    const placeholders = {};
-    const selected = (items || []).filter(d => d && d.selected).slice().sort((a,b) => a.start - b.start);
     const original = String(text || "");
+    const selected = (items || []).filter(d => d && d.selected !== false &&
+      Number.isInteger(d.start) && Number.isInteger(d.end) && d.start >= 0 &&
+      d.end > d.start && d.end <= original.length && original.slice(d.start, d.end).toLocaleLowerCase() === String(d.value || "").toLocaleLowerCase()
+    ).slice().sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+    // Resolve overlapping OCR/name detections deterministically: redact the
+    // longest span at the earliest start, and never apply a stale overlapping
+    // offset that could splice unrelated characters into the output.
+    const nonOverlapping = [];
+    let occupiedUntil = -1;
+    selected.forEach(item => {
+      if (item.start < occupiedUntil) return;
+      nonOverlapping.push(item);
+      occupiedUntil = item.end;
+    });
+    const placeholders = {};
     let reservedText = original;
-    selected.forEach(function (d) {
-      const key = d.type + ":" + d.value.toLowerCase();
+    nonOverlapping.forEach(function (d) {
+      const key = d.type + ":" + d.value.toLocaleLowerCase();
       if (!placeholders[key]) {
-        // Avoid collisions with placeholder-like text already present in the source
-        // or with labels assigned earlier in this pass.
         placeholders[key] = placeholderForType(d.type, reservedText);
         reservedText += " " + placeholders[key];
       }
       d.placeholder = placeholders[key];
     });
     let out = original;
-    selected.slice().sort((a,b) => b.start - a.start).forEach(function (d) {
-      const key = d.type + ":" + d.value.toLowerCase();
+    nonOverlapping.slice().reverse().forEach(function (d) {
+      const key = d.type + ":" + d.value.toLocaleLowerCase();
       out = out.slice(0, d.start) + placeholders[key] + out.slice(d.end);
     });
     return out;
