@@ -2568,14 +2568,14 @@ function validateAnalysisResult(value, sourceText = "") {
       throw new Error('The AI result contains an invalid ' + field + ' section.');
     }
   }
-  const normalizeEvidence = text => String(text || '').replace(/\\[PAGE\\s+\\d+\\]\\s*/gi, ' ')
+  const normalizeEvidence = text => String(text || '').replace(/\[PAGE\s+\d+\]\s*/gi, ' ')
     .replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
   const normalizedSource = normalizeEvidence(sourceText);
   const verifyQuote = quote => {
     const normalizedQuote = normalizeEvidence(quote);
     return !!normalizedQuote && normalizedQuote.length >= 12 && normalizedSource.includes(normalizedQuote);
   };
-  const pageMatches = String(sourceText || '').match(/\\[PAGE\\s+\\d+\\]/gi) || [];
+  const pageMatches = String(sourceText || '').match(/\[PAGE\s+\d+\]/gi) || [];
   const pageCount = pageMatches.length;
   const keyFindings = value.keyFindings.map(item => ({
     ...item,
