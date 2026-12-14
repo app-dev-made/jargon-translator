@@ -1343,7 +1343,7 @@ test("PDF findings require a matching page number while comparisons may match ei
 test("analysis validation removes misleading page labels when a quotation is missing or belongs to another page", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const start = html.indexOf("function validateAnalysisResult(value, sourceText = \"\") {");
-  const end = html.indexOf("\\n\\nasync function callGeminiText", start);
+  const end = html.indexOf("\n\nasync function callGeminiText", start);
   assert.ok(start >= 0 && end > start, "analysis validator can be isolated for a direct behavioral test");
   vm.runInNewContext(html.slice(start, end), context);
 
