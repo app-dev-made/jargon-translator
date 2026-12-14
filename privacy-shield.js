@@ -46,14 +46,23 @@
     const normalizedQuote = normalizeEvidenceText(quote);
     if (normalizedQuote.length < 12 || !String(sourceText || "").trim()) return false;
     const chunks = [...String(sourceText).matchAll(/\[PAGE\s+(\d+)\]\s*([\s\S]*?)(?=\[PAGE\s+\d+\]|$)/gi)];
-    if (chunks.length && Number.isInteger(pageNumber) && pageNumber > 0) {
+    if (chunks.length) {
+      // If page markers exist, a finding must name a real page. Falling back
+      // to whole-document matching can make an incorrect page label look valid.
+      if (!Number.isInteger(pageNumber) || pageNumber <= 0) return false;
       const page = chunks.find(match => Number(match[1]) === pageNumber);
       return !!page && normalizeEvidenceText(page[2]).includes(normalizedQuote);
     }
     return normalizeEvidenceText(sourceText).includes(normalizedQuote);
   }
   function verifyComparisonQuote(quote, source) {
-    return verifySourceQuote(quote, source, null);
+    const normalizedQuote = normalizeEvidenceText(quote);
+    if (normalizedQuote.length < 12 || !String(source || "").trim()) return false;
+    const chunks = [...String(source).matchAll(/\[PAGE\s+(\d+)\]\s*([\s\S]*?)(?=\[PAGE\s+\d+\]|$)/gi)];
+    if (chunks.length) {
+      return chunks.some(match => normalizeEvidenceText(match[2]).includes(normalizedQuote));
+    }
+    return normalizeEvidenceText(source).includes(normalizedQuote);
   }
 
   function mergePrivacyPdfOcrText(selectableText, ocrText) {
