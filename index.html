@@ -2670,19 +2670,23 @@ function validateAnalysisResult(value, sourceText = "") {
     ...item,
     evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
     pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 &&
-      item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) ? item.pageNumber : null
+      item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) &&
+      (sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true) ? item.pageNumber : null
   })) : [];
   const keyFindings = value.keyFindings.map(item => ({
     ...item,
     evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
-    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 && item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) ? item.pageNumber : null,
+    pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 &&
+      item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) &&
+      (sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true) ? item.pageNumber : null,
     certainty: ['explicit', 'interpretation', 'possible'].includes(item.certainty) ? item.certainty : 'possible'
   }));
   const importantNumbers = value.importantNumbers.map(item => ({
     ...item,
     evidenceVerified: sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true,
     pageNumber: pageCount > 0 && Number.isInteger(item.pageNumber) && item.pageNumber > 0 &&
-      item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) ? item.pageNumber : null
+      item.pageNumber <= pageCount && sourcePages.has(item.pageNumber) &&
+      (sourceText ? verifyQuote(item.sourceQuote, item.pageNumber) : item.evidenceVerified === true) ? item.pageNumber : null
   }));
   return {
     ...value,
