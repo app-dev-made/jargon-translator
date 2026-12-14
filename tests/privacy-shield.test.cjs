@@ -1259,7 +1259,7 @@ test("document parties are displayed only with verified source quotations", () =
 test("document evidence benchmark covers consumer document types and all seven supported languages", () => {
   const fixtures = JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "fixtures", "document-benchmark.json"), "utf8"));
   const supported = new Set(["English", "Hindi", "Chinese", "Telugu", "Korean", "Spanish", "Japanese"]);
-  assert.ok(fixtures.length >= 14);
+  assert.ok(fixtures.length >= 18);
   for (const fixture of fixtures) {
     assert.ok(fixture.id && fixture.type && supported.has(fixture.language));
     assert.ok(fixture.expectedQuotes.length > 0);
@@ -1370,4 +1370,13 @@ test("analysis validation removes misleading page labels when a quotation is mis
   assert.equal(result.keyFindings[2].pageNumber, null);
   assert.equal(result.importantNumbers[0].evidenceVerified, true);
   assert.equal(result.importantNumbers[0].pageNumber, 2);
+});
+
+
+test("document-analysis prompt requires full-document coverage and preserves conditional terms", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /silently inventory every material amount, date, deadline, fee, recurring charge, right, obligation, exception, condition/);
+  assert.match(html, /Words such as may, must, unless, only if, subject to, up to, and within change the meaning/);
+  assert.match(html, /Distinguish an amount billed from an amount adjusted, paid, credited, or still owed/);
+  assert.match(html, /Distinguish a deadline to respond or appeal from a payment due date/);
 });
