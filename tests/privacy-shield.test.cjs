@@ -1338,3 +1338,36 @@ test("PDF findings require a matching page number while comparisons may match ei
   const plainText = "The service fee is $25 and must be paid by May 1.";
   assert.equal(window.verifyDocumentSourceQuote(plainText, plainText, null), true);
 });
+
+
+test("analysis validation removes misleading page labels when a quotation is missing or belongs to another page", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const start = html.indexOf("function validateAnalysisResult(value, sourceText = \"\") {");
+  const end = html.indexOf("\\n\\nasync function callGeminiText", start);
+  assert.ok(start >= 0 && end > start, "analysis validator can be isolated for a direct behavioral test");
+  vm.runInNewContext(html.slice(start, end), context);
+
+  const source = "[PAGE 1] Monthly rent is $1,500 and is due on the first day. [PAGE 2] The security deposit is $500 and is refundable after move-out.";
+  const result = context.validateAnalysisResult({
+    headline: "Lease summary",
+    bottomLine: "The lease sets rent and a deposit.",
+    keyFindings: [
+      { title: "Rent", whatItMeans: "Monthly rent is $1,500.", category: "money", certainty: "explicit", sourceQuote: "Monthly rent is $1,500 and is due on the first day.", pageNumber: 1 },
+      { title: "Deposit", whatItMeans: "The deposit is $500.", category: "money", certainty: "explicit", sourceQuote: "The security deposit is $500 and is refundable after move-out.", pageNumber: 1 },
+      { title: "Unsupported fee", whatItMeans: "A $900 fee applies.", category: "money", certainty: "explicit", sourceQuote: "A $900 processing fee is due immediately.", pageNumber: 2 }
+    ],
+    importantNumbers: [
+      { label: "Deposit", value: "$500", context: "Refundable after move-out.", sourceQuote: "The security deposit is $500 and is refundable after move-out.", pageNumber: 2 }
+    ],
+    parties: []
+  }, source);
+
+  assert.equal(result.keyFindings[0].evidenceVerified, true);
+  assert.equal(result.keyFindings[0].pageNumber, 1);
+  assert.equal(result.keyFindings[1].evidenceVerified, false);
+  assert.equal(result.keyFindings[1].pageNumber, null);
+  assert.equal(result.keyFindings[2].evidenceVerified, false);
+  assert.equal(result.keyFindings[2].pageNumber, null);
+  assert.equal(result.importantNumbers[0].evidenceVerified, true);
+  assert.equal(result.importantNumbers[0].pageNumber, 2);
+});
