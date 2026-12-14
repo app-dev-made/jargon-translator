@@ -1320,3 +1320,21 @@ test("main image upload offers explicit Gemini consent and routes transcription 
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-(?:ocr-)?\d+/);
 });
 
+
+
+test("PDF findings require a matching page number while comparisons may match either source page", () => {
+  const source = "[PAGE 1] The service fee is $25 and must be paid by May 1. [PAGE 2] Monthly rent is $2,000 and is due on the first day.";
+  const pageOneQuote = "The service fee is $25 and must be paid by May 1.";
+  const pageTwoQuote = "Monthly rent is $2,000 and is due on the first day.";
+
+  assert.equal(window.verifyDocumentSourceQuote(pageOneQuote, source, 1), true);
+  assert.equal(window.verifyDocumentSourceQuote(pageOneQuote, source, 2), false);
+  assert.equal(window.verifyDocumentSourceQuote(pageOneQuote, source, null), false);
+  assert.equal(window.verifyDocumentSourceQuote(pageOneQuote, source, 99), false);
+  assert.equal(window.verifyDocumentSourceQuote(pageTwoQuote, source, 2), true);
+  assert.equal(window.verifyDocumentComparisonQuote(pageOneQuote, source), true);
+  assert.equal(window.verifyDocumentComparisonQuote(pageTwoQuote, source), true);
+
+  const plainText = "The service fee is $25 and must be paid by May 1.";
+  assert.equal(window.verifyDocumentSourceQuote(plainText, plainText, null), true);
+});
