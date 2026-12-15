@@ -1292,7 +1292,7 @@ test("all photo and camera intake uses local OCR and enters Privacy Shield befor
   assert.match(html, /drawImage\(video, 0, 0, canvas\.width, canvas\.height\)/);
   assert.match(html, /processImageFile\(photo\)/);
   assert.doesNotMatch(html, /transcribeHandwritingWithGemini|handwritingOcrApproved:\s*true|requestHandwritingImageConsent/);
-  assert.doesNotMatch(apiProxy, /body\.handwritingOcrApproved === true/);
+  assert.match(apiProxy, /if \(body\.handwritingOcrApproved === true \|\| body\.handwritingImage\)/);
   assert.doesNotMatch(apiProxy, /const isHandwriting/);
   assert.match(apiProxy, /handwriting image.*not accepted|raw image.*not accepted/i);
 });
