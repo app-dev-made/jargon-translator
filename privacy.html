@@ -21,20 +21,20 @@
   <p>This policy explains what EasyEnglish processes, what stays on your device, and what is sent to Google Gemini. EasyEnglish helps explain documents; it is not a secure document vault or a guarantee that every personal detail will be detected.</p>
 
   <div class="notice">
-    <strong>Important:</strong> Only the reviewed text you approve is sent to Google Gemini for document analysis. If you choose <strong>Send to Gemini</strong> for handwriting recognition, the image itself is sent to Google Gemini before the transcription is reviewed or redacted. Redacting the transcription later does not remove information from the image already shared.
+    <strong>Important:</strong> Photos, scans, PDFs, and Word documents are processed on your device to extract text. The original image or file is not sent for document analysis. Only the text you review and approve is sent to Google Gemini. Text redaction does not alter the original file.
   </div>
 
   <h2>1. Text, PDFs, and images</h2>
   <ul>
     <li><strong>Pasted text and text files:</strong> The text is reviewed in your browser using Privacy Shield. The redacted preview is what EasyEnglish sends for analysis after you select Check and then Confirm &amp; send. If you leave a suggestion unchecked, that original text remains in the request. You are asked to confirm that unchecked suggestions are false positives.</li>
     <li><strong>PDFs:</strong> PDF text extraction and OCR for scanned pages run in your browser. The original PDF file is not sent for document analysis; the reviewed text is sent after you approve it.</li>
-    <li><strong>Photos and scans:</strong> You can choose <strong>Use local OCR</strong> to keep the image on your device while text recognition runs locally, or choose <strong>Send to Gemini</strong> to share the image for handwriting recognition. Local OCR may misread handwriting. Gemini can also make mistakes, so compare every word with the original.</li>
+    <li><strong>Word documents:</strong> Supported .docx files are unpacked and their document text, headers, footers, notes, and comments are extracted in your browser. The reviewed text is sent only after you approve it.</li>
+    <li><strong>Photos and scans:</strong> Text recognition runs locally in your browser. The original image is not sent to Gemini for transcription or analysis. Local OCR may misread handwriting, so compare every extracted word with the original before approving the text.</li>
     <li><strong>Redaction limits:</strong> Automatic detection can miss personal information or flag ordinary words incorrectly. Review the entire text, not just the checklist. Text redaction does not alter or sanitize the original PDF or image file.</li>
   </ul>
 
   <h2>2. Google Gemini and third-party processing</h2>
   <p>When you approve an analysis, follow-up question, saved-result translation, or document comparison, the relevant reviewed text is sent to Google Gemini through the EasyEnglish API. Follow-up questions send the reviewed text again. Comparing two saved documents sends both reviewed texts again after a separate confirmation.</p>
-  <p>If you choose Gemini handwriting recognition, the selected image is sent to Google Gemini for transcription. The image may contain names, addresses, signatures, or other information that text redaction cannot remove after the image has been shared.</p>
   <p>Google's handling, retention, and possible use of submitted content depend on the Google API service, account configuration, and terms that apply to EasyEnglish's configured API account. Review Google's current terms and privacy information before sending sensitive content. Do not submit passwords, full payment-card details, government identification numbers, or confidential medical, legal, financial, or immigration records.</p>
 
   <h2>3. Information stored on your device</h2>
@@ -46,7 +46,7 @@
   <p>Use <strong>Settings → Delete All My Data</strong> to clear EasyEnglish-managed local history, saved comparisons, API key, settings, and other app-managed local data. You can also delete individual analyses from History. Clearing local data does not delete content already sent to Google Gemini or control any provider-side retention. For provider-side data requests, use Google's applicable privacy and data controls.</p>
 
   <h2>5. Camera and device permissions</h2>
-  <p>The camera is used only when you choose Scan Document. The image is processed locally if you choose Use local OCR. If you choose Send to Gemini, the image is sent for handwriting recognition as described above. EasyEnglish does not need access to your camera when you use Paste Email / Text or upload a text file.</p>
+  <p>The camera is used only when you choose Scan Document. Captured images are processed locally for text recognition and are not sent as image files to Gemini. Only the reviewed text is sent after you approve it. EasyEnglish does not need camera access when you paste text or upload a document.</p>
 
   <h2>6. Accuracy and important decisions</h2>
   <p>OCR and AI explanations can be incomplete or incorrect. Evidence quotations are checked against extracted text, but that does not prove the extraction itself is perfect or that an interpretation is legally correct. Verify important passages against the original document and consult a qualified professional before making legal, financial, medical, or other high-impact decisions.</p>
