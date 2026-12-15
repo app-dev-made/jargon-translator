@@ -136,8 +136,10 @@ test("evidence labels distinguish quote matching from verifying the underlying e
 
 test("privacy policy accurately explains Gemini image sharing and local retention", () => {
   const policy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy.html"), "utf8");
-  assert.match(policy, /image itself is sent to Google Gemini/);
-  assert.match(policy, /Redacting the transcription later does not remove information/);
+  assert.match(policy, /Photos, scans, PDFs, and Word documents are processed on your device/);
+  assert.match(policy, /The original image or file is not sent for document analysis/);
+  assert.match(policy, /Supported \.docx files are unpacked/);
+  assert.doesNotMatch(policy, /Send to Gemini.*share the image/);
   assert.match(policy, /local storage/);
   assert.match(policy, /up to the 10 most recent saved analyses/);
   assert.match(policy, /does not delete content already sent to Google Gemini/);
