@@ -571,7 +571,7 @@ body.dark-mode {
   </div>
 
   <input type="file" id="camera-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" capture="environment"/>
-  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,application/pdf,text/plain,text/csv,text/markdown"/>
+  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx,text/plain,text/csv,text/markdown"/>
   <div class="modal-overlay" id="live-camera-modal" role="dialog" aria-modal="true" aria-labelledby="live-camera-title">
     <div class="modal-sheet">
       <div class="modal-handle"></div>
@@ -718,28 +718,6 @@ body.dark-mode {
       <button class="btn btn-primary" id="privacy-image-dismiss">Got it</button>
     </div>
   </div>
-
-<div class="modal-overlay consent-overlay" id="handwriting-consent-modal" role="dialog" aria-modal="true" aria-labelledby="handwriting-consent-title" aria-describedby="handwriting-consent-intro" hidden>
-  <div class="modal-sheet consent-sheet">
-    <div class="modal-handle"></div>
-    <div class="privacy-kicker">🛡️ EASYENGLISH · PRIVACY CHOICE</div>
-    <h2 class="modal-title" id="handwriting-consent-title">Before Gemini reads your handwriting</h2>
-    <p class="consent-intro" id="handwriting-consent-intro">Please understand what will be shared before continuing.</p>
-    <section class="consent-section">
-      <h3>Privacy notice</h3>
-      <p>If you continue, this image will be sent to Google Gemini so it can read the handwriting. The image is shared only after you choose Continue. Redacting the recognized text later will not remove information from the image already shared.</p>
-    </section>
-    <section class="consent-section consent-accuracy">
-      <h3>Accuracy warning</h3>
-      <p>Gemini can misread messy, faint, or unclear handwriting. Check every word, especially names, dates, addresses, and numbers, against the original. Do not rely on the transcription as an accurate or official copy.</p>
-    </section>
-    <p class="consent-reminder">Only the recognized text will enter Privacy Shield for review. The original image is not redacted by that process.</p>
-    <div class="consent-actions">
-      <button type="button" class="btn btn-ghost" id="handwriting-consent-cancel">Use local OCR</button>
-      <button type="button" class="btn btn-primary" id="handwriting-consent-accept">Send to Gemini</button>
-    </div>
-  </div>
-</div>
 
 <!-- ── DRAFT EMAIL MODAL ── -->
 <div class="draft-modal" id="draft-modal" role="dialog" aria-modal="true" aria-label="Draft email">
@@ -2172,91 +2150,66 @@ async function extractPdfTextLocally(file) {
     } catch (_) {}
   }
 }
-async function prepareHandwritingImageForGemini(file) {
-  if (!window.createImageBitmap) throw new Error('This browser cannot prepare the image for handwriting recognition.');
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  try {
-    if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > MAX_PRIVACY_IMAGE_PIXELS) {
-      throw new Error('Image dimensions are too large to process safely. Please use a smaller image or crop it.');
-    }
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('The image could not be prepared.');
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    let dataUrl = '';
-    for (const quality of [0.88, 0.78, 0.68, 0.58]) {
-      dataUrl = canvas.toDataURL('image/jpeg', quality);
-      if (dataUrl.length <= 3100000) break;
-    }
-    canvas.width = 0;
-    canvas.height = 0;
-    const match = dataUrl.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/);
-    if (!match || match[1].length > 3100000) {
-      throw new Error('This image is too large to send for handwriting recognition. Try cropping it.');
-    }
-    return match[1];
-  } finally {
-    bitmap.close?.();
-  }
-}
-async function transcribeHandwritingWithGemini(file) {
-  const imageBase64 = await prepareHandwritingImageForGemini(file);
-  setPrivacyOcrProgress('Reading handwriting with Gemini…', 40);
-  const response = await fetch('/api/translate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      handwritingOcrApproved: true,
-      handwritingImage: { mimeType: 'image/jpeg', data: imageBase64 }
-    })
+let privacyZipPromise = null;
+function loadPrivacyZipJs() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  if (!privacyZipPromise) privacyZipPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+    script.onload = () => window.JSZip ? resolve(window.JSZip) : reject(new Error('Could not read that file. Please try another.'));
+    script.onerror = () => reject(new Error('Could not read that file. Please try another.'));
+    document.head.appendChild(script);
+  }).catch(error => {
+    privacyZipPromise = null;
+    throw error;
   });
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
-    throw new Error('Gemini handwriting recognition failed (' + response.status + '): ' + errorText.slice(0, 120));
-  }
-  const result = await response.json();
-  const transcription = String(result?.candidates?.[0]?.content?.parts?.find(part => typeof part.text === 'string')?.text || '').trim();
-  if (!transcription || transcription.replace(/\s/g, '').length < 5) {
-    throw new Error('Gemini could not read enough handwriting. Try a clearer photo.');
-  }
-  if (transcription.length > MAX_PRIVACY_EXTRACTED_CHARS) {
-    throw new Error('The transcription is too long to review safely. Split the document into smaller sections.');
-  }
-  return transcription;
+  return privacyZipPromise;
 }
-function requestHandwritingImageConsent() {
-  const modal = document.getElementById('handwriting-consent-modal');
-  const accept = document.getElementById('handwriting-consent-accept');
-  const cancel = document.getElementById('handwriting-consent-cancel');
-  if (!modal || !accept || !cancel) return Promise.resolve(false);
-  return new Promise(resolve => {
-    let settled = false;
-    const finish = approved => {
-      if (settled) return;
-      settled = true;
-      modal.classList.remove('open');
-      modal.hidden = true;
-      accept.removeEventListener('click', onAccept);
-      cancel.removeEventListener('click', onCancel);
-      modal.removeEventListener('click', onBackdrop);
-      document.removeEventListener('keydown', onKeydown);
-      resolve(approved);
-    };
-    const onAccept = () => finish(true);
-    const onCancel = () => finish(false);
-    const onBackdrop = event => { if (event.target === modal) finish(false); };
-    const onKeydown = event => { if (event.key === 'Escape') finish(false); };
-    accept.addEventListener('click', onAccept);
-    cancel.addEventListener('click', onCancel);
-    modal.addEventListener('click', onBackdrop);
-    document.addEventListener('keydown', onKeydown);
-    modal.hidden = false;
-    modal.classList.add('open');
-    accept.focus();
+async function extractDocxTextLocally(file) {
+  const JSZip = await loadPrivacyZipJs();
+  const zip = await JSZip.loadAsync(await file.arrayBuffer(), { checkCRC32: true });
+  const documentPath = 'word/document.xml';
+  if (!zip.files[documentPath] || zip.files[documentPath].dir) {
+    throw new Error('Could not read that file. Please try another.');
+  }
+  const xmlPaths = Object.keys(zip.files).filter(path =>
+    /^word\/(?:document|header\d+|footer\d+|footnotes|endnotes|comments)\.xml$/i.test(path) &&
+    !zip.files[path].dir
+  ).sort((a, b) => {
+    if (a === documentPath) return -1;
+    if (b === documentPath) return 1;
+    return a.localeCompare(b);
   });
+  const wordNamespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const sections = [];
+  let totalXmlBytes = 0;
+  for (const path of xmlPaths) {
+    const entry = zip.files[path];
+    const declaredSize = Number(entry?._data?.uncompressedSize || 0);
+    if (declaredSize > 8 * 1024 * 1024 || totalXmlBytes + declaredSize > 24 * 1024 * 1024) {
+      throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
+    }
+    const xml = await entry.async('string');
+    totalXmlBytes += declaredSize || new TextEncoder().encode(xml).byteLength;
+    if (totalXmlBytes > 24 * 1024 * 1024) {
+      throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
+    }
+    const parsed = new DOMParser().parseFromString(xml, 'application/xml');
+    if (parsed.getElementsByTagName('parsererror').length) {
+      throw new Error('Could not read that file. Please try another.');
+    }
+    const paragraphs = Array.from(parsed.getElementsByTagNameNS(wordNamespace, 'p'));
+    const sectionText = paragraphs.map(paragraph =>
+      Array.from(paragraph.getElementsByTagNameNS(wordNamespace, 't'))
+        .map(node => node.textContent || '')
+        .join('')
+    ).filter(Boolean).join('\n');
+    if (sectionText) sections.push(sectionText);
+    if (sections.join('\n\n').length > MAX_PRIVACY_EXTRACTED_CHARS) {
+      throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
+    }
+  }
+  return sections.join('\n\n').trim();
 }
 
 async function processImageFile(file) {
@@ -2266,6 +2219,7 @@ async function processImageFile(file) {
   const fileName = String(file.name || '');
   const isPdf = fileType === 'application/pdf' || /\.pdf$/i.test(fileName);
   const isImage = fileType === 'image/jpeg' || fileType === 'image/png' || fileType === 'image/webp' || fileType === 'image/bmp' || fileType === 'image/gif' || /\.(?:jpe?g|png|webp|bmp|gif)$/i.test(fileName);
+  const isDocx = fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || /\.docx$/i.test(fileName);
   const isText = fileType === 'text/plain' || fileType === 'text/csv' || fileType === 'text/markdown' || /\.(txt|csv|md)$/i.test(fileName);
   try {
     if (!Number.isFinite(file.size) || file.size <= 0) {
@@ -2281,13 +2235,10 @@ async function processImageFile(file) {
     if (isPdf) {
       extracted = await extractPdfTextLocally(file);
     } else if (isImage) {
-      const approvedForGemini = await requestHandwritingImageConsent();
-      if (approvedForGemini) {
-        extracted = await transcribeHandwritingWithGemini(file);
-      } else {
-        // The user chose the on-device option. Do not send the image to Gemini.
-        extracted = await extractImageTextLocally(file);
-      }
+      // All image OCR stays on this device. The image is never sent before text review.
+      extracted = await extractImageTextLocally(file);
+    } else if (isDocx) {
+      extracted = await extractDocxTextLocally(file);
     } else if (isText) {
       extracted = await file.text();
     } else {
@@ -2302,7 +2253,7 @@ async function processImageFile(file) {
     if (typeof window.beginPrivacyFileReview !== 'function') {
       throw new Error('Privacy review is unavailable. Please reload the app.');
     }
-    const safeLabel = isPdf ? 'Uploaded PDF' : isImage ? 'Uploaded image' : 'Uploaded text file';
+    const safeLabel = isPdf ? 'Uploaded PDF' : isImage ? 'Uploaded image' : isDocx ? 'Uploaded Word document' : 'Uploaded text file';
     window.beginPrivacyFileReview(extracted, safeLabel);
   } catch (e) {
     const rawMessage = String(e.message || '');
