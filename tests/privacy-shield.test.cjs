@@ -1318,7 +1318,7 @@ test("DOCX extraction reads body, headers, footers, notes, comments, and embedde
   const start = html.indexOf("let privacyZipPromise = null;");
   const end = html.indexOf("async function processImageFile(file) {", start);
   assert.ok(start >= 0 && end > start, "DOCX extraction helpers can be isolated");
-  const source = html.slice(start, end) + "\\nglobalThis.runDocxExtraction = extractDocxTextLocally;";
+  const source = html.slice(start, end) + "\nglobalThis.runDocxExtraction = extractDocxTextLocally;";
 
   const xml = value => '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>' + value + '</w:t></w:r></w:p></w:body></w:document>';
   const content = {
@@ -1340,8 +1340,8 @@ test("DOCX extraction reads body, headers, footers, notes, comments, and embedde
   const fakeWindow = { JSZip: { loadAsync: async () => zip } };
   class FakeDOMParser {
     parseFromString(markup) {
-      const paragraphs = [...markup.matchAll(/<w:p(?:\\s[^>]*)?>([\\s\\S]*?)<\\/w:p>/g)].map(match => {
-        const nodes = [...match[1].matchAll(/<w:t(?:\\s[^>]*)?>([\\s\\S]*?)<\\/w:t>/g)]
+      const paragraphs = [...markup.matchAll(/<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g)].map(match => {
+        const nodes = [...match[1].matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)]
           .map(textMatch => ({ textContent: textMatch[1] }));
         return { getElementsByTagNameNS(_namespace, name) { return name === "t" ? nodes : []; } };
       });
