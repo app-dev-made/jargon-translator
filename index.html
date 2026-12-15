@@ -1874,6 +1874,7 @@ async function triggerCamera() {
   const capture = document.getElementById('live-camera-capture');
   title.textContent = tx('Take a document photo');
   help.textContent = tx('Keep the document in view, then choose Capture photo. The photo is processed on this device for text recognition. Only text you review and approve is sent for analysis.');
+  video.setAttribute('aria-label', tx('Live camera preview'));
   cancel.textContent = tx('Cancel');
   capture.textContent = tx('Capture photo');
   cancel.onclick = stopLiveCamera;
@@ -3682,6 +3683,22 @@ function escHtml(str) {
 
 // ── KEYBOARD SHORTCUTS ──
 document.addEventListener('keydown', e => {
+  const cameraModal = document.getElementById('live-camera-modal');
+  if (cameraModal?.classList.contains('open') && e.key === 'Tab') {
+    const focusable = Array.from(cameraModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter(element => element.offsetParent !== null);
+    if (focusable.length) {
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !cameraModal.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !cameraModal.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
   if (e.key === 'Escape') {
     if (document.getElementById('live-camera-modal')?.classList.contains('open')) {
       e.preventDefault();
