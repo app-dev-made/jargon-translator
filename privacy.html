@@ -28,7 +28,7 @@
   <ul>
     <li><strong>Pasted text and text files:</strong> The text is reviewed in your browser using Privacy Shield. The redacted preview is what EasyEnglish sends for analysis after you select Check and then Confirm &amp; send. If you leave a suggestion unchecked, that original text remains in the request. You are asked to confirm that unchecked suggestions are false positives.</li>
     <li><strong>PDFs:</strong> PDF text extraction and OCR for scanned pages run in your browser. The original PDF file is not sent for document analysis; the reviewed text is sent after you approve it.</li>
-    <li><strong>Word documents:</strong> Supported .docx files are unpacked and their document text, headers, footers, notes, and comments are extracted in your browser. The reviewed text is sent only after you approve it.</li>
+    <li><strong>Word documents:</strong> Supported .docx files are unpacked in your browser. Document text, headers, footers, notes, comments, and supported embedded images are extracted or OCR-processed locally. Unsupported embedded image formats stop extraction rather than being silently skipped. Only reviewed text is sent after you approve it.</li>
     <li><strong>Photos and scans:</strong> Text recognition runs locally in your browser. The original image is not sent to Gemini for transcription or analysis. Local OCR may misread handwriting, so compare every extracted word with the original before approving the text.</li>
     <li><strong>Redaction limits:</strong> Automatic detection can miss personal information or flag ordinary words incorrectly. Review the entire text, not just the checklist. Text redaction does not alter or sanitize the original PDF or image file.</li>
   </ul>
