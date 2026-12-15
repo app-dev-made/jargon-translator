@@ -1313,6 +1313,69 @@ test("PDF, DOCX, image, and text-file uploads all extract locally and enter the 
 
 
 
+test("DOCX extraction reads body, headers, footers, notes, comments, and embedded images locally", async () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const start = html.indexOf("let privacyZipPromise = null;");
+  const end = html.indexOf("async function processImageFile(file) {", start);
+  assert.ok(start >= 0 && end > start, "DOCX extraction helpers can be isolated");
+  const source = html.slice(start, end) + "\\nglobalThis.runDocxExtraction = extractDocxTextLocally;";
+
+  const xml = value => '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>' + value + '</w:t></w:r></w:p></w:body></w:document>';
+  const content = {
+    "word/document.xml": xml("Main document text"),
+    "word/header1.xml": xml("Header reference"),
+    "word/footer1.xml": xml("Footer reference"),
+    "word/footnotes.xml": xml("Footnote reference"),
+    "word/endnotes.xml": xml("Endnote reference"),
+    "word/comments.xml": xml("Comment reference")
+  };
+  const mediaPath = "word/media/image1.png";
+  const allPaths = [...Object.keys(content), mediaPath];
+  const files = Object.fromEntries(allPaths.map(path => [path, {
+    dir: false,
+    _data: { uncompressedSize: (content[path] || "image").length },
+    async: async type => type === "blob" ? { size: 128 } : content[path]
+  }]));
+  const zip = { files, file(path) { return files[path]; } };
+  const fakeWindow = { JSZip: { loadAsync: async () => zip } };
+  class FakeDOMParser {
+    parseFromString(markup) {
+      const paragraphs = [...markup.matchAll(/<w:p(?:\\s[^>]*)?>([\\s\\S]*?)<\\/w:p>/g)].map(match => {
+        const nodes = [...match[1].matchAll(/<w:t(?:\\s[^>]*)?>([\\s\\S]*?)<\\/w:t>/g)]
+          .map(textMatch => ({ textContent: textMatch[1] }));
+        return { getElementsByTagNameNS(_namespace, name) { return name === "t" ? nodes : []; } };
+      });
+      return {
+        getElementsByTagName() { return []; },
+        getElementsByTagNameNS(_namespace, name) { return name === "p" ? paragraphs : []; }
+      };
+    }
+  }
+  class FakeFile {
+    constructor(_parts, name, options) { this.name = name; this.type = options.type; this.size = 128; }
+  }
+  const sandbox = {
+    window: fakeWindow,
+    document: { createElement() { return {}; }, head: { appendChild() {} } },
+    DOMParser: FakeDOMParser,
+    File: FakeFile,
+    TextEncoder,
+    MAX_PRIVACY_EXTRACTED_CHARS: 90000,
+    MAX_PRIVACY_FILE_BYTES: 15 * 1024 * 1024,
+    extractImageTextLocally: async image => {
+      assert.equal(image.type, "image/png");
+      return "Embedded image text with Account Number 123456789";
+    }
+  };
+  vm.runInNewContext(source, sandbox);
+  const extracted = await sandbox.runDocxExtraction({ arrayBuffer: async () => new ArrayBuffer(0) });
+  for (const expected of ["Main document text", "Header reference", "Footer reference", "Footnote reference", "Endnote reference", "Comment reference", "Embedded image text with Account Number 123456789"]) {
+    assert.ok(extracted.includes(expected), "missing extracted DOCX content: " + expected);
+  }
+});
+
+
+
 test("PDF findings require a matching page number while comparisons may match either source page", () => {
   const source = "[PAGE 1] The service fee is $25 and must be paid by May 1. [PAGE 2] Monthly rent is $2,000 and is due on the first day.";
   const pageOneQuote = "The service fee is $25 and must be paid by May 1.";
