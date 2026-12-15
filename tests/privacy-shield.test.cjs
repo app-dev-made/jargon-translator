@@ -1155,7 +1155,7 @@ test("unchecked suggestions are clearly disclosed before the send action in ever
 });
 
 
-test("handwriting test lab keeps image processing local and pins its model source", () => {
+test("handwriting test lab keeps the photo local and uses only the on-device model", () => {
   const root = require("node:path").join(__dirname, "..");
   const html = fs.readFileSync(require("node:path").join(root, "handwriting-lab.html"), "utf8");
   const app = fs.readFileSync(require("node:path").join(root, "handwriting-lab.js"), "utf8");
@@ -1165,14 +1165,10 @@ test("handwriting test lab keeps image processing local and pins its model sourc
 
   assert.ok(html.includes("EXPERIMENTAL · ENGLISH ONLY"));
   assert.match(html, /photo stays on this device/i);
-  assert.match(html, /Try Gemini AI on selected line/i);
-  assert.match(html, /Only if you choose the Gemini button, the selected line image \(not the whole photo\) is sent to Google Gemini/i);
-  assert.match(html, /AI handwriting transcription is not guaranteed to be accurate/i);
-  assert.match(html, /id="ai-recognized-text"/);
-  assert.ok(app.includes("aiOutput.value = transcription"));
-  assert.ok(app.includes("handwritingOcrApproved: true"));
-  assert.ok(app.includes("handwritingImage: { mimeType: 'image/jpeg', data: base64 }"));
-  assert.ok(app.includes("selected line to Google Gemini"));
+  assert.match(html, /Recognize selected line \(on this device\)/i);
+  assert.match(html, /One manually selected line per recognition/);
+  assert.doesNotMatch(html, /Gemini AI|AI second reading|sent to Google Gemini/i);
+  assert.doesNotMatch(app, /Gemini|handwritingOcrApproved|handwritingImage|fetch\(|FileReader|aiRecognizeButton/);
   assert.ok(app.includes("https://raw.githubusercontent.com/shashank11yadav/AccuScan/d0b53c9d80825a49d9c6e1519c9f433838b5bf19/web/public/models/model.onnx"));
   assert.ok(app.includes("createImageBitmap(file, { imageOrientation: 'from-image' })"));
   assert.ok(worker.includes("onnxruntime-web@1.31.1"));
