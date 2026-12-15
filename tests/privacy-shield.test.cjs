@@ -1280,45 +1280,32 @@ test("analysis validation verifies exact source quotations and preserves uncerta
 });
 
 
-test("Gemini handwriting consent uses a responsive accessible EasyEnglish dialog, not a browser alert", () => {
-  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.match(html, /id="handwriting-consent-modal"[^>]*role="dialog"[^>]*aria-modal="true"/);
-  assert.match(html, /id="handwriting-consent-accept"/);
-  assert.match(html, /id="handwriting-consent-cancel"/);
-  assert.match(html, /requestHandwritingImageConsent\(\)/);
-  assert.match(html, /await requestHandwritingImageConsent\(\)/);
-  assert.match(html, /Escape/);
-  assert.match(css, /\.consent-overlay\[hidden\]/);
-  assert.match(css, /@media \(max-width: 600px\)[\s\S]*\.consent-actions/);
-  assert.match(html, /"Before Gemini reads your handwriting": \[/);
-  assert.match(html, /"Send to Gemini": \[/);
-  assert.match(html, /"Use local OCR": \[/);
-  assert.doesNotMatch(html, /window\.confirm\([\s\S]*Handwriting recognition privacy notice/);
-});
-
-
-test("main image upload offers explicit Gemini consent and routes transcription into Privacy Shield", () => {
+test("all photo and camera intake uses local OCR and enters Privacy Shield before any AI request", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const apiProxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
-  assert.match(html, /id="handwriting-consent-modal"/);
-  assert.match(html, /image will be sent to Google Gemini/);
-  assert.match(html, /messy, faint, or unclear handwriting/);
-  assert.match(html, /Before Gemini reads your handwriting/);
-  assert.match(html, /handwritingOcrApproved:\s*true/);
-  assert.match(html, /handwritingImage:\s*\{\s*mimeType:\s*'image\/jpeg',\s*data:\s*imageBase64\s*\}/);
+  assert.match(html, /if \(isImage\) \{\s*\/\/ All image OCR stays on this device\. The image is never sent before text review\.\s*extracted = await extractImageTextLocally\(file\);\s*\}/);
   assert.match(html, /window\.beginPrivacyFileReview\(extracted, safeLabel\)/);
-  assert.match(html, /if \(approvedForGemini\) \{[\s\S]*transcribeHandwritingWithGemini\(file\)[\s\S]*else \{[\s\S]*extractImageTextLocally\(file\)/);
-  assert.match(html, /Choose Send to Gemini to share the image for handwriting recognition/);
   assert.match(html, /navigator\.mediaDevices\?\.getUserMedia/);
   assert.match(html, /drawImage\(video, 0, 0, canvas\.width, canvas\.height\)/);
   assert.match(html, /processImageFile\(photo\)/);
-  assert.match(html, /liveCameraStream\.getTracks\(\)\.forEach/);
-  assert.match(html, /Capture photo/);
-  assert.match(apiProxy, /body\.handwritingOcrApproved === true/);
-  assert.match(apiProxy, /handwritingImage\.data\.length <= 3200000/);
-  assert.match(html, /privacy-shield\.css\?v=privacy-shield-(?:ocr-)?\d+/);
+  assert.doesNotMatch(html, /transcribeHandwritingWithGemini|handwritingOcrApproved:\s*true|requestHandwritingImageConsent/);
+  assert.doesNotMatch(apiProxy, /body\.handwritingOcrApproved === true/);
+  assert.match(apiProxy, /handwriting image.*not accepted|raw image.*not accepted/i);
 });
+
+test("PDF, DOCX, image, and text-file uploads all extract locally and enter the same review gate", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /application\/pdf/);
+  assert.match(html, /application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document/);
+  assert.match(html, /\.docx/);
+  assert.match(html, /async function extractDocxTextLocally\(file\)/);
+  assert.match(html, /word\/document\.xml/);
+  assert.match(html, /word\/(?:document|header\\d\+|footer\\d\+|footnotes|endnotes|comments)/);
+  assert.match(html, /if \(isPdf\) \{[\s\S]*extractPdfTextLocally\(file\)[\s\S]*else if \(isImage\)[\s\S]*extractImageTextLocally\(file\)[\s\S]*else if \(isDocx\)[\s\S]*extractDocxTextLocally\(file\)[\s\S]*else if \(isText\)[\s\S]*file\.text\(\)/);
+  assert.match(html, /window\.beginPrivacyFileReview\(extracted, safeLabel\)/);
+  assert.match(html, /The redacted preview is what EasyEnglish sends for analysis/);
+});
+
 
 
 
