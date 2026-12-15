@@ -375,6 +375,33 @@ test("identification-number detections receive a working redaction placeholder a
   assert.equal(key[0].value, "X12345678");
 });
 
+test("detects healthcare, insurance, tax, and international bank identifiers in the review checklist", () => {
+  const text = [
+    "Medical Record Number: MRN-847291",
+    "Patient Account Number: PA12345678",
+    "Patient ID: PT-928374",
+    "Policy ID: POL-928374",
+    "Claim ID: CLM-123456",
+    "Tax ID: 12-3456789",
+    "IBAN: GB82 WEST 1234 5698 7654 32",
+    "Date of Birth: 1998-04-23"
+  ].join(". ");
+  const matches = scan(text);
+  for (const [type, value] of [
+    ["id", "MRN-847291"],
+    ["account", "PA12345678"],
+    ["id", "PT-928374"],
+    ["id", "POL-928374"],
+    ["id", "CLM-123456"],
+    ["id", "12-3456789"],
+    ["account", "GB82 WEST 1234 5698 7654 32"],
+    ["dob", "1998-04-23"]
+  ]) {
+    assert.ok(matches.some(item => item.type === type && item.value === value),
+      "missing " + type + " detection for " + value);
+  }
+});
+
 test("detects post-office box addresses without treating ordinary city names as personal data", () => {
   const text = "Mailing address: P.O. Box 1234. I live in San Jose and visit Chicago.";
   const matches = scan(text);
