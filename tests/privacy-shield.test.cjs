@@ -1280,6 +1280,18 @@ test("analysis validation verifies exact source quotations and preserves uncerta
 });
 
 
+test("desktop camera modal is keyboard accessible and releases camera resources on close or page hide", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /aria-modal="true" aria-labelledby="live-camera-title"/);
+  assert.match(html, /aria-label="Live camera preview"/);
+  assert.match(html, /cancel\.focus\(\{preventScroll:true\}\)/);
+  assert.match(html, /if \(document\.getElementById\('live-camera-modal'\)\?\.classList\.contains\('open'\)\)\s*\{\s*e\.preventDefault\(\);\s*closeLiveCamera\(\);/);
+  assert.match(html, /getTracks\(\)\.forEach\(track =>\s*\{\s*try \{ track\.stop\(\); \}/);
+  assert.match(html, /document\.addEventListener\('visibilitychange',[\s\S]*?if \(document\.hidden\) stopLiveCamera\(false\)/);
+  assert.match(html, /window\.addEventListener\('pagehide',[\s\S]*?stopLiveCamera\(false\)/);
+  assert.match(html, /scan-doc-btn'\)\?\.focus\(\{preventScroll:true\}\)/);
+});
+
 test("all photo and camera intake uses local OCR and enters Privacy Shield before any AI request", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const apiProxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
