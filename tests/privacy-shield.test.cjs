@@ -139,6 +139,7 @@ test("privacy policy accurately explains Gemini image sharing and local retentio
   assert.match(policy, /Photos, scans, PDFs, and Word documents are processed on your device/);
   assert.match(policy, /The original image or file is not sent for document analysis/);
   assert.match(policy, /Supported \.docx files are unpacked/);
+  assert.match(policy, /supported embedded images are extracted or OCR-processed locally/);
   assert.doesNotMatch(policy, /Send to Gemini.*share the image/);
   assert.match(policy, /local storage/);
   assert.match(policy, /up to the 10 most recent saved analyses/);
