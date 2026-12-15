@@ -2199,6 +2199,36 @@ async function extractDocxTextLocally(file) {
       throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
     }
   }
+
+  // DOCX files can contain screenshots or scanned pages inside the package.
+  // OCR those images locally too; fail closed on unsupported embedded formats
+  // rather than silently pretending the Word document was fully extracted.
+  const mediaPaths = Object.keys(zip.files).filter(path =>
+    /^word\/media\/[^/]+$/i.test(path) && !zip.files[path].dir
+  );
+  if (mediaPaths.length > 20) {
+    throw new Error('The document contains too many embedded images to review safely. Split it into smaller sections.');
+  }
+  const imageMimeByExtension = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+    webp: 'image/webp', bmp: 'image/bmp', gif: 'image/gif'
+  };
+  for (const mediaPath of mediaPaths) {
+    const extension = mediaPath.split('.').pop().toLowerCase();
+    const mimeType = imageMimeByExtension[extension];
+    if (!mimeType) throw new Error('Could not read that file. Please try another.');
+    const mediaBlob = await zip.file(mediaPath).async('blob');
+    if (!mediaBlob || !Number.isFinite(mediaBlob.size) || mediaBlob.size <= 0 ||
+        mediaBlob.size > MAX_PRIVACY_FILE_BYTES) {
+      throw new Error('Could not read that file. Please try another.');
+    }
+    const embeddedImage = new File([mediaBlob], 'embedded-image.' + extension, { type: mimeType });
+    const embeddedText = await extractImageTextLocally(embeddedImage);
+    if (embeddedText) sections.push('[Embedded image text]\n' + embeddedText);
+    if (sections.join('\n\n').length > MAX_PRIVACY_EXTRACTED_CHARS) {
+      throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
+    }
+  }
   return sections.join('\n\n').trim();
 }
 
