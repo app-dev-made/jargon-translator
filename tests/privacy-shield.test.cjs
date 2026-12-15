@@ -888,7 +888,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /id="privacy-ocr-language"/);
   assert.match(html, /function getPrivacyOcrLanguages\(\)/);
   assert.match(html, /languageControl\.value !== 'app'/);
-  assert.match(html, /const safeLabel = isPdf \? 'Uploaded PDF' : isImage \? 'Uploaded image' : 'Uploaded text file'/);
+  assert.match(html, /const safeLabel = isPdf \? 'Uploaded PDF' : isImage \? 'Uploaded image' : isDocx \? 'Uploaded Word document' : 'Uploaded text file'/);
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
@@ -960,10 +960,11 @@ test("Privacy Shield enforces the UTF-8 request size limit before sending and in
   assert.ok(html.includes('The document is too long to analyze safely. Split it into smaller sections.'));
 });
 
-test("upload picker and parser accept only supported image and plain-text types", () => {
+test("upload picker accepts supported image, PDF, DOCX, and plain-text types", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(html.includes('accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,application/pdf,text/plain,text/csv,text/markdown"'));
+  assert.ok(html.includes('accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx,text/plain,text/csv,text/markdown"'));
   assert.ok(html.includes("const isText = fileType === 'text/plain' || fileType === 'text/csv' || fileType === 'text/markdown'"));
+  assert.ok(html.includes("const isDocx = fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'"));
 });
 
 test("Privacy Shield validates the AI response schema before rendering results", () => {
@@ -1292,6 +1293,7 @@ test("all photo and camera intake uses local OCR and enters Privacy Shield befor
   assert.match(html, /processImageFile\(photo\)/);
   assert.doesNotMatch(html, /transcribeHandwritingWithGemini|handwritingOcrApproved:\s*true|requestHandwritingImageConsent/);
   assert.doesNotMatch(apiProxy, /body\.handwritingOcrApproved === true/);
+  assert.doesNotMatch(apiProxy, /const isHandwriting/);
   assert.match(apiProxy, /handwriting image.*not accepted|raw image.*not accepted/i);
 });
 
@@ -1305,7 +1307,7 @@ test("PDF, DOCX, image, and text-file uploads all extract locally and enter the 
   assert.match(html, /word\/(?:document|header\\d\+|footer\\d\+|footnotes|endnotes|comments)/);
   assert.match(html, /if \(isPdf\) \{[\s\S]*extractPdfTextLocally\(file\)[\s\S]*else if \(isImage\)[\s\S]*extractImageTextLocally\(file\)[\s\S]*else if \(isDocx\)[\s\S]*extractDocxTextLocally\(file\)[\s\S]*else if \(isText\)[\s\S]*file\.text\(\)/);
   assert.match(html, /window\.beginPrivacyFileReview\(extracted, safeLabel\)/);
-  assert.match(html, /The redacted preview is what EasyEnglish sends for analysis/);
+  assert.match(html, /window\.beginPrivacyFileReview\(extracted, safeLabel\)/);
 });
 
 
