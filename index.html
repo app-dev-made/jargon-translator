@@ -543,7 +543,7 @@ body.dark-mode {
   <div class="lang-row" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;flex-wrap:wrap;">
     <label for="lang-search" style="font-size:0.85rem;color:var(--text-muted);">🌐 Explain in:</label>
     <div class="language-picker">
-      <input id="lang-search" type="search" placeholder="Search languages…" autocomplete="off" aria-label="Search explanation languages" aria-controls="language-suggestions" aria-expanded="false" style="width: min(220px, 58vw);background:var(--bg2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:0.95rem;"/>
+      <input id="lang-search" type="search" placeholder="Search languages…" autocomplete="off" aria-label="Search explanation languages" aria-controls="language-suggestions" aria-autocomplete="list" aria-expanded="false" style="width: min(220px, 58vw);background:var(--bg2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:0.95rem;"/>
       <div id="language-suggestions" class="language-suggestions" role="listbox" aria-label="Available explanation languages" hidden></div>
     </div>
     <select id="lang-select" onchange="setLang(this.value); haptic.tap();" aria-label="Language for explanations" hidden></select>
@@ -1508,7 +1508,7 @@ function initLanguage() {
         language.label.toLocaleLowerCase() === value ||
         language.name.toLocaleLowerCase() === value
       );
-      if (match) chooseLanguage(match[0]);
+      if (match && match[0] !== getLang()) chooseLanguage(match[0]);
       else { search.value = LANGUAGES[getLang()].label; closeSuggestions(); }
     });
     search.addEventListener('keydown', event => {
