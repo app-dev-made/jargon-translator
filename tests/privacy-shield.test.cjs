@@ -1538,3 +1538,42 @@ test("privacy image review modal closes before bottom navigation", () => {
   const closeDivs = (modalMarkup.match(/<\/div>/g) || []).length;
   assert.equal(closeDivs, openDivs, "privacy image review modal has balanced div tags");
 });
+
+
+test("localized name fields are detected without relying on capitalization alone", () => {
+  const cases = [
+    ["Nombre: Maria Garcia", "Maria Garcia"],
+    ["रोगी का नाम: राहुल शर्मा", "राहुल शर्मा"],
+    ["రోగి పేరు: రవి కుమార్", "రవి కుమార్"],
+    ["患者姓名：王小明", "王小明"],
+    ["患者氏名：山田太郎", "山田太郎"],
+    ["환자명: 김민수", "김민수"]
+  ];
+  for (const [source, expected] of cases) {
+    assert.ok(scan(source).some(item => item.type === "person" && item.value === expected),
+      "expected localized name detection for " + source);
+  }
+});
+
+test("international phone numbers without a country prefix are detected only when labelled", () => {
+  const labelled = scan("Teléfono: 612 345 678; Mobile: 020 7946 0958; 電話番号：090-1234-5678");
+  assert.ok(labelled.some(item => item.type === "phone" && item.value === "612 345 678"));
+  assert.ok(labelled.some(item => item.type === "phone" && item.value === "020 7946 0958"));
+  assert.ok(labelled.some(item => item.type === "phone" && item.value === "090-1234-5678"));
+  assert.equal(scan("The reference code is 612 345 678").some(item => item.type === "phone"), false);
+  assert.equal(scan("Mobile: 12345").some(item => item.type === "phone"), false);
+});
+
+test("localized birth-date fields are detected", () => {
+  const cases = [
+    "Fecha de nacimiento: 1998-04-23",
+    "जन्म तिथि: 23/04/1998",
+    "పుట్టిన తేదీ: 1998/04/23",
+    "生年月日：1998-04-23",
+    "出生日期：1998-04-23",
+    "생년월일: 1998-04-23"
+  ];
+  for (const source of cases) {
+    assert.ok(scan(source).some(item => item.type === "dob"), "expected birth-date detection for " + source);
+  }
+});
