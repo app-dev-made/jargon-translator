@@ -213,7 +213,7 @@
         const prefix = m[0].slice(0, Math.max(0, m[0].lastIndexOf(value))).toLocaleLowerCase();
         let typeLabel;
         if (pair[0] === "id") {
-          if (/medical record|\\bmrn\\b/.test(prefix)) typeLabel = "Medical record number";
+          if (/medical record|\bmrn\b/.test(prefix)) typeLabel = "Medical record number";
           else if (/patient id/.test(prefix)) typeLabel = "Patient ID";
           else if (/patient number/.test(prefix)) typeLabel = "Patient number";
           else if (/beneficiary/.test(prefix)) typeLabel = "Beneficiary number";
@@ -224,7 +224,7 @@
           else if (/case number/.test(prefix)) typeLabel = "Case number";
           else if (/reference number/.test(prefix)) typeLabel = "Reference number";
           else if (/file number/.test(prefix)) typeLabel = "File number";
-          else if (/tax id|taxpayer identification|\\btin\\b|\\bein\\b/.test(prefix)) typeLabel = "Tax ID";
+          else if (/tax id|taxpayer identification|\btin\b|\bein\b/.test(prefix)) typeLabel = "Tax ID";
           else if (/passport/.test(prefix)) typeLabel = "Passport number";
           else if (/driver/.test(prefix)) typeLabel = "Driver's license number";
           else if (/state id/.test(prefix)) typeLabel = "State ID";
@@ -235,7 +235,7 @@
           else if (/policy number/.test(prefix)) typeLabel = "Policy number";
           else if (/claim number/.test(prefix)) typeLabel = "Claim number";
         } else if (pair[0] === "account") {
-          if (/\\biban\\b/.test(prefix)) typeLabel = "International Bank Account Number";
+          if (/\biban\b/.test(prefix)) typeLabel = "International Bank Account Number";
           else if (/patient account number/.test(prefix)) typeLabel = "Patient account number";
         }
         found.push({ type: pair[0], value, start, end: start + value.length, selected: true, ...(typeLabel ? { typeLabel } : {}) });
