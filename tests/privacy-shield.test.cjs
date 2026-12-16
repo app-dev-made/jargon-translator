@@ -1473,3 +1473,39 @@ test("document-analysis prompt requires full-document coverage and preserves con
   assert.match(html, /Distinguish an amount billed from an amount adjusted, paid, credited, or still owed/);
   assert.match(html, /Distinguish a deadline to respond or appeal from a payment due date/);
 });
+
+
+test("redaction key keeps specific identifier meanings instead of collapsing every ID into one generic label", () => {
+  const text = [
+    "Medical Record Number: MRN-847291",
+    "Patient Account Number: PA12345678",
+    "Patient ID: PT-928374",
+    "Policy ID: POL-928374",
+    "Claim ID: CLM-123456",
+    "Tax ID: 12-3456789",
+    "IBAN: GB82 WEST 1234 5698 7654 32"
+  ].join("\\n");
+  const matches = scan(text);
+  const reviewed = redact(text, matches);
+  const key = buildRedactionMap(matches, reviewed);
+  const labels = Object.fromEntries(key.map(item => [item.value, item.typeLabel]));
+  assert.equal(labels["MRN-847291"], "Medical record number");
+  assert.equal(labels["PA12345678"], "Patient account number");
+  assert.equal(labels["PT-928374"], "Patient ID");
+  assert.equal(labels["POL-928374"], "Policy ID");
+  assert.equal(labels["CLM-123456"], "Claim ID");
+  assert.equal(labels["12-3456789"], "Tax ID");
+  assert.equal(labels["GB82 WEST 1234 5698 7654 32"], "International Bank Account Number");
+});
+
+test("unchecked identifiers remain visible while checked identifiers are replaced", () => {
+  const text = "Patient ID: PT-928374; IBAN: GB82 WEST 1234 5698 7654 32";
+  const matches = scan(text);
+  const iban = matches.find(item => item.type === "account" && item.value.startsWith("GB82"));
+  assert.ok(iban, "IBAN should be detected");
+  iban.selected = false;
+  const reviewed = redact(text, matches);
+  assert.match(reviewed, /PT-928374/, "unchecked patient ID should remain visible");
+  assert.match(reviewed, /GB82 WEST 1234 5698 7654 32/, "unchecked IBAN should remain visible");
+  assert.doesNotMatch(reviewed, /PT-928374/, "checked patient ID should be replaced");
+});
