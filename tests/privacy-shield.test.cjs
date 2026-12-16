@@ -920,7 +920,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-20"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-21"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
@@ -1507,4 +1507,20 @@ test("unchecked identifiers remain visible while checked identifiers are replace
   const reviewed = redact(text, matches);
   assert.doesNotMatch(reviewed, /PT-928374/, "checked patient ID should be replaced");
   assert.match(reviewed, /GB82 WEST 1234 5698 7654 32/, "unchecked IBAN should remain visible");
+});
+
+
+test("empty red-flag results are cautious and do not imply the document is safe", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /No specific red flags were identified by the AI/);
+  assert.match(html, /does not guarantee that the document is safe, accurate, or complete/);
+  assert.doesNotMatch(html, /This document looks pretty straightforward — nice\./);
+});
+
+test("result disclaimer is document-neutral and gives accurate review guidance", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /Not professional advice/);
+  assert.match(html, /relevant organization or a qualified professional before acting/);
+  assert.doesNotMatch(html, /Always consult a licensed attorney before making legal decisions/);
+  assert.match(html, /Only the reviewed text you approve is sent to Google Gemini for analysis/);
 });
