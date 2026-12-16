@@ -540,9 +540,11 @@ body.dark-mode {
     <h2>Decode Any<br/><span>Scary Document</span></h2>
     <p>Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.</p>
   </div>
-  <div class="lang-row" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;">
-    <label for="lang-select" style="font-size:0.85rem;color:var(--text-muted);">🌐 Explain in:</label>
-    <select id="lang-select" onchange="setLang(this.value); haptic.tap();" aria-label="Language for explanations" style="background:var(--bg2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:0.95rem;"></select>
+  <div class="lang-row" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;flex-wrap:wrap;">
+    <label for="lang-search" style="font-size:0.85rem;color:var(--text-muted);">🌐 Explain in:</label>
+    <input id="lang-search" type="search" list="language-options" placeholder="Search languages…" autocomplete="off" aria-label="Search explanation languages" style="width: min(220px, 58vw);background:var(--bg2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:0.95rem;"/>
+    <datalist id="language-options"></datalist>
+    <select id="lang-select" onchange="setLang(this.value); haptic.tap();" aria-label="Language for explanations" hidden></select>
   </div>
 
   <div class="install-banner" id="install-banner">
@@ -619,6 +621,15 @@ body.dark-mode {
         <option value="kor">한국어</option>
         <option value="spa">Español</option>
         <option value="jpn">日本語</option>
+        <option value="fra">Français</option>
+        <option value="por">Português</option>
+        <option value="deu">Deutsch</option>
+        <option value="ara">العربية</option>
+        <option value="rus">Русский</option>
+        <option value="ben">বাংলা</option>
+        <option value="urd">اردو</option>
+        <option value="vie">Tiếng Việt</option>
+        <option value="ind">Bahasa Indonesia</option>
       </select>
     </div>
     <p id="privacy-ocr-language-help">Choose the language in your photo or PDF. This helps text recognition.</p>
@@ -849,13 +860,22 @@ let selectedComparisonIds = new Set();
 // ── LANGUAGE MODES + READ ALOUD ──
 // ═══════════════════════════════════════════════════════════
 const LANGUAGES = {
-  en: { label: 'English',  name: 'English',            voice: 'en-US' },
-  hi: { label: 'हिन्दी',    name: 'Hindi',              voice: 'hi-IN' },
-  zh: { label: '中文',      name: 'Simplified Chinese', voice: 'zh-CN' },
-  te: { label: 'తెలుగు',    name: 'Telugu',             voice: 'te-IN' },
-  ko: { label: '한국어',    name: 'Korean',             voice: 'ko-KR' },
-  es: { label: 'Español',  name: 'Spanish',            voice: 'es-US' },
-  ja: { label: '日本語',    name: 'Japanese',           voice: 'ja-JP' }
+  en: { label: 'English', name: 'English', voice: 'en-US' },
+  hi: { label: 'हिन्दी', name: 'Hindi', voice: 'hi-IN' },
+  zh: { label: '中文', name: 'Simplified Chinese', voice: 'zh-CN' },
+  te: { label: 'తెలుగు', name: 'Telugu', voice: 'te-IN' },
+  ko: { label: '한국어', name: 'Korean', voice: 'ko-KR' },
+  es: { label: 'Español', name: 'Spanish', voice: 'es-US' },
+  ja: { label: '日本語', name: 'Japanese', voice: 'ja-JP' },
+  fr: { label: 'Français', name: 'French', voice: 'fr-FR' },
+  pt: { label: 'Português', name: 'Portuguese', voice: 'pt-BR' },
+  de: { label: 'Deutsch', name: 'German', voice: 'de-DE' },
+  ar: { label: 'العربية', name: 'Arabic', voice: 'ar-SA', dir: 'rtl' },
+  ru: { label: 'Русский', name: 'Russian', voice: 'ru-RU' },
+  bn: { label: 'বাংলা', name: 'Bengali', voice: 'bn-BD' },
+  ur: { label: 'اردو', name: 'Urdu', voice: 'ur-PK', dir: 'rtl' },
+  vi: { label: 'Tiếng Việt', name: 'Vietnamese', voice: 'vi-VN' },
+  id: { label: 'Bahasa Indonesia', name: 'Indonesian', voice: 'id-ID' }
 };
 let readAloudActive = false;
 let readAloudSession = 0;
@@ -1404,6 +1424,12 @@ function getLang() {
 function setLang(code) {
   if (!LANGUAGES[code]) code = 'en';
   localStorage.setItem('ee_lang', code);
+  const languageSelect = document.getElementById('lang-select');
+  if (languageSelect) languageSelect.value = code;
+  const languageSearch = document.getElementById('lang-search');
+  if (languageSearch) languageSearch.value = LANGUAGES[code].label;
+  document.documentElement.lang = code;
+  document.documentElement.dir = LANGUAGES[code].dir || 'ltr';
   EE_CORE.info('LANG', 'Language set to ' + code);
   applyI18n();
   if (currentAnalysis && document.getElementById("screen-result")?.classList.contains("active")) {
@@ -1421,9 +1447,23 @@ function setLang(code) {
 }
 function initLanguage() {
   const sel = document.getElementById('lang-select');
+  const search = document.getElementById('lang-search');
+  const options = document.getElementById('language-options');
   if (!sel) return;
   sel.innerHTML = Object.entries(LANGUAGES).map(([code, l]) => `<option value="${code}">${l.label}</option>`).join('');
+  if (options) options.innerHTML = Object.entries(LANGUAGES).map(([code, l]) => `<option value="${l.label}"></option>`).join('');
   sel.value = getLang();
+  if (search) {
+    search.value = LANGUAGES[getLang()].label;
+    search.addEventListener('change', () => {
+      const match = Object.entries(LANGUAGES).find(([, language]) =>
+        language.label.toLocaleLowerCase() === search.value.trim().toLocaleLowerCase() ||
+        language.name.toLocaleLowerCase() === search.value.trim().toLocaleLowerCase()
+      );
+      if (match) { sel.value = match[0]; setLang(match[0]); haptic.tap(); }
+      else search.value = LANGUAGES[getLang()].label;
+    });
+  }
   applyI18n();
   ensureTranslations(getLang());
 }
@@ -2020,12 +2060,12 @@ function loadPrivacyOcr() {
   return privacyOcrPromise;
 }
 function getPrivacyOcrLanguages() {
-  const languageByAppCode = { en: 'eng', hi: 'hin', zh: 'chi_sim', te: 'tel', ko: 'kor', es: 'spa', ja: 'jpn' };
+  const languageByAppCode = { en: 'eng', hi: 'hin', zh: 'chi_sim', te: 'tel', ko: 'kor', es: 'spa', ja: 'jpn', fr: 'fra', pt: 'por', de: 'deu', ar: 'ara', ru: 'rus', bn: 'ben', ur: 'urd', vi: 'vie', id: 'ind' };
   const languageControl = document.getElementById('privacy-ocr-language');
   const requested = languageControl && languageControl.value !== 'app'
     ? languageControl.value
     : languageByAppCode[typeof getLang === 'function' ? getLang() : 'en'] || 'eng';
-  const supported = new Set(['eng', 'hin', 'chi_sim', 'tel', 'kor', 'spa', 'jpn']);
+  const supported = new Set(['eng', 'hin', 'chi_sim', 'tel', 'kor', 'spa', 'jpn', 'fra', 'por', 'deu', 'ara', 'rus', 'ben', 'urd', 'vie', 'ind']);
   const selected = supported.has(requested) ? requested : 'eng';
   return selected === 'eng' ? 'eng' : 'eng+' + selected;
 }
