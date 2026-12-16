@@ -1060,6 +1060,26 @@ test("re-checking a CJK phrase after restoring it replaces the phrase again", ()
 });
 
 
+test("detects labeled names, phone numbers, and birth dates in the nine added languages", () => {
+  const fixtures = [
+    ["Nom du patient: Élodie Martin. Téléphone: 0612345678. Date de naissance: 1990-04-23", "Élodie Martin"],
+    ["Nome do paciente: João Silva. Telefone: 11987654321. Data de nascimento: 1990-04-23", "João Silva"],
+    ["Patientenname: Anna Müller. Telefonnummer: 030123456. Geburtsdatum: 1990-04-23", "Anna Müller"],
+    ["اسم المريض: أحمد محمد. رقم الهاتف: 0551234567. تاريخ الميلاد: 1990-04-23", "أحمد محمد"],
+    ["ФИО: Иван Петров. Телефон: 9123456789. Дата рождения: 1990-04-23", "Иван Петров"],
+    ["রোগীর নাম: রাহুল শর্মা। ফোন নম্বর: 01712345678। জন্ম তারিখ: 1990-04-23", "রাহুল শর্মা"],
+    ["مریض کا نام: علی رضا۔ فون نمبر: 03001234567۔ تاریخ پیدائش: 1990-04-23", "علی رضا"],
+    ["Tên bệnh nhân: Nguyễn Minh An. Số điện thoại: 0912345678. Ngày sinh: 1990-04-23", "Nguyễn Minh An"],
+    ["Nama pasien: Budi Santoso. Nomor telepon: 08123456789. Tanggal lahir: 1990-04-23", "Budi Santoso"]
+  ];
+  for (const [text, name] of fixtures) {
+    const found = scan(text);
+    assert.ok(found.some(item => item.type === "person" && item.value === name), "missed name: " + name);
+    assert.ok(found.some(item => item.type === "phone"), "missed labeled phone in: " + text);
+    assert.ok(found.some(item => item.type === "dob" && item.value === "1990-04-23"), "missed labeled birth date in: " + text);
+  }
+});
+
 test("detects names after clear self-identification phrases in all six non-English languages", () => {
   const examples = [
     ["मेरा नाम राहुल शर्मा है। मुझे मदद चाहिए।", "राहुल शर्मा"],
