@@ -186,6 +186,7 @@
   flex: 0 0 auto;
   width: min(100%, 420px);
   margin: 4px auto 20px;
+  transform: translateY(-8px);
 }
 #screen-capture .privacy-ocr-language-setting label,
 #screen-capture .privacy-ocr-language-setting p {
