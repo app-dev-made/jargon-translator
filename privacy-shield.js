@@ -189,6 +189,21 @@
       ["person", /(?:私の名前は|名前は)\s*([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,6}?)(?=(?:です|だ|[。,.，、\s]|$))/gu],
       ["person", /(?:제 이름은|이름은)\s*([\p{Script=Hangul}]{2,4})(?=(?:입니다|이에요|예요|[.!?。,\s]|$))/gu]
     );
+    // Explicit name fields used on localized forms. Keep these tied to
+    // field labels to avoid treating ordinary headings as names.
+    const localizedFieldPatterns = [
+      ["person", /(?:Nombre(?:\s+completo)?|Nombre\s+del\s+paciente)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
+      ["person", /(?:रोगी\s+का\s+नाम|पूरा\s+नाम|नाम)[ \t]*[:：][ \t]*([\p{Script=Devanagari}]{2,20}(?:[ \t]+[\p{Script=Devanagari}]{2,20}){1,2})/gu],
+      ["person", /(?:రోగి\s+పేరు|పూర్తి\s+పేరు|పేరు)[ \t]*[:：][ \t]*([\p{Script=Telugu}]{2,20}(?:[ \t]+[\p{Script=Telugu}]{2,20}){1,2})/gu],
+      ["person", /(?:患者姓名|姓名|名字)[ \t]*[:：][ \t]*([\p{Script=Han}]{2,4})/gu],
+      ["person", /(?:患者氏名|氏名|名前)[ \t]*[:：][ \t]*([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,6})/gu],
+      ["person", /(?:환자명|성명|이름)[ \t]*[:：][ \t]*([\p{Script=Hangul}]{2,4})/gu],
+      // Unprefixed international numbers are only accepted when a phone
+      // field label explicitly establishes their meaning.
+      ["phone", /(?:Phone|Mobile|Telephone|Tel[eé]fono|Celular|N[uú]mero de tel[eé]fono|फोन|मोबाइल|ఫోన్|మొబైల్|電話番号|携帯電話|전화번호|휴대전화|手机号码|电话号码|手机号)[ \t]*[:：#-][ \t]*(\+?[0-9][0-9 ()-]{5,24}[0-9])/giu],
+      ["dob", /(?:Fecha de nacimiento|जन्म\s*तिथि|పుట్టిన\s*తేదీ|生年月日|出生日期|생년월일)[ \t]*[:：#-][ \t]*(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})/giu]
+    ];
+    patterns.push(...localizedFieldPatterns);
     (phraseRules || customPhrases).forEach(function (phrase) {
       if (!phrase) return;
       const lowerText = text.toLocaleLowerCase();
@@ -211,6 +226,10 @@
         const value = m[1] || m[0];
         const start = m[1] ? m.index + m[0].lastIndexOf(value) : m.index;
         const prefix = m[0].slice(0, Math.max(0, m[0].lastIndexOf(value))).toLocaleLowerCase();
+        if (pair[0] === "phone" && /phone|mobile|telephone|teléfono|celular|número de teléfono|फोन|मोबाइल|ఫోన్|మొబైల్|電話番号|携帯電話|전화번호|휴대전화|手机号码|电话号码|手机号/u.test(prefix)) {
+          const digitCount = (value.match(/\d/g) || []).length;
+          if (digitCount < 7 || digitCount > 15) continue;
+        }
         let typeLabel;
         if (pair[0] === "id") {
           if (/medical record|\bmrn\b/.test(prefix)) typeLabel = "Medical record number";
