@@ -202,7 +202,7 @@
       // from arbitrary capitalized text. Names stay in their native scripts.
       ["person", /(?:Nom du patient|Nom complet|Nom)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
       ["person", /(?:Nome do paciente|Nome completo|Nome)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
-      ["person", /(?:Patientenname|Vollständiger Name|Name)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
+      ["person", /(?:Patientenname|Vollständiger Name)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
       ["person", /(?:اسم المريض|الاسم الكامل|الاسم)[ \t]*[:：][ \t]*([\p{Script=Arabic}]{2,20}(?:[ \t]+[\p{Script=Arabic}]{2,20}){0,2})/gu],
       ["person", /(?:ФИО|Фамилия и имя|Имя пациента|Имя)[ \t]*[:：][ \t]*([\p{Script=Cyrillic}]{2,24}(?:[ \t]+[\p{Script=Cyrillic}]{2,24}){0,2})/giu],
       ["person", /(?:রোগীর নাম|পূর্ণ নাম|নাম)[ \t]*[:：][ \t]*([\p{Script=Bengali}]{2,20}(?:[ \t]+[\p{Script=Bengali}]{2,20}){0,2})/gu],
