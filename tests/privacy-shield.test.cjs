@@ -1124,6 +1124,8 @@ test("explanation-language search has no native datalist dropdown arrow", () => 
   assert.doesNotMatch(html, /id="lang-search"[^>]*list="language-options"/);
   assert.doesNotMatch(html, /<datalist id="language-options"/);
   assert.match(html, /id="language-suggestions" class="language-suggestions" role="listbox"/);
+  assert.match(html, /aria-autocomplete="list"/);
+  assert.match(html, /match && match\[0\] !== getLang\(\)/);
   assert.match(html, /search\.addEventListener\('input', renderSuggestions\)/);
   assert.match(css, /\.language-suggestions\s*\{/);
   assert.match(css, /\.language-suggestion:hover/);
