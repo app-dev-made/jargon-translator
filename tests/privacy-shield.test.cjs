@@ -1105,6 +1105,30 @@ test("PDF page limit notice stays on one compact line", () => {
   assert.match(rule[1], /font-size:\s*\.78rem/);
 });
 
+test("all sixteen explanation languages are accepted by the preview translation proxy", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
+  const expected = ["Spanish", "Chinese", "Simplified Chinese", "Hindi", "Telugu", "Korean", "Japanese",
+    "French", "Portuguese", "German", "Arabic", "Russian", "Bengali", "Urdu", "Vietnamese", "Indonesian"];
+  const match = proxy.match(/const allowedLanguages = \[([^\]]+)\]/);
+  assert.ok(match, "translation proxy language allowlist exists");
+  for (const language of expected) assert.ok(match[1].includes(JSON.stringify(language)), "proxy rejects " + language);
+  assert.ok(html.includes("Search languages…"), "search placeholder is registered in the UI");
+  assert.match(html, /async function translateUiChunk\([\s\S]*?chunk\.length <= 5/);
+});
+
+test("explanation-language search has no native datalist dropdown arrow", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(html, /id="lang-search" type="search" placeholder="Search languages…"/);
+  assert.doesNotMatch(html, /id="lang-search"[^>]*list="language-options"/);
+  assert.doesNotMatch(html, /<datalist id="language-options"/);
+  assert.match(html, /id="language-suggestions" class="language-suggestions" role="listbox"/);
+  assert.match(html, /search\.addEventListener\('input', renderSuggestions\)/);
+  assert.match(css, /\.language-suggestions\s*\{/);
+  assert.match(css, /\.language-suggestion:hover/);
+});
+
 test("document language selector remains scrollable above the fixed bottom navigation", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
