@@ -209,7 +209,7 @@
       ["person", /(?:مریض کا نام|مکمل نام|نام)[ \t]*[:：][ \t]*([\p{Script=Arabic}]{2,20}(?:[ \t]+[\p{Script=Arabic}]{2,20}){0,2})/gu],
       ["person", /(?:Tên bệnh nhân|Họ và tên|Tên)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
       ["person", /(?:Nama pasien|Nama lengkap|Nama)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
-      ["phone", /(?:Téléphone|Portable|Numéro de téléphone|Telefone|Celular|Número de telefone|Telefon|Handy|Telefonnummer|هاتف|رقم الهاتف|मोबाइल|ফোন|ফোন নম্বর|فون|فون نمبر|Điện thoại|Số điện thoại|Telepon|Nomor telepon)[ \t]*[:：#-][ \t]*(\+?[0-9][0-9 ()-]{5,24}[0-9])/giu],
+      ["phone", /(?:Téléphone|Portable|Numéro de téléphone|Telefone|Celular|Número de telefone|Telefon|Телефон|Handy|Telefonnummer|هاتف|رقم الهاتف|मोबाइल|ফোন|ফোন নম্বর|فون|فون نمبر|Điện thoại|Số điện thoại|Telepon|Nomor telepon)[ \t]*[:：#-][ \t]*(\+?[0-9][0-9 ()-]{5,24}[0-9])/giu],
       ["dob", /(?:Date de naissance|Data de nascimento|Geburtsdatum|تاريخ الميلاد|Дата рождения|জন্ম তারিখ|تاریخ پیدائش|Ngày sinh|Tanggal lahir)[ \t]*[:：#-][ \t]*(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})/giu],
       // Unprefixed international numbers are only accepted when a phone
       // field label explicitly establishes their meaning.
