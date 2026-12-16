@@ -331,3 +331,42 @@ body.dark-mode .privacy-send-reminder {
   font-size:.92rem;
 }
 .history-search:focus { outline:2px solid var(--primary); outline-offset:2px; }
+
+
+/* Search-first language picker without the browser datalist chevron. */
+.language-picker {
+  position: relative;
+  display: inline-block;
+  z-index: 80;
+}
+.language-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 300;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgba(0,0,0,.2);
+}
+.language-suggestions[hidden] { display: none; }
+.language-suggestion {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.language-suggestion:hover,
+.language-suggestion:focus-visible {
+  outline: none;
+  background: var(--bg2);
+}
