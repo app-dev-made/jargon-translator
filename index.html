@@ -484,6 +484,18 @@ body.dark-mode {
     .action-export { background:var(--card); color:var(--text); border:1px solid var(--border); }
     /* Simple mode highlight */
     body.simple-mode [data-hard-word] { background:rgba(0,212,170,0.15); border-radius:3px; padding:0 2px; }
+    /* Final navigation override: keep primary tabs visible above every screen. */
+    #bottom-nav, body #bottom-nav, html body nav#bottom-nav {
+      display:flex !important; position:fixed !important; visibility:visible !important;
+      opacity:1 !important; pointer-events:auto !important;
+      left:0 !important; right:0 !important; bottom:0 !important; top:auto !important;
+      width:100% !important; max-width:none !important; min-height:68px !important;
+      transform:none !important; z-index:2147483000 !important;
+      justify-content:space-around !important; align-items:center !important;
+      background:var(--bg2) !important;
+    }
+    #bottom-nav .nav-btn { display:flex !important; flex:1 1 0 !important; min-height:48px !important; }
+    #bottom-nav .nav-icon, #bottom-nav .nav-label { display:block !important; visibility:visible !important; opacity:1 !important; }
   </style>
 </head>
 <body>
@@ -810,7 +822,7 @@ body.dark-mode {
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ── BOTTOM NAV ── -->
-<nav class="bottom-nav" aria-label="Main navigation">
+<nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation" style="position:fixed!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:2147483000!important;transform:none!important;min-height:68px!important;justify-content:space-around!important;align-items:center!important;background:var(--bg2)!important;border-top:1px solid var(--border)!important;padding:10px 0 calc(10px + var(--safe-bottom))!important;">
   <button class="nav-btn active" id="nav-scan" onclick="navTo('capture','nav-scan'); haptic.tap();" aria-label="Scan">
     <span class="nav-icon">🔍</span><span class="nav-label">Scan</span>
   </button>
