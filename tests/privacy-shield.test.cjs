@@ -1484,7 +1484,7 @@ test("redaction key keeps specific identifier meanings instead of collapsing eve
     "Claim ID: CLM-123456",
     "Tax ID: 12-3456789",
     "IBAN: GB82 WEST 1234 5698 7654 32"
-  ].join("\\n");
+  ].join("\n");
   const matches = scan(text);
   const reviewed = redact(text, matches);
   const key = buildRedactionMap(matches, reviewed);
@@ -1505,7 +1505,6 @@ test("unchecked identifiers remain visible while checked identifiers are replace
   assert.ok(iban, "IBAN should be detected");
   iban.selected = false;
   const reviewed = redact(text, matches);
-  assert.match(reviewed, /PT-928374/, "unchecked patient ID should remain visible");
-  assert.match(reviewed, /GB82 WEST 1234 5698 7654 32/, "unchecked IBAN should remain visible");
   assert.doesNotMatch(reviewed, /PT-928374/, "checked patient ID should be replaced");
+  assert.match(reviewed, /GB82 WEST 1234 5698 7654 32/, "unchecked IBAN should remain visible");
 });
