@@ -206,7 +206,7 @@
       ["person", /(?:اسم المريض|الاسم الكامل|الاسم)[ \t]*[:：][ \t]*([\p{Script=Arabic}]{2,20}(?:[ \t]+[\p{Script=Arabic}]{2,20}){0,2})/gu],
       ["person", /(?:ФИО|Фамилия и имя|Имя пациента|Имя)[ \t]*[:：][ \t]*([\p{Script=Cyrillic}]{2,24}(?:[ \t]+[\p{Script=Cyrillic}]{2,24}){0,2})/giu],
       ["person", /(?:রোগীর নাম|পূর্ণ নাম|নাম)[ \t]*[:：][ \t]*([\p{Script=Bengali}]{2,20}(?:[ \t]+[\p{Script=Bengali}]{2,20}){0,2})/gu],
-      ["person", /(?:مریض کا نام|مکمل نام|نام)[ \t]*[:：][ \t]*([\p{Script=Arabic}]{2,20}(?:[ \t]+[\p{Script=Arabic}]{2,20}){0,2})/gu],
+      ["person", /(?:مریض کا نام|مکمل نام|نام)[ \t]*[:：][ \t]*([\p{L}]{2,20}(?:[ \t]+[\p{L}]{2,20}){0,2})/gu],
       ["person", /(?:Tên bệnh nhân|Họ và tên|Tên)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
       ["person", /(?:Nama pasien|Nama lengkap|Nama)[ \t]*[:：][ \t]*([\p{Script=Latin}][\p{Script=Latin}'’-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}'’-]*){1,3})/giu],
       ["phone", /(?:Téléphone|Portable|Numéro de téléphone|Telefone|Celular|Número de telefone|Telefon|Телефон|Handy|Telefonnummer|هاتف|رقم الهاتف|मोबाइल|ফোন|ফোন নম্বর|فون|فون نمبر|Điện thoại|Số điện thoại|Telepon|Nomor telepon)[ \t]*[:：#-][ \t]*(\+?[0-9][0-9 ()-]{5,24}[0-9])/giu],
