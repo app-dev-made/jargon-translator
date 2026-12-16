@@ -1524,3 +1524,17 @@ test("result disclaimer is document-neutral and gives accurate review guidance",
   assert.doesNotMatch(html, /Always consult a licensed attorney before making legal decisions/);
   assert.match(html, /Only the reviewed text you approve is sent to Google Gemini for analysis/);
 });
+
+test("privacy image review modal closes before bottom navigation", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const modalStart = html.indexOf('<div class="modal-overlay privacy-overlay" id="privacy-image-modal"');
+  const nextModal = html.indexOf("<!-- ── DRAFT EMAIL MODAL ── -->", modalStart);
+  const navStart = html.indexOf('<nav id="bottom-nav"');
+  assert.ok(modalStart >= 0, "privacy image review modal exists");
+  assert.ok(nextModal > modalStart, "next modal follows the image review modal");
+  assert.ok(navStart > nextModal, "bottom navigation follows the modal sections");
+  const modalMarkup = html.slice(modalStart, nextModal);
+  const openDivs = (modalMarkup.match(/<div\b/g) || []).length;
+  const closeDivs = (modalMarkup.match(/<\/div>/g) || []).length;
+  assert.equal(closeDivs, openDivs, "privacy image review modal has balanced div tags");
+});
