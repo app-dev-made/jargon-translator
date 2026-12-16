@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: "Image analysis is disabled until image redaction is supported." });
   }
 
-  const allowedLanguages = ["Spanish", "Chinese", "Simplified Chinese", "Hindi", "Telugu", "Korean", "Japanese"];
+  const allowedLanguages = ["Spanish", "Chinese", "Simplified Chinese", "Hindi", "Telugu", "Korean", "Japanese", "French", "Portuguese", "German", "Arabic", "Russian", "Bengali", "Urdu", "Vietnamese", "Indonesian"];
   const isUiTranslation = body.uiTranslation === true &&
     allowedLanguages.includes(body.language) &&
     Array.isArray(body.strings) && body.strings.length >= 1 && body.strings.length <= 40 &&
