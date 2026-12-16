@@ -542,8 +542,10 @@ body.dark-mode {
   </div>
   <div class="lang-row" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;flex-wrap:wrap;">
     <label for="lang-search" style="font-size:0.85rem;color:var(--text-muted);">🌐 Explain in:</label>
-    <input id="lang-search" type="search" list="language-options" placeholder="Search languages…" autocomplete="off" aria-label="Search explanation languages" style="width: min(220px, 58vw);background:var(--bg2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:0.95rem;"/>
-    <datalist id="language-options"></datalist>
+    <div class="language-picker">
+      <input id="lang-search" type="search" placeholder="Search languages…" autocomplete="off" aria-label="Search explanation languages" aria-controls="language-suggestions" aria-expanded="false" style="width: min(220px, 58vw);background:var(--bg2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:0.95rem;"/>
+      <div id="language-suggestions" class="language-suggestions" role="listbox" aria-label="Available explanation languages" hidden></div>
+    </div>
     <select id="lang-select" onchange="setLang(this.value); haptic.tap();" aria-label="Language for explanations" hidden></select>
   </div>
 
@@ -1318,7 +1320,7 @@ const PRIVACY_SHIELD_I18N = {
 
 };
 
-const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, Word documents, or text files", "PDF limit: 20 pages.",
+const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Search languages…", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, Word documents, or text files", "PDF limit: 20 pages.",
   "Take a document photo", "Keep the document in view, then choose Capture photo. The photo is processed on this device for text recognition. Only text you review and approve is sent for analysis.", "Live camera preview", "Capture photo", "Camera is not ready yet. Please wait a moment.", "Could not capture a photo. Please try again.", "Could not open your camera. Check browser permission or choose an image file instead.",
    
   
@@ -1350,43 +1352,53 @@ function tx(s) {
   const m = String(s).match(/^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u);
   return m[1] + t(m[2].replace(/\s+/g, ' ')) + m[3];
 }
-// Translates every interface string that has no built-in translation, using your backend, then caches it on the device.
+// Translate missing interface strings in small, validated batches. If one response is
+// malformed, split the batch so a single bad string cannot block the rest of the UI.
+async function translateUiChunk(chunk, table, code) {
+  let translated = false;
+  for (let attempt = 0; attempt < 2 && !translated; attempt++) {
+    try {
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uiTranslation: true, language: LANGUAGES[code].name, strings: chunk })
+      });
+      if (!res.ok) throw new Error('API ' + res.status);
+      const data = await res.json();
+      const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const arr = JSON.parse(txt.replace(/^\x60\x60\x60json\s*/, '').replace(/\s*\x60\x60\x60$/, '').trim());
+      if (!Array.isArray(arr) || arr.length !== chunk.length ||
+          arr.some(value => typeof value !== 'string' || !value.trim())) {
+        throw new Error('Incomplete translation response');
+      }
+      chunk.forEach((key, index) => { table[key] = arr[index].trim(); });
+      localStorage.setItem('ee_i18n_v2_' + code, JSON.stringify(table));
+      translated = true;
+      if (getLang() === code) applyI18n();
+    } catch (error) {
+      EE_CORE.error('LANG', 'Translation batch failed (attempt ' + (attempt + 1) + ')', error.message);
+    }
+  }
+  if (translated) return true;
+  if (chunk.length <= 5) return false;
+  const middle = Math.ceil(chunk.length / 2);
+  const first = await translateUiChunk(chunk.slice(0, middle), table, code);
+  const second = await translateUiChunk(chunk.slice(middle), table, code);
+  return first && second;
+}
 async function ensureTranslations(code) {
   if (code === 'en') return;
   const table = eeTable(code);
   const i = I18N_ORDER.indexOf(code);
-  const missing = UI_STRINGS.filter(k => !(I18N[k] && I18N[k][i]) && !(PRIVACY_SHIELD_I18N[k] && PRIVACY_SHIELD_I18N[k][i]) && !table[k]);
+  const missing = UI_STRINGS.filter(key => !(I18N[key] && I18N[key][i]) &&
+    !(PRIVACY_SHIELD_I18N[key] && PRIVACY_SHIELD_I18N[key][i]) && !table[key]);
   if (!missing.length) return;
   if (!navigator.onLine) { showToast('⚠️ Connect to the internet once to translate the whole app'); return; }
   showToast('🌐 Translating the app… one moment', 8000);
   let failed = false;
-  for (let s = 0; s < missing.length; s += 40) {
-    const chunk = missing.slice(s, s + 40);
-    let translated = false;
-    for (let attempt = 0; attempt < 2 && !translated; attempt++) {
-      try {
-        const res = await fetch('/api/translate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uiTranslation: true, language: LANGUAGES[code].name, strings: chunk })
-        });
-        if (!res.ok) throw new Error('API ' + res.status);
-        const data = await res.json();
-        const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const arr = JSON.parse(txt.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim());
-        if (!Array.isArray(arr) || arr.length !== chunk.length ||
-            arr.some(value => typeof value !== 'string' || !value.trim())) {
-          throw new Error('Incomplete translation response');
-        }
-        chunk.forEach((k, j) => { table[k] = arr[j].trim(); });
-        localStorage.setItem('ee_i18n_v2_' + code, JSON.stringify(table));
-        translated = true;
-        if (getLang() === code) applyI18n();
-      } catch (e) {
-        EE_CORE.error('LANG', 'Translation batch failed (attempt ' + (attempt + 1) + ')', e.message);
-      }
-    }
-    if (!translated) failed = true;
+  for (let start = 0; start < missing.length; start += 20) {
+    const chunk = missing.slice(start, start + 20);
+    if (!(await translateUiChunk(chunk, table, code))) failed = true;
   }
   if (getLang() === code) applyI18n();
   showToast(failed ? '⚠️ Some text could not be translated. Try again with a better connection.' : '✅ Done');
@@ -1446,22 +1458,83 @@ function setLang(code) {
   ensureTranslations(code);
 }
 function initLanguage() {
-  const sel = document.getElementById('lang-select');
+  const select = document.getElementById('lang-select');
   const search = document.getElementById('lang-search');
-  const options = document.getElementById('language-options');
-  if (!sel) return;
-  sel.innerHTML = Object.entries(LANGUAGES).map(([code, l]) => `<option value="${code}">${l.label}</option>`).join('');
-  if (options) options.innerHTML = Object.entries(LANGUAGES).map(([code, l]) => `<option value="${l.label}"></option>`).join('');
-  sel.value = getLang();
-  if (search) {
+  const suggestions = document.getElementById('language-suggestions');
+  if (!select) return;
+  select.innerHTML = Object.entries(LANGUAGES).map(([code, language]) =>
+    `<option value="${code}">${language.label}</option>`).join('');
+  select.value = getLang();
+  if (search && suggestions) {
     search.value = LANGUAGES[getLang()].label;
+    const closeSuggestions = () => {
+      suggestions.hidden = true;
+      search.setAttribute('aria-expanded', 'false');
+    };
+    const chooseLanguage = code => {
+      if (!LANGUAGES[code]) return;
+      select.value = code;
+      search.value = LANGUAGES[code].label;
+      closeSuggestions();
+      setLang(code);
+      search.blur();
+      haptic.tap();
+    };
+    const renderSuggestions = () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      const matches = Object.entries(LANGUAGES).filter(([, language]) =>
+        !query || language.label.toLocaleLowerCase().includes(query) ||
+        language.name.toLocaleLowerCase().includes(query)
+      ).slice(0, 10);
+      suggestions.replaceChildren();
+      matches.forEach(([code, language]) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'language-suggestion';
+        option.setAttribute('role', 'option');
+        option.textContent = language.label + ' — ' + language.name;
+        option.addEventListener('pointerdown', event => event.preventDefault());
+        option.addEventListener('click', () => chooseLanguage(code));
+        suggestions.appendChild(option);
+      });
+      suggestions.hidden = matches.length === 0;
+      search.setAttribute('aria-expanded', String(matches.length > 0));
+    };
+    search.addEventListener('focus', renderSuggestions);
+    search.addEventListener('input', renderSuggestions);
     search.addEventListener('change', () => {
+      const value = search.value.trim().toLocaleLowerCase();
       const match = Object.entries(LANGUAGES).find(([, language]) =>
-        language.label.toLocaleLowerCase() === search.value.trim().toLocaleLowerCase() ||
-        language.name.toLocaleLowerCase() === search.value.trim().toLocaleLowerCase()
+        language.label.toLocaleLowerCase() === value ||
+        language.name.toLocaleLowerCase() === value
       );
-      if (match) { sel.value = match[0]; setLang(match[0]); haptic.tap(); }
-      else search.value = LANGUAGES[getLang()].label;
+      if (match) chooseLanguage(match[0]);
+      else { search.value = LANGUAGES[getLang()].label; closeSuggestions(); }
+    });
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { closeSuggestions(); search.value = LANGUAGES[getLang()].label; }
+      if (event.key === 'Enter') {
+        const first = suggestions.querySelector('.language-suggestion');
+        if (first) { event.preventDefault(); first.click(); }
+      }
+      if (event.key === 'ArrowDown') {
+        const first = suggestions.querySelector('.language-suggestion');
+        if (first) { event.preventDefault(); first.focus(); }
+      }
+    });
+    suggestions.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { closeSuggestions(); search.focus(); }
+      if (event.key === 'ArrowDown' && event.target.nextElementSibling) {
+        event.preventDefault(); event.target.nextElementSibling.focus();
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (event.target.previousElementSibling) event.target.previousElementSibling.focus();
+        else search.focus();
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!event.target.closest('.language-picker')) closeSuggestions();
     });
   }
   applyI18n();
