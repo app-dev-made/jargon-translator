@@ -210,7 +210,35 @@
       while ((m = pair[1].exec(text)) !== null) {
         const value = m[1] || m[0];
         const start = m[1] ? m.index + m[0].lastIndexOf(value) : m.index;
-        found.push({ type: pair[0], value, start, end: start + value.length, selected: true });
+        const prefix = m[0].slice(0, Math.max(0, m[0].lastIndexOf(value))).toLocaleLowerCase();
+        let typeLabel;
+        if (pair[0] === "id") {
+          if (/medical record|\\bmrn\\b/.test(prefix)) typeLabel = "Medical record number";
+          else if (/patient id/.test(prefix)) typeLabel = "Patient ID";
+          else if (/patient number/.test(prefix)) typeLabel = "Patient number";
+          else if (/beneficiary/.test(prefix)) typeLabel = "Beneficiary number";
+          else if (/member number/.test(prefix)) typeLabel = "Member number";
+          else if (/subscriber id/.test(prefix)) typeLabel = "Subscriber ID";
+          else if (/policy id/.test(prefix)) typeLabel = "Policy ID";
+          else if (/claim id/.test(prefix)) typeLabel = "Claim ID";
+          else if (/case number/.test(prefix)) typeLabel = "Case number";
+          else if (/reference number/.test(prefix)) typeLabel = "Reference number";
+          else if (/file number/.test(prefix)) typeLabel = "File number";
+          else if (/tax id|taxpayer identification|\\btin\\b|\\bein\\b/.test(prefix)) typeLabel = "Tax ID";
+          else if (/passport/.test(prefix)) typeLabel = "Passport number";
+          else if (/driver/.test(prefix)) typeLabel = "Driver's license number";
+          else if (/state id/.test(prefix)) typeLabel = "State ID";
+          else if (/national id/.test(prefix)) typeLabel = "National ID";
+          else if (/government id/.test(prefix)) typeLabel = "Government ID";
+          else if (/employee id/.test(prefix)) typeLabel = "Employee ID";
+          else if (/customer id/.test(prefix)) typeLabel = "Customer ID";
+          else if (/policy number/.test(prefix)) typeLabel = "Policy number";
+          else if (/claim number/.test(prefix)) typeLabel = "Claim number";
+        } else if (pair[0] === "account") {
+          if (/\\biban\\b/.test(prefix)) typeLabel = "International Bank Account Number";
+          else if (/patient account number/.test(prefix)) typeLabel = "Patient account number";
+        }
+        found.push({ type: pair[0], value, start, end: start + value.length, selected: true, ...(typeLabel ? { typeLabel } : {}) });
       }
     });
     // Names need linguistic or document-field evidence. Capitalization alone
@@ -408,7 +436,7 @@
     (items || []).filter(item => item && item.selected !== false && item.placeholder && item.value &&
       (typeof reviewedText !== "string" || reviewedText.includes(item.placeholder))).forEach(item => {
       if (!result.some(entry => entry.placeholder === item.placeholder)) {
-        result.push({ placeholder: String(item.placeholder), value: String(item.value), typeLabel: labels[item.type] || "Personal information" });
+        result.push({ placeholder: String(item.placeholder), value: String(item.value), typeLabel: item.typeLabel || labels[item.type] || "Personal information" });
       }
     });
     return result;
