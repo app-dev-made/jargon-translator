@@ -371,7 +371,7 @@ test("identification-number detections receive a working redaction placeholder a
   const redacted = redact(text, detected);
   assert.match(redacted, /\[ID_1\]/);
   const key = buildRedactionMap(detected);
-  assert.equal(key[0].typeLabel, "Identification number");
+  assert.equal(key[0].typeLabel, "Passport number");
   assert.equal(key[0].value, "X12345678");
 });
 
@@ -920,7 +920,7 @@ test("file intake has separate document OCR language mapping and does not tie it
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-19"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-20"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
