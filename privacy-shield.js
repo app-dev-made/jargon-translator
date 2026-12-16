@@ -198,6 +198,19 @@
       ["person", /(?:患者姓名|姓名|名字)[ \t]*[:：][ \t]*([\p{Script=Han}]{2,4})/gu],
       ["person", /(?:患者氏名|氏名|名前)[ \t]*[:：][ \t]*([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,6})/gu],
       ["person", /(?:환자명|성명|이름)[ \t]*[:：][ \t]*([\p{Script=Hangul}]{2,4})/gu],
+      // Major additional locales: field labels are explicit to avoid guessing
+      // from arbitrary capitalized text. Names stay in their native scripts.
+      ["person", /(?:Nom du patient|Nom complet|Nom)[ \\t]*[:：][ \\t]*([\\p{Script=Latin}][\\p{Script=Latin}'’-]*(?:[ \\t]+[\\p{Script=Latin}][\\p{Script=Latin}'’-]*){1,3})/giu],
+      ["person", /(?:Nome do paciente|Nome completo|Nome)[ \\t]*[:：][ \\t]*([\\p{Script=Latin}][\\p{Script=Latin}'’-]*(?:[ \\t]+[\\p{Script=Latin}][\\p{Script=Latin}'’-]*){1,3})/giu],
+      ["person", /(?:Patientenname|Vollständiger Name|Name)[ \\t]*[:：][ \\t]*([\\p{Script=Latin}][\\p{Script=Latin}'’-]*(?:[ \\t]+[\\p{Script=Latin}][\\p{Script=Latin}'’-]*){1,3})/giu],
+      ["person", /(?:اسم المريض|الاسم الكامل|الاسم)[ \\t]*[:：][ \\t]*([\\p{Script=Arabic}]{2,20}(?:[ \\t]+[\\p{Script=Arabic}]{2,20}){0,2})/gu],
+      ["person", /(?:ФИО|Фамилия и имя|Имя пациента|Имя)[ \\t]*[:：][ \\t]*([\\p{Script=Cyrillic}]{2,24}(?:[ \\t]+[\\p{Script=Cyrillic}]{2,24}){0,2})/giu],
+      ["person", /(?:রোগীর নাম|পূর্ণ নাম|নাম)[ \\t]*[:：][ \\t]*([\\p{Script=Bengali}]{2,20}(?:[ \\t]+[\\p{Script=Bengali}]{2,20}){0,2})/gu],
+      ["person", /(?:مریض کا نام|مکمل نام|نام)[ \\t]*[:：][ \\t]*([\\p{Script=Arabic}]{2,20}(?:[ \\t]+[\\p{Script=Arabic}]{2,20}){0,2})/gu],
+      ["person", /(?:Tên bệnh nhân|Họ và tên|Tên)[ \\t]*[:：][ \\t]*([\\p{Script=Latin}][\\p{Script=Latin}'’-]*(?:[ \\t]+[\\p{Script=Latin}][\\p{Script=Latin}'’-]*){1,3})/giu],
+      ["person", /(?:Nama pasien|Nama lengkap|Nama)[ \\t]*[:：][ \\t]*([\\p{Script=Latin}][\\p{Script=Latin}'’-]*(?:[ \\t]+[\\p{Script=Latin}][\\p{Script=Latin}'’-]*){1,3})/giu],
+      ["phone", /(?:Téléphone|Portable|Numéro de téléphone|Telefone|Celular|Número de telefone|Telefon|Handy|Telefonnummer|هاتف|رقم الهاتف|मोबाइल|ফোন|ফোন নম্বর|فون|فون نمبر|Điện thoại|Số điện thoại|Telepon|Nomor telepon)[ \\t]*[:：#-][ \\t]*(\\+?[0-9][0-9 ()-]{5,24}[0-9])/giu],
+      ["dob", /(?:Date de naissance|Data de nascimento|Geburtsdatum|تاريخ الميلاد|Дата рождения|জন্ম তারিখ|تاریخ پیدائش|Ngày sinh|Tanggal lahir)[ \\t]*[:：#-][ \\t]*(\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}|\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})/giu],
       // Unprefixed international numbers are only accepted when a phone
       // field label explicitly establishes their meaning.
       ["phone", /(?:Phone|Mobile|Telephone|Tel[eé]fono|Celular|N[uú]mero de tel[eé]fono|फोन|मोबाइल|ఫోన్|మొబైల్|電話番号|携帯電話|전화번호|휴대전화|手机号码|电话号码|手机号)[ \t]*[:：#-][ \t]*(\+?[0-9][0-9 ()-]{5,24}[0-9])/giu],
