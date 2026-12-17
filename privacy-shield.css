@@ -394,3 +394,11 @@ body.dark-mode .privacy-send-reminder {
 .privacy-ocr-language-suggestion:hover,
 .privacy-ocr-language-suggestion[aria-selected="true"] { background:rgba(108,99,255,.14); }
 #screen-capture .privacy-ocr-language-setting { margin:12px auto 16px; transform:none; }
+
+/* Small breathing room around the text-language control and example list. */
+#text-language-setting > label {
+  margin-bottom: 5px;
+}
+#screen-capture #example-chips {
+  margin-bottom: 10px;
+}
