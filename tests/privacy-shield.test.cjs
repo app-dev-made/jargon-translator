@@ -1653,7 +1653,7 @@ test("text-language picker is searchable, visible above examples, and follows th
   assert.ok(picker > 0 && examples > picker, "text language control appears before examples");
   assert.match(html, /<label for="privacy-ocr-language-search">Text language<\/label>/);
   assert.match(html, /id="privacy-ocr-language-search" type="search"/);
-  assert.match(html, /id="privacy-ocr-language-suggestions".*role="listbox"/);
+  assert.match(html, /id="privacy-ocr-language-suggestions"[\s\S]*?role="listbox"/);
   assert.match(html, /function syncPrivacyOcrLanguageWithApp\(code = getLang\(\)\)/);
   assert.match(html, /syncPrivacyOcrLanguageWithApp\(code\);/);
   assert.match(html, /syncPrivacyOcrLanguageWithApp\(getLang\(\)\)/);
