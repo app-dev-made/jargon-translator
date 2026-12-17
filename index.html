@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-25"/>
+  <link rel="stylesheet" href="privacy-shield.css?v=privacy-shield-26"/>
   <meta name="theme-color" content="#6c63ff" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -592,6 +592,28 @@ body.dark-mode {
   </button>
   <p class="privacy-pdf-limit">PDF limit: 20 pages.</p>
 
+  <div class="privacy-ocr-language-setting" id="text-language-setting">
+    <label for="privacy-ocr-language-search">Text language</label>
+    <div class="privacy-ocr-language-picker">
+      <input id="privacy-ocr-language-search" type="search" placeholder="Search languages…" autocomplete="off"
+        aria-label="Search text languages" aria-controls="privacy-ocr-language-suggestions"
+        aria-autocomplete="list" aria-expanded="false"/>
+      <div id="privacy-ocr-language-suggestions" class="privacy-ocr-language-suggestions"
+        role="listbox" aria-label="Available text languages" hidden></div>
+    </div>
+    <select id="privacy-ocr-language" aria-label="Text language for OCR" hidden>
+      <option value="eng">English</option><option value="hin">हिन्दी</option>
+      <option value="chi_sim">中文</option><option value="tel">తెలుగు</option>
+      <option value="kor">한국어</option><option value="spa">Español</option>
+      <option value="jpn">日本語</option><option value="fra">Français</option>
+      <option value="por">Português</option><option value="deu">Deutsch</option>
+      <option value="ara">العربية</option><option value="rus">Русский</option>
+      <option value="ben">বাংলা</option><option value="urd">اردو</option>
+      <option value="vie">Tiếng Việt</option><option value="ind">Bahasa Indonesia</option>
+    </select>
+    <p id="privacy-ocr-language-help">Choose the main language used in your photo or PDF. This helps text recognition.</p>
+  </div>
+
   <div class="recent-label">Try these examples</div>
   <div class="recent-chips" id="example-chips">
     <!-- Populated by JS from expanded EXAMPLES library -->
@@ -610,31 +632,6 @@ body.dark-mode {
         <button type="button" class="btn btn-primary" id="live-camera-capture"></button>
       </div>
     </div>
-  </div>
-  <div class="privacy-ocr-language-setting">
-    <div class="privacy-ocr-language-row">
-      <label for="privacy-ocr-language">Document language</label>
-      <select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">
-        <option value="app">Same as explanation language</option>
-        <option value="eng">English</option>
-        <option value="hin">हिन्दी</option>
-        <option value="chi_sim">中文</option>
-        <option value="tel">తెలుగు</option>
-        <option value="kor">한국어</option>
-        <option value="spa">Español</option>
-        <option value="jpn">日本語</option>
-        <option value="fra">Français</option>
-        <option value="por">Português</option>
-        <option value="deu">Deutsch</option>
-        <option value="ara">العربية</option>
-        <option value="rus">Русский</option>
-        <option value="ben">বাংলা</option>
-        <option value="urd">اردو</option>
-        <option value="vie">Tiếng Việt</option>
-        <option value="ind">Bahasa Indonesia</option>
-      </select>
-    </div>
-    <p id="privacy-ocr-language-help">Choose the language in your photo or PDF. This helps text recognition.</p>
   </div>
 </section>
 
@@ -885,6 +882,11 @@ let readAloudSession = 0;
 // Interface labels. Order of each array: hi, zh, te, ko, es, ja. English text in the page is the key.
 const I18N_ORDER = ['hi','zh','te','ko','es','ja'];
 const I18N = {
+  "Text language": ["पाठ की भाषा","文本语言","వచన భాష","텍스트 언어","Idioma del texto","テキストの言語"],
+  "Search text languages": ["पाठ की भाषा खोजें","搜索文本语言","వచన భాషలను వెతకండి","텍스트 언어 검색","Buscar idiomas de texto","テキストの言語を検索"],
+  "Available text languages": ["उपलब्ध पाठ भाषाएँ","可用文本语言","అందుబాటులో ఉన్న వచన భాషలు","사용 가능한 텍스트 언어","Idiomas de texto disponibles","利用できるテキスト言語"],
+  "Choose the main language used in your photo or PDF. This helps text recognition.": ["अपनी फ़ोटो या PDF में इस्तेमाल की गई मुख्य भाषा चुनें। इससे टेक्स्ट पहचानने में मदद मिलती है。","选择照片或 PDF 中使用的主要语言。这有助于识别文字。","మీ ఫోటో లేదా PDFలో ఉపయోగించిన ప్రధాన భాషను ఎంచుకోండి. ఇది వచన గుర్తింపుకు సహాయపడుతుంది.","사진 또는 PDF에서 주로 사용된 언어를 선택하세요. 텍스트 인식에 도움이 됩니다.","Elige el idioma principal de tu foto o PDF. Esto ayuda a reconocer el texto.","写真または PDF で使われている主な言語を選んでください。文字認識に役立ちます。"],
+
   'Decode Any': ['किसी भी','看懂任何','భయపెట్టే','어떤 무서운','Descifra cualquier','どんな怖い'],
   'Scary Document': ['डरावने दस्तावेज़ को समझें','吓人的文件','ఏ పత్రాన్నైనా అర్థం చేసుకోండి','서류든 해독!','documento aterrador','書類も解読'],
   'Legal letters, work contracts, rental agreements — we\'ll translate the confusing stuff into plain language.': ['कानूनी चिट्ठियाँ, नौकरी के अनुबंध, किराए के समझौते — हम उलझी हुई बातों को आसान भाषा में समझाएँगे।','法律信件、劳动合同、租房协议——我们会把难懂的内容译成通俗语言。','లీగల్ లేఖలు, ఉద్యోగ ఒప్పందాలు, అద్దె ఒప్పందాలు — గందరగోళంగా ఉండే విషయాలను మేము సులభ భాషలో వివరిస్తాం.','법률 서신, 근로 계약서, 임대 계약서 등 헷갈리는 내용을 쉬운 말로 풀어드립니다.','Cartas legales, contratos laborales, contratos de alquiler: traducimos lo confuso a un lenguaje sencillo.','法律の手紙、雇用契約、賃貸契約など、わかりにくい内容をやさしい言葉に翻訳します。'],
@@ -1320,7 +1322,8 @@ const PRIVACY_SHIELD_I18N = {
 
 };
 
-const UI_STRINGS = ["You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Search languages…", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, Word documents, or text files", "PDF limit: 20 pages.",
+const UI_STRINGS = ["Text language", "Search text languages", "Available text languages", "Choose the main language used in your photo or PDF. This helps text recognition.",
+"You're offline — previous analyses still available", "SIMPLE MODE ON", "Oops! Something broke.", "Don't worry — your data is safe. Let's restart the app and try again.", "Restart App", "Dismiss", "EasyEnglish", "Decode Any", "Scary Document", "Legal letters, work contracts, rental agreements — we'll translate the confusing stuff into plain language.", "Explain in:", "Search languages…", "Add to Home Screen", "for faster access anytime.", "Install", "Connect AI (Optional)", "Add your free Google Gemini API key for real AI translations. Without it, we'll show you a sample analysis.", "Save Key", "Use Demo Mode", "Sharpening…", "Scan Document", "Point camera at any confusing text", "Preparing document…", "Loading text recognition language…", "Recognizing text…", "Finishing text recognition…",  "Handwriting may not be recognized accurately. Review all extracted text before continuing.", "or", "Paste Email / Text", "Copy & paste from any app", "Upload a File", "Images, PDFs, Word documents, or text files", "PDF limit: 20 pages.",
   "Take a document photo", "Keep the document in view, then choose Capture photo. The photo is processed on this device for text recognition. Only text you review and approve is sent for analysis.", "Live camera preview", "Capture photo", "Camera is not ready yet. Please wait a moment.", "Could not capture a photo. Please try again.", "Could not open your camera. Check browser permission or choose an image file instead.",
    
   
@@ -1474,6 +1477,7 @@ function setLang(code) {
   if (languageSelect) languageSelect.value = code;
   const languageSearch = document.getElementById('lang-search');
   if (languageSearch) languageSearch.value = LANGUAGES[code].label;
+  syncPrivacyOcrLanguageWithApp(code);
   document.documentElement.lang = code;
   document.documentElement.dir = LANGUAGES[code].dir || 'ltr';
   EE_CORE.info('LANG', 'Language set to ' + code);
@@ -2166,12 +2170,72 @@ function loadPrivacyOcr() {
   });
   return privacyOcrPromise;
 }
+
+function syncPrivacyOcrLanguageWithApp(code = getLang()) {
+  const languageByAppCode = { en:'eng', hi:'hin', zh:'chi_sim', te:'tel', ko:'kor', es:'spa', ja:'jpn', fr:'fra', pt:'por', de:'deu', ar:'ara', ru:'rus', bn:'ben', ur:'urd', vi:'vie', id:'ind' };
+  const select = document.getElementById('privacy-ocr-language');
+  const search = document.getElementById('privacy-ocr-language-search');
+  if (!select) return;
+  select.value = languageByAppCode[code] || 'eng';
+  if (search) search.value = select.options[select.selectedIndex]?.textContent || 'English';
+}
+function initPrivacyOcrLanguagePicker() {
+  const select = document.getElementById('privacy-ocr-language');
+  const search = document.getElementById('privacy-ocr-language-search');
+  const suggestions = document.getElementById('privacy-ocr-language-suggestions');
+  if (!select || !search || !suggestions) return;
+  const languageByOcrCode = {eng:'en',hin:'hi',chi_sim:'zh',tel:'te',kor:'ko',spa:'es',jpn:'ja',fra:'fr',por:'pt',deu:'de',ara:'ar',rus:'ru',ben:'bn',urd:'ur',vie:'vi',ind:'id'};
+  const close = () => { suggestions.hidden = true; search.setAttribute('aria-expanded','false'); };
+  const choose = option => {
+    if (!option) return;
+    select.value = option.dataset.language;
+    search.value = option.textContent;
+    close();
+    search.blur();
+    haptic.tap();
+  };
+  const render = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    const options = Array.from(select.options).filter(option => {
+      const language = LANGUAGES[languageByOcrCode[option.value]];
+      return !query || option.textContent.toLocaleLowerCase().includes(query) ||
+        language?.name.toLocaleLowerCase().includes(query);
+    });
+    suggestions.replaceChildren();
+    options.forEach(option => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'privacy-ocr-language-suggestion';
+      button.setAttribute('role','option');
+      button.setAttribute('aria-selected',String(option.value === select.value));
+      button.dataset.language = option.value;
+      button.textContent = option.textContent;
+      button.addEventListener('mousedown', event => event.preventDefault());
+      button.addEventListener('click', () => choose(button));
+      suggestions.appendChild(button);
+    });
+    suggestions.hidden = options.length === 0;
+    search.setAttribute('aria-expanded',String(options.length > 0));
+  };
+  search.addEventListener('input',render);
+  search.addEventListener('focus',render);
+  search.addEventListener('keydown',event => {
+    if (event.key === 'Escape') close();
+    if (event.key === 'Enter' && !suggestions.hidden) {
+      const first = suggestions.querySelector('button');
+      if (first) { event.preventDefault(); choose(first); }
+    }
+  });
+  document.addEventListener('click',event => {
+    if (!event.target.closest('#text-language-setting')) close();
+  });
+  syncPrivacyOcrLanguageWithApp(getLang());
+}
+
 function getPrivacyOcrLanguages() {
   const languageByAppCode = { en: 'eng', hi: 'hin', zh: 'chi_sim', te: 'tel', ko: 'kor', es: 'spa', ja: 'jpn', fr: 'fra', pt: 'por', de: 'deu', ar: 'ara', ru: 'rus', bn: 'ben', ur: 'urd', vi: 'vie', id: 'ind' };
   const languageControl = document.getElementById('privacy-ocr-language');
-  const requested = languageControl && languageControl.value !== 'app'
-    ? languageControl.value
-    : languageByAppCode[typeof getLang === 'function' ? getLang() : 'en'] || 'eng';
+  const requested = languageControl?.value || languageByAppCode[typeof getLang === 'function' ? getLang() : 'en'] || 'eng';
   const supported = new Set(['eng', 'hin', 'chi_sim', 'tel', 'kor', 'spa', 'jpn', 'fra', 'por', 'deu', 'ara', 'rus', 'ben', 'urd', 'vie', 'ind']);
   const selected = supported.has(requested) ? requested : 'eng';
   return selected === 'eng' ? 'eng' : 'eng+' + selected;
@@ -3950,6 +4014,7 @@ EE_CORE.info('APP', `EasyEnglish v3.0.0 started`, {
 window.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initLanguage();
+    initPrivacyOcrLanguagePicker();
     initSettingsPreferences();
     // Re-translate interface text whenever a screen, modal, or dynamic component is rendered.
     if (!window.__eeI18nObserver) {
@@ -4009,6 +4074,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
-  <script src="privacy-shield.js?v=privacy-shield-28"></script>
+  <script src="privacy-shield.js?v=privacy-shield-29"></script>
 </body>
 </html>
