@@ -1125,14 +1125,14 @@ test("new explanation languages show native progress and ready messages and tran
   for (const code of expectedCodes) {
     assert.match(statusBlock[1], new RegExp("\\b" + code + ": \\{"));
   }
-  for (const key of ["Translating the app… one moment", "Ready in this language",
+  for (const key of ["Translating the app… one moment", "✅ Ready",
     "Some text could not be translated. Try again with a better connection.",
     "Connect to the internet once to translate the whole app"]) {
     assert.ok(statusBlock[1].includes(JSON.stringify(key)), "missing localized status key: " + key);
   }
   assert.match(html, /const activeTranslationRuns = new Map\(\)/);
   assert.match(html, /Math\.min\(4, chunks\.length\)/, "translation uses a capped four-worker pool");
-  assert.match(html, /Ready in this language/);
+  assert.match(html, /✅ Ready/);
 });
 
 test("explanation-language search has no native datalist dropdown arrow", () => {
