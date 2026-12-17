@@ -1671,3 +1671,10 @@ test("capture screen adds small spacing below text-language label and after exam
   assert.match(css, /#text-language-setting\s*>\s*label\s*\{[^}]*margin-bottom:\s*5px/s);
   assert.match(css, /#screen-capture\s+#example-chips\s*\{[^}]*margin-bottom:\s*10px/s);
 });
+
+
+test("example options retain room above the fixed tabs after spacing adjustment", () => {
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(css, /#screen-capture\s+#example-chips\s*\{[^}]*margin-bottom:\s*4px/s);
+  assert.match(css, /#screen-capture\s+\.privacy-ocr-language-setting\s*\{[^}]*margin-top:\s*8px;[^}]*margin-bottom:\s*8px/s);
+});
