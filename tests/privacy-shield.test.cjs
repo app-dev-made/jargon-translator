@@ -1641,3 +1641,24 @@ test("localized birth-date fields are detected", () => {
     assert.ok(scan(source).some(item => item.type === "dob"), "expected birth-date detection for " + source);
   }
 });
+
+
+test("text-language picker is searchable, visible above examples, and follows the selected app language by default", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  const picker = html.indexOf('id="text-language-setting"');
+  const examples = html.indexOf('<div class="recent-label">Try these examples</div>');
+  assert.ok(picker > 0 && examples > picker, "text language control appears before examples");
+  assert.match(html, /<label for="privacy-ocr-language-search">Text language<\/label>/);
+  assert.match(html, /id="privacy-ocr-language-search" type="search"/);
+  assert.match(html, /id="privacy-ocr-language-suggestions".*role="listbox"/);
+  assert.match(html, /function syncPrivacyOcrLanguageWithApp\(code = getLang\(\)\)/);
+  assert.match(html, /syncPrivacyOcrLanguageWithApp\(code\);/);
+  assert.match(html, /syncPrivacyOcrLanguageWithApp\(getLang\(\)\)/);
+  assert.match(html, /const requested = languageControl\?\.value \|\| languageByAppCode/);
+  assert.match(css, /\.privacy-ocr-language-suggestions\s*\{[^}]*max-height:\s*230px/s);
+  assert.match(css, /\.privacy-ocr-language-suggestions\[hidden\]\s*\{\s*display:\s*none/s);
+  for (const language of ["eng","hin","chi_sim","tel","kor","spa","jpn","fra","por","deu","ara","rus","ben","urd","vie","ind"]) {
+    assert.ok(html.includes('value="' + language + '"'), "missing text-language option " + language);
+  }
+});
