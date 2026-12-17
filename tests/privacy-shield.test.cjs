@@ -816,10 +816,11 @@ test("all file-review interface and extraction-error strings have six static tra
     "Image dimensions are too large to process safely. Please use a smaller image or crop it.",
     "The image could not be decoded. Try a JPEG, PNG, WebP, BMP, or GIF image.",
     "Could not read that file. Please try another.",
-    "Document language",
-    "Same as explanation language",
+    "Text language",
+    "Search text languages",
+    "Available text languages",
     "PDF limit: 20 pages.",
-    "Choose the language in your photo or PDF. This helps text recognition."
+    "Choose the main language used in your photo or PDF. This helps text recognition."
   ];
   for (const key of required) {
     const encodedKey = JSON.stringify(key).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -921,7 +922,7 @@ test("file intake defaults text recognition to the selected app language while k
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-29"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-30"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
