@@ -1664,3 +1664,10 @@ test("text-language picker is searchable, visible above examples, and follows th
     assert.ok(html.includes('value="' + language + '"'), "missing text-language option " + language);
   }
 });
+
+
+test("capture screen adds small spacing below text-language label and after example options", () => {
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(css, /#text-language-setting\s*>\s*label\s*\{[^}]*margin-bottom:\s*5px/s);
+  assert.match(css, /#screen-capture\s+#example-chips\s*\{[^}]*margin-bottom:\s*10px/s);
+});
