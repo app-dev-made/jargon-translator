@@ -400,5 +400,10 @@ body.dark-mode .privacy-send-reminder {
   margin-bottom: 5px;
 }
 #screen-capture #example-chips {
-  margin-bottom: 10px;
+  margin-bottom: 4px;
+}
+/* Recover more vertical room so every example stays above the fixed tabs. */
+#screen-capture .privacy-ocr-language-setting {
+  margin-top: 8px;
+  margin-bottom: 8px;
 }
