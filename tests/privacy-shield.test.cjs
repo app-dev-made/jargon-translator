@@ -911,16 +911,17 @@ test("image fallback recognizes supported raster extensions without accepting SV
   assert.ok(!html.includes("fileType.startsWith('image/')"), "SVG and arbitrary image MIME types are not automatically accepted");
 });
 
-test("file intake has separate document OCR language mapping and does not tie it to explanation output", () => {
+test("file intake defaults text recognition to the selected app language while keeping its setting independently searchable", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /id="privacy-ocr-language"/);
   assert.match(html, /function getPrivacyOcrLanguages\(\)/);
-  assert.match(html, /languageControl\.value !== 'app'/);
+  assert.match(html, /syncPrivacyOcrLanguageWithApp\(code\)/);
+  assert.match(html, /id="privacy-ocr-language-search" type="search"/);
   assert.match(html, /const safeLabel = isPdf \? 'Uploaded PDF' : isImage \? 'Uploaded image' : isDocx \? 'Uploaded Word document' : 'Uploaded text file'/);
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-28"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-29"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
@@ -1149,7 +1150,7 @@ test("explanation-language search has no native datalist dropdown arrow", () => 
   assert.match(css, /\.language-suggestion:hover/);
 });
 
-test("document language selector remains scrollable above the fixed bottom navigation", () => {
+test("text language selector remains visible above the examples and fixed bottom navigation", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(css, /#screen-capture\s*\{[^}]*justify-content:\s*flex-start/s);
@@ -1158,28 +1159,28 @@ test("document language selector remains scrollable above the fixed bottom navig
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-(?:ocr-)?\d+/);
 });
 
-test("document language selector uses compact translated layout", () => {
+test("text language selector uses a compact searchable translated layout", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.match(html, /privacy-ocr-language-row/);
-  assert.match(html, /Choose the language in your photo or PDF\. This helps text recognition\./);
+  assert.match(html, /privacy-ocr-language-picker/);
+  assert.match(html, /Choose the main language used in your photo or PDF\. This helps text recognition\./);
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-(?:ocr-)?\d+/);
   assert.match(css, /\.privacy-ocr-language-row\s*\{[^}]*flex-direction:\s*column/s);
   assert.match(css, /\.privacy-ocr-language-setting\s*\{[^}]*max-width:\s*420px/s);
   assert.match(css, /\.privacy-ocr-language-setting select\s*\{[^}]*width:\s*100%/s);
 });
 
-test("document language selector has accessible help text and unique privacy translation keys", () => {
+test("text language selector has accessible help text and unique privacy translation keys", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const dictionaryStart = html.indexOf("const PRIVACY_SHIELD_I18N = {");
   const dictionaryEnd = html.indexOf("\n};", dictionaryStart);
   assert.ok(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart, "privacy translation dictionary exists");
   const dictionary = html.slice(dictionaryStart, dictionaryEnd);
-  for (const key of ["Document language", "Same as explanation language", "Choose the language in your photo or PDF. This helps text recognition."]) {
+  for (const key of ["Text language", "Search text languages", "Available text languages", "Choose the main language used in your photo or PDF. This helps text recognition."]) {
     assert.equal(dictionary.split('"' + key + '"').length - 1, 1, "expected exactly one translation entry for " + key);
   }
-  assert.match(html, /<select id="privacy-ocr-language" aria-describedby="privacy-ocr-language-help">/);
-  assert.match(html, /<p id="privacy-ocr-language-help">Choose the language in your photo or PDF\. This helps text recognition\.<\/p>/);
+  assert.match(html, /<input id="privacy-ocr-language-search" type="search"/);
+  assert.match(html, /<p id="privacy-ocr-language-help">Choose the main language used in your photo or PDF\. This helps text recognition\.<\/p>/);
   assert.match(html, /privacy-shield\.css\?v=privacy-shield-(?:ocr-)?\d+/);
 });
 
