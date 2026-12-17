@@ -370,3 +370,27 @@ body.dark-mode .privacy-send-reminder {
   outline: none;
   background: var(--bg2);
 }
+
+/* Searchable text-language picker, positioned before the example shortcuts. */
+.privacy-ocr-language-picker { position:relative; width:100%; }
+.privacy-ocr-language-picker input {
+  box-sizing:border-box; width:100%; min-width:0; padding:10px 12px;
+  border:1px solid var(--border); border-radius:10px;
+  background:var(--bg2); color:var(--text); font:inherit; font-size:.92rem;
+}
+.privacy-ocr-language-picker input:focus { outline:2px solid var(--primary); outline-offset:1px; }
+.privacy-ocr-language-suggestions {
+  position:absolute; z-index:150; top:calc(100% + 4px); left:0; right:0;
+  max-height:230px; overflow-y:auto; border:1px solid var(--border);
+  border-radius:10px; background:var(--card); box-shadow:var(--shadow);
+}
+.privacy-ocr-language-suggestions[hidden] { display:none; }
+.privacy-ocr-language-suggestion {
+  display:block; width:100%; padding:9px 12px; border:0;
+  border-bottom:1px solid var(--border); background:transparent;
+  color:var(--text); text-align:start; font:inherit; cursor:pointer;
+}
+.privacy-ocr-language-suggestion:last-child { border-bottom:0; }
+.privacy-ocr-language-suggestion:hover,
+.privacy-ocr-language-suggestion[aria-selected="true"] { background:rgba(108,99,255,.14); }
+#screen-capture .privacy-ocr-language-setting { margin:12px auto 16px; transform:none; }
