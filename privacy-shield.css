@@ -1,0 +1,409 @@
+/* Privacy Shield review UI */
+.privacy-overlay { z-index: 260; align-items: center; padding: 16px; overflow-y: auto; }
+.privacy-sheet { width: 100%; max-width: 720px; max-height: min(92dvh, 900px); overflow-y: auto; border-radius: 24px; padding: 24px 20px; margin: auto; }
+.privacy-kicker { color: var(--accent); font-size: .9rem; font-weight: 800; letter-spacing: .09em; margin-bottom: 9px; }
+.privacy-intro { color: var(--text-muted); font-size: 1rem; line-height: 1.55; margin: -5px 0 14px; }
+.privacy-summary { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); font-size: .98rem; line-height: 1.55; margin-bottom: 12px; }
+.privacy-detections { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.privacy-detection { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.privacy-detection input { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; accent-color: var(--primary); }
+.privacy-detection-main { min-width: 0; flex: 1; }
+.privacy-detection-type { display: block; font-size: .9rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: .04em; }
+.privacy-detection-value { display: block; font-size: .98rem; color: var(--text); overflow-wrap: anywhere; margin-top: 3px; }
+.privacy-label { display: block; font-size: .92rem; font-weight: 800; margin: 10px 0 7px; }
+ .privacy-preview { min-height: 170px; font-size: 1rem; line-height: 1.5; }
+ .privacy-caveat { font-size: .9rem; line-height: 1.5; color: var(--warning); margin-top: 12px; }
+.privacy-actions { position: sticky; bottom: -24px; background: var(--bg2); padding: 12px 0 4px; }
+@media (max-width: 520px) {
+  .privacy-overlay { padding: 8px; }
+  .privacy-sheet { padding: 20px 14px; max-height: 96dvh; }
+  .privacy-actions { flex-direction: column-reverse; }
+  .privacy-actions .btn { width: 100%; }
+}
+/* Clear, accessible warning styling */
+.privacy-caveat { color: #c62828; }
+.privacy-override { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0; padding: 11px 12px; border: 1px solid #d84a4a; border-radius: 10px; color: #b42318; background: rgba(220, 38, 38, .07); font-size: .95rem; line-height: 1.45; }
+.privacy-override[hidden] { display: none; }
+.privacy-override input { flex: 0 0 auto; margin-top: 3px; accent-color: #c62828; }
+
+
+/* Persistent, actionable identifier warning */
+.privacy-inline-error {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid #d84a4a;
+  border-left: 4px solid #c62828;
+  border-radius: 10px;
+  color: #b42318;
+  background: rgba(220, 38, 38, .09);
+  font-size: .95rem;
+  line-height: 1.55;
+}
+.privacy-preview:focus {
+  outline: 2px solid #c62828;
+  outline-offset: 2px;
+}
+
+
+.privacy-inline-error-message { margin: 0 0 9px; }
+.privacy-inline-error-label { font-size: .7rem; font-weight: 800; letter-spacing: .06em; margin-bottom: 5px; }
+.privacy-inline-error-match {
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 2px solid #b42318;
+  border-radius: 7px;
+  background: #fff0ef;
+  color: #7f1d1d;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+
+/* Clear pass state after a fresh final scan */
+.privacy-review-status {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  background: var(--card);
+  font-size: .95rem;
+  line-height: 1.55;
+}
+.privacy-review-status.is-ready {
+  border-color: #27834a;
+  color: #176b38;
+  background: rgba(39, 131, 74, .09);
+}
+
+
+.paste-privacy-status {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  background: var(--card);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.paste-privacy-status.is-ready {
+  border-color: #9acda8;
+  color: #286b3d;
+  background: #eff9f1;
+}
+.paste-privacy-status.has-findings {
+  border-color: #e0c17c;
+  color: #795719;
+  background: #fff8e8;
+}
+
+.privacy-custom-redact {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+.privacy-custom-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.privacy-custom-input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+.privacy-custom-help {
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  font-size: .78rem;
+}
+#privacy-custom-status {
+  margin-top: 8px;
+  color: var(--text);
+  font-size: .82rem;
+}
+
+
+/* Compact OCR language control: useful, but secondary to Scan / Upload.
+   Give the longest option enough room to remain readable without clipping. */
+.privacy-ocr-language-setting {
+  width: 100%;
+  max-width: 420px;
+  margin: 4px auto 0;
+  padding: 0;
+}
+.privacy-ocr-language-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.privacy-ocr-language-setting label {
+  display: block;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-weight: 650;
+}
+.privacy-ocr-language-setting select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg2);
+  color: var(--text);
+  font: inherit;
+  font-size: .9rem;
+}
+.privacy-ocr-language-setting p {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: .7rem;
+  line-height: 1.35;
+}
+
+/* Keep the document-language selector reachable above the fixed bottom nav.
+   The capture screen can exceed short viewports; centering an overflowing flex
+   column can also make its end awkward to reach on mobile. */
+#screen-capture {
+  justify-content: flex-start;
+  padding-bottom: calc(156px + var(--safe-bottom));
+  scroll-padding-bottom: calc(156px + var(--safe-bottom));
+}
+#screen-capture .privacy-ocr-language-setting {
+  flex: 0 0 auto;
+  width: min(100%, 420px);
+  margin: 4px auto 20px;
+  transform: translateY(-8px);
+}
+#screen-capture .privacy-ocr-language-setting label,
+#screen-capture .privacy-ocr-language-setting p {
+  overflow-wrap: anywhere;
+}
+
+/* Keep the PDF page cap compact but clearly visible as an upload restriction. */
+.privacy-pdf-limit {
+  box-sizing: border-box;
+  width: min(100%, 340px);
+  max-width: 100%;
+  margin: 6px auto 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+
+/* Keep the send consequence visible beside the final review action. */
+.privacy-send-reminder {
+  margin: 10px 0 2px;
+  padding: 11px 13px;
+  border: 1px solid #d8a63a;
+  border-left: 4px solid #c58a16;
+  border-radius: 9px;
+  background: #fff8e8;
+  color: #654b16;
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+body.dark-mode .privacy-send-reminder {
+  border-color: #9b7428;
+  border-left-color: #d7a83e;
+  background: rgba(154, 116, 40, .18);
+  color: #f1d99e;
+}
+@media (prefers-color-scheme: dark) {
+  body:not(.light-mode) .privacy-send-reminder {
+  border-color: #9b7428;
+  border-left-color: #d7a83e;
+  background: rgba(154, 116, 40, .18);
+  color: #f1d99e;
+  }
+}
+
+
+/* Keep the handwriting limitation visible before users take a photo. */
+.privacy-ocr-warning {
+  width: min(100%, 340px);
+  margin: -10px auto 2px;
+  color: var(--text-muted);
+  font-size: .76rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+
+/* Consistent, accessible Gemini handwriting consent on desktop and mobile. */
+.consent-overlay { z-index: 420; align-items: center; padding: 18px; }
+.consent-overlay[hidden] { display: none !important; }
+.consent-sheet {
+  width: min(100%, 560px);
+  max-height: min(90dvh, 760px);
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  box-shadow: 0 24px 80px rgba(0,0,0,.38);
+}
+.consent-intro { color: var(--text-muted); line-height: 1.5; margin: -4px 0 18px; }
+.consent-section {
+  padding: 15px 16px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.consent-section h3 { font-size: .96rem; margin-bottom: 7px; color: var(--text); }
+.consent-section p { color: var(--text); font-size: .93rem; line-height: 1.6; overflow-wrap: anywhere; }
+.consent-accuracy { border-left: 4px solid #c58a16; }
+.consent-reminder {
+  margin: 14px 0 18px;
+  color: var(--text-muted);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+.consent-actions { display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: -30px; padding: 12px 0 0; background: var(--bg2); }
+.consent-actions .btn { min-height: 46px; }
+@media (max-width: 600px) {
+  .consent-overlay { align-items: flex-end; padding: 0; }
+  .consent-sheet { width: 100%; max-height: min(88dvh, 760px); border-radius: 24px 24px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .consent-actions { flex-direction: column-reverse; bottom: -22px; }
+  .consent-actions .btn { width: 100%; }
+}
+
+
+/* Evidence-backed findings and document-specific next steps. */
+.evidence-section { margin: 18px 0; }
+.evidence-list, .number-list { display: grid; gap: 10px; }
+.evidence-card, .number-card { min-width:0; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.evidence-card-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.evidence-card p, .number-card p { margin:8px 0; line-height:1.55; overflow-wrap:anywhere; }
+.evidence-card small, .number-card small { color:var(--text-muted); display:block; margin-top:7px; }
+.evidence-card blockquote, .number-card blockquote { margin:10px 0 0; padding:10px 12px; border-left:3px solid var(--primary); border-radius:0 8px 8px 0; background:var(--bg2); font-size:.88rem; line-height:1.5; overflow-wrap:anywhere; }
+.evidence-status { font-size:.72rem; font-weight:750; padding:4px 8px; border-radius:999px; white-space:normal; }
+.evidence-status.verified { color:#176b38; background:rgba(39,131,74,.12); }
+.evidence-status.unverified { color:#8a4b08; background:rgba(197,138,22,.14); }
+.next-step-list { padding-left:22px; display:grid; gap:12px; }
+.next-step-list li { padding-left:4px; line-height:1.5; }
+.next-step-list p { color:var(--text-muted); margin-top:3px; }
+@media(max-width:520px) { .evidence-card,.number-card { padding:12px; } .evidence-card-heading { flex-direction:column; } }
+
+
+/* Document-grounded follow-up conversation. */
+.followup-section { margin:20px 0; padding:16px; border:1px solid var(--border); border-radius:16px; background:var(--bg2); }
+.followup-disclosure { color:var(--text-muted); font-size:.82rem; line-height:1.5; margin:0 0 12px; }
+.followup-section textarea { width:100%; min-height:88px; }
+.followup-section .action-btn { width:100%; margin-top:10px; }
+.followup-answer { margin-top:12px; padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+.followup-answer p { margin:8px 0; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.followup-answer blockquote { margin:8px 0 0; padding:9px 11px; border-left:3px solid var(--primary); background:var(--bg2); border-radius:0 8px 8px 0; font-size:.86rem; line-height:1.5; overflow-wrap:anywhere; }
+
+
+.history-search {
+  display:block;
+  width:calc(100% - 32px);
+  margin:12px 16px 16px;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--text);
+  font:inherit;
+  font-size:.92rem;
+}
+.history-search:focus { outline:2px solid var(--primary); outline-offset:2px; }
+
+
+/* Search-first language picker without the browser datalist chevron. */
+.language-picker {
+  position: relative;
+  display: inline-block;
+  z-index: 80;
+}
+.language-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 300;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgba(0,0,0,.2);
+}
+.language-suggestions[hidden] { display: none; }
+.language-suggestion {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.language-suggestion:hover,
+.language-suggestion:focus-visible {
+  outline: none;
+  background: var(--bg2);
+}
+
+/* Searchable text-language picker, positioned before the example shortcuts. */
+.privacy-ocr-language-picker { position:relative; width:100%; }
+.privacy-ocr-language-picker input {
+  box-sizing:border-box; width:100%; min-width:0; padding:10px 12px;
+  border:1px solid var(--border); border-radius:10px;
+  background:var(--bg2); color:var(--text); font:inherit; font-size:.92rem;
+}
+.privacy-ocr-language-picker input:focus { outline:2px solid var(--primary); outline-offset:1px; }
+.privacy-ocr-language-suggestions {
+  position:absolute; z-index:150; top:calc(100% + 4px); left:0; right:0;
+  max-height:230px; overflow-y:auto; border:1px solid var(--border);
+  border-radius:10px; background:var(--card); box-shadow:var(--shadow);
+}
+.privacy-ocr-language-suggestions[hidden] { display:none; }
+.privacy-ocr-language-suggestion {
+  display:block; width:100%; padding:9px 12px; border:0;
+  border-bottom:1px solid var(--border); background:transparent;
+  color:var(--text); text-align:start; font:inherit; cursor:pointer;
+}
+.privacy-ocr-language-suggestion:last-child { border-bottom:0; }
+.privacy-ocr-language-suggestion:hover,
+.privacy-ocr-language-suggestion[aria-selected="true"] { background:rgba(108,99,255,.14); }
+#screen-capture .privacy-ocr-language-setting { margin:12px auto 16px; transform:none; }
+
+/* Small breathing room around the text-language control and example list. */
+#text-language-setting > label {
+  margin-bottom: 5px;
+}
+#screen-capture #example-chips {
+  margin-bottom: 4px;
+}
+/* Recover more vertical room so every example stays above the fixed tabs. */
+#screen-capture .privacy-ocr-language-setting {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
