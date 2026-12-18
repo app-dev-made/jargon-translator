@@ -846,6 +846,11 @@ body.dark-mode {
 </nav>
 
 <script>
+// GitHub Pages is the Android app's live origin and cannot execute Vercel API routes.
+// Keep Vercel previews on their same-origin protected proxy; use the production API from GitHub Pages.
+window.EASYENGLISH_API_ENDPOINT = location.hostname === "app-dev-made.github.io"
+  ? "https://easyenglish-api.vercel.app/api/translate"
+  : "/api/translate";
 'use strict';
 
 // ═══════════════════════════════════════════════════════════
@@ -1379,7 +1384,7 @@ async function translateUiChunk(chunk, table, code) {
   let translated = false;
   for (let attempt = 0; attempt < 2 && !translated; attempt++) {
     try {
-      const res = await fetch('/api/translate', {
+      const res = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uiTranslation: true, language: LANGUAGES[code].name, strings: chunk })
@@ -2965,7 +2970,7 @@ function validateAnalysisResult(value, sourceText = "") {
 }
 
 async function callGeminiText(text, apiKey) {
-  const res = await fetch('/api/translate', {
+  const res = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt: buildPrompt(text) })
@@ -2979,7 +2984,7 @@ async function callGeminiText(text, apiKey) {
 }
 
 async function callGeminiImage(base64, mimeType, apiKey) {
-  const res = await fetch('/api/translate', {
+  const res = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt: buildPrompt('[Image document — extract and translate all visible text]'), imageData: base64, mimeType })
@@ -3133,7 +3138,7 @@ async function translateCurrentSavedResult() {
   const button = document.querySelector(".saved-translation-notice button");
   if (button) { button.disabled = true; button.textContent = tx("Loading…"); }
   try {
-    const response = await fetch("/api/translate", {
+    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:targetName,strings:paths.map(p=>p.value),confirmedFalsePositives:currentAnalysis.privacyApprovedFalsePositives || []})
     });
@@ -3363,7 +3368,7 @@ async function askDocumentQuestion() {
   if (question.length > 2000) { showToast(tx('Please shorten your question.')); return; }
   if (button) { button.disabled = true; button.textContent = tx('Loading…'); }
   try {
-    const response = await fetch('/api/translate', {
+    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         documentQuestion: true, privacyShieldApproved: true,
@@ -3584,7 +3589,7 @@ async function translateHistoryPreview(id) {
   const fields = strings.map((value, i) => ({key: i === 0 ? "headline" : "bottomLine", value})).filter(item => item.value.trim());
   if (!fields.length) return;
   try {
-    const response = await fetch("/api/translate", {
+    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:LANGUAGES[target].name,strings:fields.map(item=>item.value),confirmedFalsePositives:saved.privacyApprovedFalsePositives || []})
@@ -3699,7 +3704,7 @@ async function compareSelectedDocuments() {
   const button = document.getElementById('history-compare-button');
   if (button) { button.disabled = true; button.textContent = tx('Loading…'); }
   try {
-    const response = await fetch('/api/translate', {
+    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         documentComparison: true, privacyShieldApproved: true,
