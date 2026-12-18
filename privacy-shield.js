@@ -920,7 +920,7 @@
         window.hasPotentialPersonalInformation(documentText, confirmedFalsePositives)) {
       throw new Error(tx("Potential personal information remains in the reviewed text. Redact it before sending."));
     }
-    const response = await fetch("/api/translate", {
+    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
