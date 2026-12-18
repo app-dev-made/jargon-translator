@@ -1678,3 +1678,15 @@ test("example options retain room above the fixed tabs after spacing adjustment"
   assert.match(css, /#screen-capture\s+#example-chips\s*\{[^}]*margin-bottom:\s*4px/s);
   assert.match(css, /#screen-capture\s+\.privacy-ocr-language-setting\s*\{[^}]*margin-top:\s*8px;[^}]*margin-bottom:\s*8px/s);
 });
+
+
+test("Android GitHub Pages uses the production API while Vercel previews use the same-origin proxy", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const privacy = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.match(html, /window\.EASYENGLISH_API_ENDPOINT = location\.hostname === "app-dev-made\.github\.io"\s*\? "https:\/\/easyenglish-api\.vercel\.app\/api\/translate"\s*:\s*"\/api\/translate"/);
+  assert.ok(html.includes('fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate"'));
+  assert.ok(privacy.includes('fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate"'));
+  assert.doesNotMatch(html, /EMBEDDED_API_KEY\s*=\s*["']AIza/);
+  assert.doesNotMatch(html, /fetch\(["']\/api\/translate["']/);
+  assert.doesNotMatch(privacy, /fetch\(["']\/api\/translate["']/);
+});
