@@ -1690,3 +1690,19 @@ test("Android GitHub Pages uses the production API while Vercel previews use the
   assert.doesNotMatch(html, /fetch\(["']\/api\/translate["']/);
   assert.doesNotMatch(privacy, /fetch\(["']\/api\/translate["']/);
 });
+
+
+test("manifest preserves the Android/PWA scan shortcut and supported file handlers", () => {
+  const manifest = JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "..", "manifest.json"), "utf8"));
+  assert.ok(manifest.shortcuts.some(item => item.name === "Scan Document" && item.url === "./index.html?action=scan"));
+  const handlers = manifest.file_handlers.find(item => item.action === "./index.html");
+  assert.ok(handlers, "file handler action remains inside the EasyEnglish app scope");
+  for (const [mime, extension] of [
+    ["image/jpeg", ".jpg"], ["image/png", ".png"], ["image/webp", ".webp"],
+    ["image/bmp", ".bmp"], ["image/gif", ".gif"], ["application/pdf", ".pdf"],
+    ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx"],
+    ["text/plain", ".txt"], ["text/csv", ".csv"], ["text/markdown", ".md"]
+  ]) assert.ok(handlers.accept[mime]?.includes(extension), "missing file handler " + mime);
+  assert.equal(new URL(manifest.scope, "https://app-dev-made.github.io/jargon-translator/manifest.json").pathname, "/jargon-translator/");
+  assert.equal(new URL(manifest.start_url, "https://app-dev-made.github.io/jargon-translator/manifest.json").pathname, "/jargon-translator/index.html");
+});
