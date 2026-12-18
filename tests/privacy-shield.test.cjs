@@ -1669,7 +1669,7 @@ test("text-language picker is searchable, visible above examples, and follows th
 test("capture screen adds small spacing below text-language label and after example options", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   assert.match(css, /#text-language-setting\s*>\s*label\s*\{[^}]*margin-bottom:\s*5px/s);
-  assert.ok(css.includes("#screen-capture #example-chips {\\n  margin-bottom: 4px;"));
+  assert.ok(css.includes("#screen-capture #example-chips {\n  margin-bottom: 4px;"));
 });
 
 
