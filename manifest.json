@@ -1,4 +1,3 @@
-
 {
   "name": "EasyEnglish – Plain English Translator",
   "short_name": "EasyEnglish",
@@ -11,7 +10,13 @@
   "background_color": "#1a1a2e",
   "theme_color": "#6c63ff",
   "orientation": "portrait-primary",
-  "categories": ["productivity", "utilities", "business", "education", "legal"],
+  "categories": [
+    "productivity",
+    "utilities",
+    "business",
+    "education",
+    "legal"
+  ],
   "lang": "en-US",
   "dir": "ltr",
   "iarc_rating_id": "e84d416b-67a4-4366-a32b-6799071c77f0",
@@ -69,18 +74,43 @@
   ],
   "shortcuts": [
     {
+      "name": "Scan Document",
+      "short_name": "Scan",
+      "description": "Scan a document and review its text before analysis",
+      "url": "./index.html?action=scan",
+      "icons": [
+        {
+          "src": "./icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Paste Jargon",
       "short_name": "Paste",
       "description": "Instantly translate clipboard text",
       "url": "./index.html?action=paste",
-      "icons": [{ "src": "./icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "View History",
       "short_name": "History",
       "description": "Access your previous translations",
       "url": "./index.html?action=history",
-      "icons": [{ "src": "./icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "share_target": {
@@ -100,5 +130,43 @@
   ],
   "edge_side_panel": {
     "preferred_width": 480
-  }
+  },
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "image/jpeg": [
+          ".jpg",
+          ".jpeg"
+        ],
+        "image/png": [
+          ".png"
+        ],
+        "image/webp": [
+          ".webp"
+        ],
+        "image/bmp": [
+          ".bmp"
+        ],
+        "image/gif": [
+          ".gif"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
+        ],
+        "text/plain": [
+          ".txt"
+        ],
+        "text/csv": [
+          ".csv"
+        ],
+        "text/markdown": [
+          ".md"
+        ]
+      }
+    }
+  ]
 }
