@@ -5,9 +5,11 @@ on:
   push:
     branches:
       - privacy-shield-dev
+      - main
   pull_request:
     branches:
       - privacy-shield-dev
+      - main
 
 jobs:
   privacy-shield-tests:
