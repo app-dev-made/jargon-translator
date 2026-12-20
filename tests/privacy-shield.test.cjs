@@ -38,7 +38,7 @@ const { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, ge
 
 test("privacy review overlay renders above the fixed bottom navigation", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.ok(css.includes(".modal-overlay.privacy-overlay { z-index: 1200;"));
+  assert.ok(css.includes(".modal-overlay.privacy-overlay { z-index: 2147483001 !important;"));
 });
 
 test("detects tenant and other named contract parties from explicit role fields", () => {
