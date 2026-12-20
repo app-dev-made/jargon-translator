@@ -1724,3 +1724,11 @@ test("manifest preserves the Android/PWA scan shortcut and supported file handle
   assert.equal(new URL(manifest.scope, "https://app-dev-made.github.io/jargon-translator/manifest.json").pathname, "/jargon-translator/");
   assert.equal(new URL(manifest.start_url, "https://app-dev-made.github.io/jargon-translator/manifest.json").pathname, "/jargon-translator/index.html");
 });
+
+test("fixed bottom navigation is hidden for the full Privacy Shield review lifecycle", () => {
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.ok(css.includes("body.privacy-review-active .bottom-nav { display: none !important;"));
+  assert.ok(js.includes('document.body.classList.add("privacy-review-active");'));
+  assert.ok(js.includes('document.body.classList.remove("privacy-review-active");'));
+});
