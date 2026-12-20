@@ -1,5 +1,5 @@
 /* Privacy Shield review UI */
-.privacy-overlay { z-index: 260; align-items: center; padding: 16px; overflow-y: auto; }
+.privacy-overlay { z-index: 2147483001 !important; align-items: center; padding: 16px; overflow-y: auto; }
 .privacy-sheet { width: 100%; max-width: 720px; max-height: min(92dvh, 900px); overflow-y: auto; border-radius: 24px; padding: 24px 20px; margin: auto; }
 .privacy-kicker { color: var(--accent); font-size: .9rem; font-weight: 800; letter-spacing: .09em; margin-bottom: 9px; }
 .privacy-intro { color: var(--text-muted); font-size: 1rem; line-height: 1.55; margin: -5px 0 14px; }
