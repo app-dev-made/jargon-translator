@@ -820,6 +820,7 @@
     const customStatus = document.getElementById("privacy-custom-status");
     if (customStatus) { customStatus.textContent = ""; customStatus.hidden = true; }
     const reviewModal = document.getElementById("privacy-review-modal");
+    document.body.classList.remove("privacy-review-active");
     if (reviewModal) reviewModal.classList.remove("open");
     const pasteModal = document.getElementById("paste-modal");
     if (pasteModal) pasteModal.classList.remove("open");
@@ -831,6 +832,7 @@
     if (button) button.textContent = tx("Check");
     setReviewStatus(tx("Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself."), false);
     const reviewModal = document.getElementById("privacy-review-modal");
+    document.body.classList.add("privacy-review-active");
     if (reviewModal) reviewModal.classList.add("open");
   };
   document.getElementById("privacy-custom-add").addEventListener("click", function () {
