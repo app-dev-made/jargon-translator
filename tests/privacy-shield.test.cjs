@@ -1732,3 +1732,10 @@ test("fixed bottom navigation is hidden for the full Privacy Shield review lifec
   assert.ok(js.includes('document.body.classList.add("privacy-review-active");'));
   assert.ok(js.includes('document.body.classList.remove("privacy-review-active");'));
 });
+
+test("review dialog directly overrides inline-important bottom navigation styles", () => {
+  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.ok(js.includes('nav.style.setProperty("display", isOpen ? "none" : "flex", "important");'));
+  assert.ok(js.includes("setBottomNavForPrivacyReview(true);"));
+  assert.ok(js.includes("setBottomNavForPrivacyReview(false);"));
+});
