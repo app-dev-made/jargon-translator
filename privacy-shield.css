@@ -407,3 +407,6 @@ body.dark-mode .privacy-send-reminder {
   margin-top: 8px;
   margin-bottom: 8px;
 }
+
+/* Hide fixed app navigation while a Privacy Shield dialog is open. */
+body.privacy-review-active .bottom-nav { display: none !important; visibility: hidden !important; pointer-events: none !important; }
