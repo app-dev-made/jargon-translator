@@ -160,6 +160,13 @@ body.dark-mode {
       z-index:200; backdrop-filter:blur(4px);
     }
     .modal-overlay.open { display:flex; }
+    /* Privacy Shield is a true full-screen modal above the fixed app navigation. */
+    .bottom-nav { z-index: 1000 !important; }
+    .modal-overlay.privacy-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2147483001 !important;
+    }
     #live-camera-modal { align-items:center; padding:18px; }
     #live-camera-modal .modal-sheet { border-radius:24px; padding:22px; max-height:92vh; overflow:auto; }
     #live-camera-video { display:block; width:100%; max-height:62vh; min-height:220px; object-fit:contain; background:#111; border-radius:14px; }
@@ -833,7 +840,7 @@ body.dark-mode {
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ── BOTTOM NAV ── -->
-<nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation" style="position:fixed!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:2147483000!important;transform:none!important;min-height:68px!important;justify-content:space-around!important;align-items:center!important;background:var(--bg2)!important;border-top:1px solid var(--border)!important;padding:10px 0 calc(10px + var(--safe-bottom))!important;">
+<nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
   <button class="nav-btn active" id="nav-scan" onclick="navTo('capture','nav-scan'); haptic.tap();" aria-label="Scan">
     <span class="nav-icon">🔍</span><span class="nav-label">Scan</span>
   </button>
