@@ -701,6 +701,16 @@
       translatePrivacyStatus("{count} possible item(s) detected in the text currently shown. Review carefully; detection is not guaranteed.", grouped.size);
   }
 
+  // The navigation uses inline !important styles, so CSS classes cannot hide it.
+  // Override those exact inline properties while the review dialog is open.
+  function setBottomNavForPrivacyReview(isOpen) {
+    const nav = document.getElementById("bottom-nav");
+    if (!nav) return;
+    nav.style.setProperty("display", isOpen ? "none" : "flex", "important");
+    nav.style.setProperty("visibility", isOpen ? "hidden" : "visible", "important");
+    nav.style.setProperty("pointer-events", isOpen ? "none" : "auto", "important");
+  }
+
   function showReview() {
     const preview = document.getElementById("privacy-redacted-preview");
     preview.value = redact(sourceText);
@@ -716,6 +726,7 @@
       false
     );
     document.body.classList.add("privacy-review-active");
+    setBottomNavForPrivacyReview(true);
     document.getElementById("privacy-review-modal").classList.add("open");
   }
 
@@ -766,6 +777,8 @@
     // Backing out of Privacy Check discards pasted content rather than
     // carrying potentially sensitive text back into the paste screen.
     document.body.classList.remove("privacy-review-active");
+    setBottomNavForPrivacyReview(false);
+    setBottomNavForPrivacyReview(false);
     document.getElementById("privacy-review-modal").classList.remove("open");
     detections = [];
     customPhrases = [];
@@ -821,6 +834,7 @@
     if (customStatus) { customStatus.textContent = ""; customStatus.hidden = true; }
     const reviewModal = document.getElementById("privacy-review-modal");
     document.body.classList.remove("privacy-review-active");
+    setBottomNavForPrivacyReview(false);
     if (reviewModal) reviewModal.classList.remove("open");
     const pasteModal = document.getElementById("paste-modal");
     if (pasteModal) pasteModal.classList.remove("open");
@@ -833,6 +847,7 @@
     setReviewStatus(tx("Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself."), false);
     const reviewModal = document.getElementById("privacy-review-modal");
     document.body.classList.add("privacy-review-active");
+    setBottomNavForPrivacyReview(true);
     if (reviewModal) reviewModal.classList.add("open");
   };
   document.getElementById("privacy-custom-add").addEventListener("click", function () {
