@@ -1706,3 +1706,10 @@ test("manifest preserves the Android/PWA scan shortcut and supported file handle
   assert.equal(new URL(manifest.scope, "https://app-dev-made.github.io/jargon-translator/manifest.json").pathname, "/jargon-translator/");
   assert.equal(new URL(manifest.start_url, "https://app-dev-made.github.io/jargon-translator/manifest.json").pathname, "/jargon-translator/index.html");
 });
+
+test("review dialog directly overrides inline-important bottom navigation styles", () => {
+  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  assert.ok(js.includes('nav.style.setProperty("display", isOpen ? "none" : "flex", "important");'));
+  assert.ok(js.includes("setBottomNavForPrivacyReview(true);"));
+  assert.ok(js.includes("setBottomNavForPrivacyReview(false);"));
+});
