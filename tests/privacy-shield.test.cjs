@@ -1749,3 +1749,13 @@ test("Privacy Shield modal is above navigation and navigation has no forced inli
   assert.ok(html.includes(".bottom-nav { z-index: 1000 !important; }"));
   assert.ok(html.includes("z-index: 2147483001 !important;"));
 });
+
+
+test("global navigation override cannot force tabs above Privacy Shield review", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.doesNotMatch(html, /html body nav#bottom-nav/);
+  assert.doesNotMatch(html, /z-index:\\s*2147483000\\s*!important/);
+  assert.match(css, /body\\.privacy-review-active \\.bottom-nav \\{ display: none !important/);
+  assert.match(css, /modal-overlay\\.privacy-overlay \\{ z-index: 2147483001 !important/);
+});
