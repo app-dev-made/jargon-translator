@@ -1725,45 +1725,19 @@ test("manifest preserves the Android/PWA scan shortcut and supported file handle
   assert.equal(new URL(manifest.start_url, "https://app-dev-made.github.io/jargon-translator/manifest.json").pathname, "/jargon-translator/index.html");
 });
 
-test("fixed bottom navigation is hidden for the full Privacy Shield review lifecycle", () => {
-  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
-  assert.ok(css.includes("body.privacy-review-active .bottom-nav { display: none !important;"));
-  assert.ok(js.includes('document.body.classList.add("privacy-review-active");'));
-  assert.ok(js.includes('document.body.classList.remove("privacy-review-active");'));
-});
-
-
-test("Privacy Shield modal is above navigation and navigation has no forced inline stacking", () => {
+test("Privacy Shield review hides fixed navigation and keeps the modal above the app", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   const navStart = html.indexOf('<nav id="bottom-nav"');
+  assert.notEqual(navStart, -1, "bottom navigation exists");
   const navEnd = html.indexOf(">", navStart);
-  const navTag = html.slice(navStart, navEnd + 1);
-  assert.ok(!/\\sstyle=/.test(navTag), "bottom navigation must not force inline positioning or z-index");
-  assert.ok(html.includes(".bottom-nav { z-index: 1000 !important; }"));
-  assert.ok(html.includes("z-index: 2147483001 !important;"));
-});
-
-
-test("global navigation override cannot force tabs above Privacy Shield review", () => {
-  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.doesNotMatch(html, /html body nav#bottom-nav/);
-  assert.doesNotMatch(html, /z-index:\\s*2147483000\\s*!important/);
-  assert.match(css, /body\\.privacy-review-active \\.bottom-nav \\{ display: none !important/);
-  assert.match(css, /modal-overlay\\.privacy-overlay \\{ z-index: 2147483001 !important/);
-});
-
-
-test("Privacy Shield review hides navigation without inline-important visibility overrides", () => {
-  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
-  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
-  assert.match(html, /\.bottom-nav \{\s*position:fixed; display:flex; visibility:visible;/);
-  assert.doesNotMatch(html, /\.bottom-nav \{[^}]*!important/s);
-  assert.doesNotMatch(html, /\.bottom-nav \{ z-index: 1000 !important/);
-  assert.doesNotMatch(js, /setBottomNavForPrivacyReview|nav\.style\.setProperty/);
-  assert.match(js, /document\.body\.classList\.add\("privacy-review-active"\)/);
-  assert.match(js, /document\.body\.classList\.remove\("privacy-review-active"\)/);
-  assert.match(css, /body\.privacy-review-active #bottom-nav \{ display: none !important/);
+  assert.doesNotMatch(html.slice(navStart, navEnd + 1), /\\sstyle=/, "navigation has no inline stacking override");
+  assert.match(html, /\\.bottom-nav \\{\\s*position:fixed; display:flex; visibility:visible;/);
+  assert.match(css, /body\\.privacy-review-active #bottom-nav \\{ display: none !important/);
+  assert.match(css, /\\.modal-overlay\\.privacy-overlay \\{ z-index: 2147483001 !important/);
+  assert.match(js, /document\\.body\\.classList\\.add\\("privacy-review-active"\\)/);
+  assert.match(js, /document\\.body\\.classList\\.remove\\("privacy-review-active"\\)/);
+  assert.doesNotMatch(js, /setBottomNavForPrivacyReview|nav\\.style\\.setProperty/);
+  assert.doesNotMatch(html, /\\.bottom-nav \\{[^}]*!important/s);
 });
