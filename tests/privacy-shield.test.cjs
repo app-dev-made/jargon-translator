@@ -940,7 +940,7 @@ test("file intake defaults text recognition to the selected app language while k
   assert.match(html, /MAX_PRIVACY_FILE_BYTES = 15 \* 1024 \* 1024/);
   assert.match(html, /MAX_PRIVACY_IMAGE_PIXELS = 20_000_000/);
   assert.ok(html.includes("tesseract.js@5.1.1/dist/tesseract.min.js"), "OCR library is pinned to an exact version");
-  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-35"), "changed Privacy Shield script uses a fresh cache key");
+  assert.ok(html.includes("privacy-shield.js?v=privacy-shield-36"), "changed Privacy Shield script uses a fresh cache key");
 });
 
 
@@ -1738,4 +1738,14 @@ test("review dialog directly overrides inline-important bottom navigation styles
   assert.ok(js.includes('nav.style.setProperty("display", isOpen ? "none" : "flex", "important");'));
   assert.ok(js.includes("setBottomNavForPrivacyReview(true);"));
   assert.ok(js.includes("setBottomNavForPrivacyReview(false);"));
+});
+
+test("Privacy Shield modal is above navigation and navigation has no forced inline stacking", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const navStart = html.indexOf('<nav id="bottom-nav"');
+  const navEnd = html.indexOf(">", navStart);
+  const navTag = html.slice(navStart, navEnd + 1);
+  assert.ok(!/\\sstyle=/.test(navTag), "bottom navigation must not force inline positioning or z-index");
+  assert.ok(html.includes(".bottom-nav { z-index: 1000 !important; }"));
+  assert.ok(html.includes("z-index: 2147483001 !important;"));
 });
