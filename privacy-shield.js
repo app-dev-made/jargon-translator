@@ -715,6 +715,7 @@
         : tx("No common identifier patterns were detected. That looks good so far—review the full text below before sending."),
       false
     );
+    document.body.classList.add("privacy-review-active");
     document.getElementById("privacy-review-modal").classList.add("open");
   }
 
@@ -764,6 +765,7 @@
   document.getElementById("privacy-cancel").addEventListener("click", function () {
     // Backing out of Privacy Check discards pasted content rather than
     // carrying potentially sensitive text back into the paste screen.
+    document.body.classList.remove("privacy-review-active");
     document.getElementById("privacy-review-modal").classList.remove("open");
     detections = [];
     customPhrases = [];
