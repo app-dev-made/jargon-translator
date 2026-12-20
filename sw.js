@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'easyenglish-v60';
+const CACHE_NAME = 'easyenglish-v61';
 const APP_BASE = new URL(".", self.location.href);
 const STATIC_ASSETS = [
   "",
