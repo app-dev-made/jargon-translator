@@ -409,7 +409,7 @@ body.dark-mode .privacy-send-reminder {
 }
 
 /* Hide fixed app navigation while a Privacy Shield dialog is open. */
-body.privacy-review-active .bottom-nav { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+body.privacy-review-active #bottom-nav { display: none !important; visibility: hidden !important; pointer-events: none !important; }
 
 /* Each detection gets its own readable row in the review checklist. */
 .privacy-detection-item { display: flex; width: 100%; box-sizing: border-box; }
