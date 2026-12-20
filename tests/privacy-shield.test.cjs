@@ -1733,12 +1733,6 @@ test("fixed bottom navigation is hidden for the full Privacy Shield review lifec
   assert.ok(js.includes('document.body.classList.remove("privacy-review-active");'));
 });
 
-test("review dialog directly overrides inline-important bottom navigation styles", () => {
-  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
-  assert.ok(js.includes('nav.style.setProperty("display", isOpen ? "none" : "flex", "important");'));
-  assert.ok(js.includes("setBottomNavForPrivacyReview(true);"));
-  assert.ok(js.includes("setBottomNavForPrivacyReview(false);"));
-});
 
 test("Privacy Shield modal is above navigation and navigation has no forced inline stacking", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
@@ -1758,4 +1752,18 @@ test("global navigation override cannot force tabs above Privacy Shield review",
   assert.doesNotMatch(html, /z-index:\\s*2147483000\\s*!important/);
   assert.match(css, /body\\.privacy-review-active \\.bottom-nav \\{ display: none !important/);
   assert.match(css, /modal-overlay\\.privacy-overlay \\{ z-index: 2147483001 !important/);
+});
+
+
+test("Privacy Shield review hides navigation without inline-important visibility overrides", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const js = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.js"), "utf8");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(html, /\.bottom-nav \{\s*position:fixed; display:flex; visibility:visible;/);
+  assert.doesNotMatch(html, /\.bottom-nav \{[^}]*!important/s);
+  assert.doesNotMatch(html, /\.bottom-nav \{ z-index: 1000 !important/);
+  assert.doesNotMatch(js, /setBottomNavForPrivacyReview|nav\.style\.setProperty/);
+  assert.match(js, /document\.body\.classList\.add\("privacy-review-active"\)/);
+  assert.match(js, /document\.body\.classList\.remove\("privacy-review-active"\)/);
+  assert.match(css, /body\.privacy-review-active #bottom-nav \{ display: none !important/);
 });
