@@ -297,6 +297,12 @@
       ["person", /\b(?:attend|met|spoke|worked|travelled|traveled|joined)\s+with[ \t]+([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)(?=[,.!?;:]|$)/gu],
       ["person", /\b([\p{Lu}][\p{Script=Latin}'’-]*[ \t]+[\p{Lu}][\p{Script=Latin}'’-]*)(?=[ \t]+(?:will[ \t]+(?:attend|join|call|email|sign|submit|review|contact)|attended|joined|emailed|called|contacted|signed|submitted|reviewed|works|lives|needs|requested|received|filed)\b)/gu]
     ];
+    // Common contract and application role fields explicitly identify a person.
+    // Keep this tied to a labelled field rather than guessing from capitalization.
+    personPatterns.push([
+      "person",
+      /^[ \\t]*(?:tenant|landlord|guarantor|applicant|borrower|policyholder|insured|account holder|recipient|owner|buyer|seller|employer|employee|contractor|client|customer)[ \\t]*:[ \\t]*([\\p{Script=Latin}][\\p{Script=Latin}'’-]*[ \\t]+[\\p{Script=Latin}][\\p{Script=Latin}'’-]*(?:[ \\t]+(?!Address\\b|Phone\\b|Email\\b|Date\\b|DOB\\b|Birth\\b|ID\\b|Number\\b|Status\\b|Role\\b)[\\p{Script=Latin}][\\p{Script=Latin}'’-]*){0,2})/gimu
+    ]);
     personPatterns.forEach(function (pair) {
       let m;
       while ((m = pair[1].exec(text)) !== null) {
