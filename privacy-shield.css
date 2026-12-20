@@ -407,3 +407,8 @@ body.dark-mode .privacy-send-reminder {
   margin-top: 8px;
   margin-bottom: 8px;
 }
+
+/* Each detection gets its own readable row in the review checklist. */
+.privacy-detection-item { display: flex; width: 100%; box-sizing: border-box; }
+.privacy-detection-main { display: block; min-width: 0; flex: 1 1 auto; }
+.privacy-detection-type, .privacy-detection-value { display: block; }
