@@ -1,0 +1,23 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/translate",
+      "destination": "https://easyenglish-api-git-privacy-shield-dev-app-dev-made-s-projects.vercel.app/api/translate"
+    },
+    {
+      "source": "/api/health",
+      "destination": "https://easyenglish-api-git-privacy-shield-dev-app-dev-made-s-projects.vercel.app/api/health"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
+}

@@ -1,56 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy | EasyEnglish AI</title>
-    <style>
-        :root { --primary: #6c63ff; --bg: #ffffff; --text: #333; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); max-width: 800px; margin: 40px auto; padding: 0 20px; }
-        h1 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        h2 { color: var(--primary); margin-top: 30px; }
-        .alert-box { background: #f4f4ff; border-left: 5px solid var(--primary); padding: 15px; margin: 20px 0; border-radius: 4px; }
-        footer { margin-top: 50px; font-size: 0.8rem; color: #777; border-top: 1px solid #eee; padding-top: 20px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | EasyEnglish</title>
+  <style>
+    :root { color-scheme: light; --primary:#5b56d6; --bg:#fff; --text:#252535; --muted:#626274; --border:#e4e4ed; --panel:#f6f6fb; }
+    * { box-sizing:border-box; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.65; color:var(--text); background:var(--bg); max-width:820px; margin:32px auto; padding:0 20px 48px; }
+    h1 { font-size:2rem; line-height:1.2; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    h2 { font-size:1.2rem; margin-top:30px; }
+    p,li { color:var(--muted); }
+    .notice { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; margin:20px 0; }
+    footer { border-top:1px solid var(--border); margin-top:40px; padding-top:18px; color:var(--muted); font-size:.85rem; }
+  </style>
 </head>
 <body>
-    <h1>Privacy Policy</h1>
-    <p><strong>Effective Date:</strong> March 2026</p>
-    <p>EasyEnglish ("the App") is committed to transparency and user privacy. This policy explains how data is handled within our Progressive Web Application.</p>
-    <div class="alert-box">
-        <strong>AI Data Processing Disclosure:</strong><br>
-        Text submitted for translation is processed via the Google Gemini API. As per the provider's terms for the free tier, data submitted may be used by Google to improve their AI models and services. Users requiring total privacy should refer to Google's Enterprise privacy terms.
-    </div>
-    <h2>1. Data Collection & Storage</h2>
-    <p>We believe in "Privacy by Design." EasyEnglish does not operate a central database. All translation history and settings are stored <strong>locally on your device</strong> using browser storage (LocalStorage). We do not have access to your translations.</p>
-    <h2>2. Third-Party Services</h2>
-    <p>Our app integrates with the following third-party provider:</p>
-    <ul>
-        <li><strong>Google Gemini API:</strong> Processes the text for translation. Their privacy policy governs the data once it reaches their servers.</li>
-    </ul>
-    <h2>3. Permissions</h2>
-    <p>The App may request the following permissions:</p>
-    <ul>
-        <li><strong>Camera:</strong> Used only when you select the "Scan" feature to capture text from physical documents. Images are processed and then discarded; they are never uploaded to our servers.</li>
-        <li><strong>Storage:</strong> Used to save your translation history on your device so you can access it offline.</li>
-    </ul>
-    <h2>4. Data Deletion</h2>
-    <p>Since all data is stored locally on your device, you are in full control of deleting it at any time. There are two ways to delete your data:</p>
-    <ul>
-        <li><strong>Within the app:</strong> Open the app, go to the History tab, and use the "Clear All History" button to permanently delete all saved translations from your device.</li>
-        <li><strong>Through your device settings:</strong> On Android, go to <strong>Settings → Apps → EasyEnglish → Storage → Clear Data</strong>. This will wipe all locally stored data including translation history and app settings.</li>
-    </ul>
-    <p>Because we do not store any of your data on our servers, deletion is immediate and complete once you clear your local storage. There is no additional request needed on your part — no forms, no waiting period.</p>
-    <div class="alert-box">
-        <strong>Note on Google Gemini:</strong><br>
-        Text you submit for translation is sent to the Google Gemini API for processing. We do not retain this data on our end. For requests to delete data that may have been retained by Google, please refer to <a href="https://policies.google.com/privacy" style="color: var(--primary);">Google's Privacy Policy</a> and their data deletion tools.
-    </div>
-    <h2>5. Children's Privacy</h2>
-    <p>Our app does not knowingly collect any personal information from children. All processing happens via the AI API or locally on the user's device.</p>
-    <h2>6. Contact</h2>
-    <p>For questions regarding this policy, please contact us via our GitHub repository support page.</p>
-    <footer>
-        &copy; 2026 EasyEnglish AI Translator. Built for clarity and transparency.
-    </footer>
+  <h1>EasyEnglish Privacy Policy</h1>
+  <p><strong>Effective date:</strong> December 15, 2026</p>
+  <p>This policy explains what EasyEnglish processes, what stays on your device, and what is sent to Google Gemini. EasyEnglish helps explain documents; it is not a secure document vault or a guarantee that every personal detail will be detected.</p>
+
+  <div class="notice">
+    <strong>Important:</strong> Photos, scans, PDFs, and Word documents are processed on your device to extract text. The original image or file is not sent for document analysis. Only the text you review and approve is sent to Google Gemini. Text redaction does not alter the original file.
+  </div>
+
+  <h2>1. Text, PDFs, and images</h2>
+  <ul>
+    <li><strong>Pasted text and text files:</strong> The text is reviewed in your browser using Privacy Shield. The redacted preview is what EasyEnglish sends for analysis after you select Check and then Confirm &amp; send. If you leave a suggestion unchecked, that original text remains in the request. You are asked to confirm that unchecked suggestions are false positives.</li>
+    <li><strong>PDFs:</strong> PDF text extraction and OCR for scanned pages run in your browser. The original PDF file is not sent for document analysis; the reviewed text is sent after you approve it.</li>
+    <li><strong>Word documents:</strong> Supported .docx files are unpacked in your browser. Document text, headers, footers, notes, comments, and supported embedded images are extracted or OCR-processed locally. Unsupported embedded image formats stop extraction rather than being silently skipped. Only reviewed text is sent after you approve it.</li>
+    <li><strong>Photos and scans:</strong> Text recognition runs locally in your browser. The original image is not sent to Gemini for transcription or analysis. Local OCR may misread handwriting, so compare every extracted word with the original before approving the text.</li>
+    <li><strong>Redaction limits:</strong> Automatic detection can miss personal information or flag ordinary words incorrectly. Review the entire text, not just the checklist. Text redaction does not alter or sanitize the original PDF or image file.</li>
+  </ul>
+
+  <h2>2. Google Gemini and third-party processing</h2>
+  <p>When you approve an analysis, follow-up question, saved-result translation, or document comparison, the relevant reviewed text is sent to Google Gemini through the EasyEnglish API. Follow-up questions send the reviewed text again. Comparing two saved documents sends both reviewed texts again after a separate confirmation.</p>
+  <p>Google's handling, retention, and possible use of submitted content depend on the Google API service, account configuration, and terms that apply to EasyEnglish's configured API account. Review Google's current terms and privacy information before sending sensitive content. Do not submit passwords, full payment-card details, government identification numbers, or confidential medical, legal, financial, or immigration records.</p>
+
+  <h2>3. Information stored on your device</h2>
+  <p>When Save History is enabled, EasyEnglish stores analyses in your browser's local storage. For up to the 10 most recent saved analyses, this can include the reviewed document text used for follow-up questions. The local redaction key can also contain the original values replaced by placeholders, so you can understand what each placeholder represents. Saved document comparisons are stored locally as well.</p>
+  <p>Your app settings and any API key you enter are also stored on your device. Anyone who can access your browser profile or device may be able to access this local data. Do not use EasyEnglish on a shared or untrusted device for confidential documents.</p>
+  <p>EasyEnglish does not provide a cloud document library or account-based document sync. The app's API temporarily processes requests to forward them to Google Gemini; EasyEnglish is not intended to retain uploaded documents as a server-side document archive.</p>
+
+  <h2>4. Deleting your data</h2>
+  <p>Use <strong>Settings → Delete All My Data</strong> to clear EasyEnglish-managed local history, saved comparisons, API key, settings, and other app-managed local data. You can also delete individual analyses from History. Clearing local data does not delete content already sent to Google Gemini or control any provider-side retention. For provider-side data requests, use Google's applicable privacy and data controls.</p>
+
+  <h2>5. Camera and device permissions</h2>
+  <p>The camera is used only when you choose Scan Document. Captured images are processed locally for text recognition and are not sent as image files to Gemini. Only the reviewed text is sent after you approve it. EasyEnglish does not need camera access when you paste text or upload a document.</p>
+
+  <h2>6. Accuracy and important decisions</h2>
+  <p>OCR and AI explanations can be incomplete or incorrect. Evidence quotations are checked against extracted text, but that does not prove the extraction itself is perfect or that an interpretation is legally correct. Verify important passages against the original document and consult a qualified professional before making legal, financial, medical, or other high-impact decisions.</p>
+
+  <h2>7. Children's privacy and contact</h2>
+  <p>Do not use EasyEnglish to submit another person's confidential information without permission. For privacy questions or to report an issue, use the support link in the EasyEnglish project repository.</p>
+
+  <footer>© 2026 EasyEnglish. This policy describes the current app workflow and may change as the product evolves.</footer>
 </body>
 </html>
