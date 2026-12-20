@@ -35,6 +35,24 @@ const source = fs.readFileSync(require("node:path").join(__dirname, "..", "priva
 vm.runInNewContext(source, context);
 const { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText } = window.__privacyShieldTest;
 
+
+test("privacy review overlay renders above the fixed bottom navigation", () => {
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
+  assert.match(css, /\\.privacy-overlay\\s*\\{[^}]*z-index:\\s*1200/s);
+});
+
+test("detects tenant and other named contract parties from explicit role fields", () => {
+  for (const [source, expected] of [
+    ["Tenant: Jordan Lee", "Jordan Lee"],
+    ["Landlord: Maria Garcia", "Maria Garcia"],
+    ["Guarantor: Alex Rivera", "Alex Rivera"],
+    ["Applicant: Taylor Smith", "Taylor Smith"]
+  ]) {
+    assert.ok(scan(source).some(item => item.type === "person" && item.value === expected),
+      "expected role-field name detection for " + source);
+  }
+});
+
 test("redaction resolves overlapping detections without corrupting or exposing the original span", () => {
   const source = "Jordan Lee";
   const items = [
