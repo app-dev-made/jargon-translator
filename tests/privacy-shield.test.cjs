@@ -1743,3 +1743,15 @@ test("Privacy Shield review hides fixed navigation and keeps the modal above the
   assert.equal(html.includes(".bottom-nav { z-index: 1000 !important;"), false);
   assert.equal(html.includes("html body nav#bottom-nav"), false);
 });
+
+
+test("history has an IndexedDB recovery copy and requests persistent browser storage", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(html.includes("indexedDB.open('easyenglish-local-history', 1)"));
+  assert.ok(html.includes("writeEEHistoryBackup(history)"));
+  assert.ok(html.includes("restoreEEHistoryBackup()"));
+  assert.ok(html.includes("navigator.storage.persist()"));
+  assert.ok(html.includes("clearEEHistoryBackup()"));
+  assert.ok(html.includes("function exportHistory()"));
+  assert.ok(html.includes("function clearHistory()"));
+});
