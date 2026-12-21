@@ -3146,6 +3146,7 @@ async function translateCurrentSavedResult() {
     if (index>=0) {
       history[index] = {...history[index],translatedVersions:{...(history[index].translatedVersions||{}),[target]:version}};
       localStorage.setItem("jl_history",JSON.stringify(history));
+       writeEEHistoryBackup(history).catch(e => EE_CORE.error("HISTORY", "Backup failed", e.message));
     }
     currentAnalysis = {...translated,lang:target};
     renderResult(currentAnalysis);
@@ -3392,6 +3393,7 @@ async function askDocumentQuestion() {
       if (index >= 0) {
         saved[index] = { ...saved[index], followUpQuestions: currentAnalysis.followUpQuestions };
         localStorage.setItem('jl_history', JSON.stringify(saved));
+         writeEEHistoryBackup(saved).catch(e => EE_CORE.error('HISTORY', 'Backup failed', e.message));
       }
     }
     renderResult(currentAnalysis);
@@ -3639,6 +3641,7 @@ async function translateHistoryPreview(id) {
     versions[target] = translated;
     history[index] = {...saved, translatedPreviews:versions};
     localStorage.setItem("jl_history", JSON.stringify(history));
+     writeEEHistoryBackup(history).catch(e => EE_CORE.error("HISTORY", "Backup failed", e.message));
     renderHistory();
     showToast(tx("Saved result translated."));
   } catch (error) {
