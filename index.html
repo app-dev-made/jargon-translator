@@ -3318,8 +3318,8 @@ function renderResult(r) {
       <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
       <h2>${escHtml(r.headline)}</h2>
       <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
-      <div style="display:flex;gap:8px;align-items:stretch;margin-top:12px;">
-        <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:0;flex:1;min-width:0;" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:12px;">
+        <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:0;flex:1 1 150px;min-width:0;" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
         <button type="button" class="action-btn action-secondary" id="read-aloud-options-btn" style="margin-top:0;width:auto;flex:0 0 auto;padding:12px 14px;" onclick="toggleReadAloudOptions()" aria-expanded="false" aria-controls="read-aloud-options" aria-label="Voice options">⚙️ Voice</button>
       </div>
       <div id="read-aloud-options" hidden style="margin-top:10px;padding:13px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;">
