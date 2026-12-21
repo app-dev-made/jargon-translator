@@ -1757,3 +1757,19 @@ test("history has an IndexedDB recovery copy and requests persistent browser sto
   assert.ok(html.includes("history-import-file"));
   assert.ok(html.includes("function clearHistory()"));
 });
+
+
+test("read aloud offers free device voice selection, preview, and persistent speed controls", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(html.includes('id="speech-voice-select"'));
+  assert.ok(html.includes('id="speech-rate"'));
+  assert.ok(html.includes('onclick="previewReadAloudVoice()"'));
+  assert.ok(html.includes("function voiceQualityScore(voice)"));
+  assert.ok(html.includes("function populateSpeechVoicePicker()"));
+  assert.ok(html.includes("function previewReadAloudVoice()"));
+  assert.ok(html.includes("localStorage.setItem('ee-speech-rate'"));
+  assert.ok(html.includes("window.speechSynthesis.addEventListener?.('voiceschanged'"));
+  assert.ok(html.includes("u.rate = speechRate();"));
+  assert.ok(html.includes("Voice choices and quality are provided by your device."));
+  assert.doesNotMatch(html, /speechSynthesis.*https?:\/\//);
+});
