@@ -1645,8 +1645,10 @@ function pickVoice(tag) {
     candidates.sort((a,b) => voiceQualityScore(b) - voiceQualityScore(a))[0] || null;
 }
 function populateSpeechVoicePicker() {
-  const select = document.getElementById('speech-voice-select');
-  if (!select || !('speechSynthesis' in window)) return;
+  if (!('speechSynthesis' in window)) return;
+  const selects = ['speech-voice-select', 'read-aloud-voice-select']
+    .map(id => document.getElementById(id)).filter(Boolean);
+  if (!selects.length) return;
   const voices = window.speechSynthesis.getVoices() || [];
   const code = LANGUAGES[currentAnalysis?.lang] ? currentAnalysis.lang : 'en';
   const tag = LANGUAGES[code].voice.toLowerCase();
@@ -1654,28 +1656,46 @@ function populateSpeechVoicePicker() {
   const matching = voices.filter(v => (v.lang || '').replace('_','-').toLowerCase().split('-')[0] === base)
     .sort((a,b) => voiceQualityScore(b) - voiceQualityScore(a) || a.name.localeCompare(b.name));
   const preferred = localStorage.getItem(speechVoicePreferenceKey());
-  const best = pickVoice(tag);
-  select.innerHTML = '';
   const choices = matching.length ? matching : voices.slice().sort((a,b) => a.name.localeCompare(b.name));
-  if (!choices.length) {
-    select.add(new Option('Use device default (no voices listed)', ''));
-    select.disabled = true;
-    return;
-  }
-  select.disabled = false;
-  select.add(new Option('Automatic — best available for ' + LANGUAGES[code].name, ''));
-  choices.forEach(v => select.add(new Option(v.name + ' (' + v.lang + ')' + (v.default ? ' — device default' : ''), v.voiceURI)));
-  select.value = preferred && choices.some(v => v.voiceURI === preferred) ? preferred : '';
-  const rate = document.getElementById('speech-rate');
-  if (rate) { rate.value = speechRate(); updateSpeechRateLabel(rate.value); }
+  selects.forEach(select => {
+    select.innerHTML = '';
+    if (!choices.length) {
+      select.add(new Option('Use device default (no voices listed)', ''));
+      select.disabled = true;
+      return;
+    }
+    select.disabled = false;
+    select.add(new Option('Automatic — best available for ' + LANGUAGES[code].name, ''));
+    choices.forEach(v => select.add(new Option(v.name + ' (' + v.lang + ')' + (v.default ? ' — device default' : ''), v.voiceURI)));
+    select.value = preferred && choices.some(v => v.voiceURI === preferred) ? preferred : '';
+  });
+  ['speech-rate', 'read-aloud-rate'].forEach(id => {
+    const rate = document.getElementById(id);
+    if (rate) rate.value = speechRate();
+  });
+  updateSpeechRateLabel(speechRate());
+}
+function toggleReadAloudOptions() {
+  const panel = document.getElementById('read-aloud-options');
+  const button = document.getElementById('read-aloud-options-btn');
+  if (!panel || !button) return;
+  panel.hidden = !panel.hidden;
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+  if (!panel.hidden) populateSpeechVoicePicker();
 }
 function saveSpeechVoice(uri) {
   const key = speechVoicePreferenceKey();
   if (uri) localStorage.setItem(key, uri); else localStorage.removeItem(key);
 }
 function updateSpeechRateLabel(value) {
-  const label = document.getElementById('speech-rate-value');
-  if (label) label.textContent = Number(value).toFixed(2) + '×';
+  ['speech-rate-value', 'read-aloud-rate-value'].forEach(id => {
+    const label = document.getElementById(id);
+    if (label) label.textContent = Number(value).toFixed(2) + '×';
+  });
+  ['speech-rate', 'read-aloud-rate'].forEach(id => {
+    const input = document.getElementById(id);
+    if (input && input.value !== String(value)) input.value = value;
+  });
 }
 function saveSpeechRate(value) {
   const rate = Math.min(1.15, Math.max(0.8, Number(value) || 0.95));
@@ -3285,7 +3305,21 @@ function renderResult(r) {
       <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
       <h2>${escHtml(r.headline)}</h2>
       <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
-      <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:12px" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
+      <div style="display:flex;gap:8px;align-items:stretch;margin-top:12px;">
+        <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:0;flex:1;min-width:0;" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
+        <button type="button" class="action-btn action-secondary" id="read-aloud-options-btn" style="margin-top:0;width:auto;flex:0 0 auto;padding:12px 14px;" onclick="toggleReadAloudOptions()" aria-expanded="false" aria-controls="read-aloud-options" aria-label="Voice options">⚙️ Voice</button>
+      </div>
+      <div id="read-aloud-options" hidden style="margin-top:10px;padding:13px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;">
+        <label for="read-aloud-voice-select" class="settings-label">Reading voice</label>
+        <select id="read-aloud-voice-select" class="settings-select" aria-label="Reading voice" style="width:100%;margin:7px 0 10px;background:var(--bg2);color:var(--text);border:1px solid var(--border);padding:9px 10px;border-radius:8px;font-size:0.88rem;" onchange="saveSpeechVoice(this.value)"></select>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label for="read-aloud-rate" class="settings-label" style="white-space:nowrap;">Speed</label>
+          <input id="read-aloud-rate" type="range" min="0.8" max="1.15" step="0.05" value="0.95" style="flex:1;min-width:0;" oninput="updateSpeechRateLabel(this.value)" onchange="saveSpeechRate(this.value)"/>
+          <span id="read-aloud-rate-value" class="settings-sub" style="min-width:38px;text-align:right;">0.95×</span>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="previewReadAloudVoice()" style="margin-top:10px;padding:8px 12px;font-size:0.85rem;">▶ Preview voice</button>
+        <div class="settings-sub" style="margin-top:7px;">Choose a voice and speed while listening. Options depend on your device.</div>
+      </div>
       ${r.documentType ? `<p class="document-type-label">${escHtml(tx("Document type"))}: <strong>${escHtml(r.documentType)}</strong></p>` : ''}
       <div class="confidence-bar-wrap">
         <div class="confidence-label">
