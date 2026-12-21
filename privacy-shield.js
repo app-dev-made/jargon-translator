@@ -821,7 +821,6 @@
     if (customStatus) { customStatus.textContent = ""; customStatus.hidden = true; }
     const reviewModal = document.getElementById("privacy-review-modal");
     document.body.classList.remove("privacy-review-active");
-    setBottomNavForPrivacyReview(false);
     if (reviewModal) reviewModal.classList.remove("open");
     const pasteModal = document.getElementById("paste-modal");
     if (pasteModal) pasteModal.classList.remove("open");
@@ -834,7 +833,6 @@
     setReviewStatus(tx("Review the suggestions and the complete text below. Detection can miss information, so check names and context yourself."), false);
     const reviewModal = document.getElementById("privacy-review-modal");
     document.body.classList.add("privacy-review-active");
-    setBottomNavForPrivacyReview(true);
     if (reviewModal) reviewModal.classList.add("open");
   };
   document.getElementById("privacy-custom-add").addEventListener("click", function () {
