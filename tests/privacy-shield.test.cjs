@@ -1763,6 +1763,13 @@ test("read aloud offers free device voice selection, preview, and persistent spe
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.ok(html.includes('id="speech-voice-select"'));
   assert.ok(html.includes('id="speech-rate"'));
+  assert.ok(html.includes('id="read-aloud-options-btn"'));
+  assert.ok(html.includes('id="read-aloud-options"'));
+  assert.ok(html.includes('id="read-aloud-voice-select"'));
+  assert.ok(html.includes('id="read-aloud-rate"'));
+  assert.ok(html.includes('function toggleReadAloudOptions()'));
+  assert.match(html, /aria-controls="read-aloud-options"/);
+  assert.match(html, /selects = \['speech-voice-select', 'read-aloud-voice-select'\]/);
   assert.ok(html.includes('onclick="previewReadAloudVoice()"'));
   assert.ok(html.includes("function voiceQualityScore(voice)"));
   assert.ok(html.includes("function populateSpeechVoicePicker()"));
