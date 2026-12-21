@@ -1753,5 +1753,7 @@ test("history has an IndexedDB recovery copy and requests persistent browser sto
   assert.ok(html.includes("navigator.storage.persist()"));
   assert.ok(html.includes("clearEEHistoryBackup()"));
   assert.ok(html.includes("function exportHistory()"));
+  assert.ok(html.includes("function importHistoryBackup(input)"));
+  assert.ok(html.includes("history-import-file"));
   assert.ok(html.includes("function clearHistory()"));
 });
