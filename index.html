@@ -664,7 +664,7 @@ body.dark-mode {
 <section id="screen-history" class="screen" role="main" aria-label="History">
   <div class="history-header">
     <h2 style="font-size:1.2rem;font-weight:800;">📋 Your History</h2>
-    <button class="btn btn-ghost" style="padding:8px 14px;font-size:0.8rem;" onclick="exportHistory()">📤 Export</button>
+    <div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-ghost" style="padding:8px 10px;font-size:0.8rem;" onclick="document.getElementById('history-import-file').click()">📥 Import</button><button class="btn btn-ghost" style="padding:8px 10px;font-size:0.8rem;" onclick="exportHistory()">📤 Export</button><input id="history-import-file" type="file" accept="application/json,.json" hidden onchange="importHistoryBackup(this)"/></div>
   </div>
   <label class="sr-only" for="history-search">Search your history</label>
   <input id="history-search" class="history-search" type="search" placeholder="Search past documents" oninput="renderHistory()" autocomplete="off"/>
@@ -3869,6 +3869,40 @@ function clearHistory() {
     showToast('🗑️ ' + tx('History cleared'));
     EE_CORE.info('HISTORY', 'All history cleared by user');
   }
+}
+
+function importHistoryBackup(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('⚠️ Backup file is too large (5 MB maximum).'); input.value = ''; return; }
+  file.text().then(raw => {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('This is not a valid EasyEnglish history backup.');
+    const valid = parsed.filter(item => item && typeof item === 'object' &&
+      Number.isSafeInteger(item.id) && item.id > 0 &&
+      typeof item.date === 'string' && Number.isFinite(Date.parse(item.date)) &&
+      (typeof item.label === 'string' || typeof item.headline === 'string'));
+    if (!valid.length) throw new Error('No valid history entries were found.');
+    if (!window.confirm('Import ' + valid.length + ' saved analyses? Existing history will be kept.')) return;
+    const existing = JSON.parse(localStorage.getItem('jl_history') || '[]');
+    const merged = Array.isArray(existing) ? existing.slice() : [];
+    const ids = new Set(merged.map(item => item && item.id));
+    let nextId = Math.max(Date.now(), ...merged.map(item => Number(item && item.id) || 0));
+    valid.forEach(item => {
+      const copy = { ...item };
+      if (ids.has(copy.id)) { while (ids.has(nextId)) nextId += 1; copy.id = nextId++; }
+      ids.add(copy.id);
+      merged.push(copy);
+    });
+    merged.sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+    merged.slice(10).forEach(item => { if (item && item.documentContext) item.documentContext = ''; });
+    merged.splice(50);
+    localStorage.setItem('jl_history', JSON.stringify(merged));
+    writeEEHistoryBackup(merged).catch(e => EE_CORE.error('HISTORY', 'Backup failed', e.message));
+    renderHistory();
+    showToast('Imported ' + valid.length + ' analyses.');
+  }).catch(error => showToast('⚠️ ' + (error.message || 'Could not import history backup.')));
+  input.value = '';
 }
 
 function exportHistory() {
