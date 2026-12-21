@@ -1734,6 +1734,7 @@ test("Privacy Shield review hides fixed navigation and keeps the modal above the
   const navEnd = html.indexOf(">", navStart);
   assert.equal(html.slice(navStart, navEnd + 1).includes("style="), false, "navigation has no inline stacking override");
   assert.ok(html.includes(".bottom-nav {") && html.includes("position:fixed; display:flex; visibility:visible;"));
+  assert.ok(html.includes("z-index:1100; backdrop-filter:blur(4px);"), "all standard dialogs must layer above the fixed bottom navigation");
   assert.ok(css.includes("body.privacy-review-active #bottom-nav { display: none !important;"));
   assert.ok(css.includes(".modal-overlay.privacy-overlay { z-index: 2147483001 !important;"));
   assert.ok(js.includes('document.body.classList.add("privacy-review-active")'));
