@@ -1769,8 +1769,12 @@ test("read aloud offers free device voice selection, preview, and persistent spe
   assert.ok(html.includes('id="read-aloud-rate"'));
   assert.equal((html.match(/min="0\.5" max="2" step="0\.05" value="1\.00"/g) || []).length, 2,
     "both speed sliders allow 0.5×–2.0× and default to 1.00×");
-  assert.match(html, /return Number\.isFinite\(value\) \? Math\.min\(2, Math\.max\(0\.5, value\)\) : 1;/,
-    "new users default to 1.00× and saved speeds are clamped to the supported range");
+  assert.match(html, /const current = localStorage\.getItem\('ee-speech-rate-v2'\)/,
+    "the versioned speed preference takes precedence over legacy browser storage");
+  assert.match(html, /legacy !== 0\.8[\s\S]*?return 1;/,
+    "the previous 0.8× default is not restored as a saved preference");
+  assert.match(html, /updateSpeechRateLabel\(speechRate\(\)\.toFixed\(2\)\)/,
+    "both visible sliders and labels initialize from the current default or saved preference");
   assert.match(html, /const parsed = Number\(value\);[\s\S]*?Math\.min\(2, Math\.max\(0\.5, Number\.isFinite\(parsed\) \? parsed : 1\)\)/,
     "saved speed values use the same supported range");
   assert.ok(html.includes('function toggleReadAloudOptions()'));
@@ -1780,7 +1784,7 @@ test("read aloud offers free device voice selection, preview, and persistent spe
   assert.ok(html.includes("function voiceQualityScore(voice)"));
   assert.ok(html.includes("function populateSpeechVoicePicker()"));
   assert.ok(html.includes("function previewReadAloudVoice()"));
-  assert.ok(html.includes("localStorage.setItem('ee-speech-rate'"));
+  assert.ok(html.includes("localStorage.setItem('ee-speech-rate-v2'"));
   assert.ok(html.includes("window.speechSynthesis.addEventListener?.('voiceschanged'"));
   assert.ok(html.includes("u.rate = speechRate();"));
   assert.ok(html.includes("Voice choices and quality are provided by your device."));
