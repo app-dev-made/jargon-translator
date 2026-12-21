@@ -1723,6 +1723,7 @@ const EE_CORE = {
     try {
       const wipeKeys = ['jl_api_key','jl_history','jl_comparisons','jl_demo_mode','history-toggle','jl_bookmarks','simple-word-mode','image-auto-enhance','haptic-feedback','app-theme','ee_lang'];
       wipeKeys.forEach(k => localStorage.removeItem(k));
+      clearEEHistoryBackup();
       Object.keys(localStorage).filter(k => k.startsWith('ee_i18n_v2_')).forEach(k => localStorage.removeItem(k));
       Object.keys(sessionStorage).filter(k => k.startsWith('ee_')).forEach(k => sessionStorage.removeItem(k));
       if (typeof eeMem !== 'undefined') Object.keys(eeMem).forEach(k => delete eeMem[k]);
