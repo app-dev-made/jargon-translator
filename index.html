@@ -3532,6 +3532,47 @@ function startOver() {
 // ═══════════════════════════════════════════════════════════
 // ── HISTORY ──
 // ═══════════════════════════════════════════════════════════
+// A second on-device copy protects history if browser storage is evicted.
+let eeHistoryBackupDbPromise;
+function openEEHistoryBackupDb() {
+  if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
+  if (!eeHistoryBackupDbPromise) eeHistoryBackupDbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open('easyenglish-local-history', 1);
+    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('snapshots')) request.result.createObjectStore('snapshots', { keyPath: 'key' }); };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open history backup'));
+  });
+  return eeHistoryBackupDbPromise;
+}
+async function writeEEHistoryBackup(history) {
+  const db = await openEEHistoryBackupDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('snapshots', 'readwrite');
+    tx.objectStore('snapshots').put({ key: 'jl_history', value: history, savedAt: new Date().toISOString() });
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
+  });
+}
+async function restoreEEHistoryBackup() {
+  try { const local = JSON.parse(localStorage.getItem('jl_history') || '[]'); if (Array.isArray(local) && local.length) { await writeEEHistoryBackup(local); return false; } } catch (_) {}
+  const db = await openEEHistoryBackupDb();
+  const backup = await new Promise((resolve, reject) => {
+    const request = db.transaction('snapshots', 'readonly').objectStore('snapshots').get('jl_history');
+    request.onsuccess = () => resolve(request.result && request.result.value); request.onerror = () => reject(request.error);
+  });
+  if (!Array.isArray(backup) || !backup.length) return false;
+  localStorage.setItem('jl_history', JSON.stringify(backup.slice(0, 50)));
+  if (document.getElementById('screen-history')?.classList.contains('active')) renderHistory();
+  return true;
+}
+function clearEEHistoryBackup() {
+  openEEHistoryBackupDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction('snapshots', 'readwrite'); tx.objectStore('snapshots').delete('jl_history');
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+  })).catch(error => EE_CORE.error('HISTORY', 'Could not clear local backup', error.message));
+}
+function requestEEPersistentStorage() {
+  if (navigator.storage && typeof navigator.storage.persist === 'function') navigator.storage.persist().then(granted => EE_CORE.info('HISTORY', granted ? 'Persistent browser storage granted' : 'Browser storage remains best-effort')).catch(error => EE_CORE.error('HISTORY', 'Persistent storage request failed', error.message));
+}
 function saveToHistory(analysis) {
   try {
     const history = JSON.parse(localStorage.getItem('jl_history') || '[]');
@@ -3544,6 +3585,7 @@ function saveToHistory(analysis) {
     history.slice(10).forEach(item => { if (item && item.documentContext) item.documentContext = ''; });
     if (history.length > 50) history.splice(50);
     localStorage.setItem('jl_history', JSON.stringify(history));
+    writeEEHistoryBackup(history).catch(e => EE_CORE.error('HISTORY', 'Backup failed', e.message));
     analysis.id = id;
     EE_CORE.info('HISTORY', `Saved. Total: ${history.length}`);
   } catch(e) {
@@ -3804,6 +3846,7 @@ function deleteHistoryItem(id) {
   let history = JSON.parse(localStorage.getItem('jl_history') || '[]');
   history = history.filter(h => h.id !== id);
   localStorage.setItem('jl_history', JSON.stringify(history));
+  writeEEHistoryBackup(history).catch(e => EE_CORE.error('HISTORY', 'Backup failed', e.message));
   const comparisons = JSON.parse(localStorage.getItem('jl_comparisons') || '[]')
     .filter(report => report && report.olderId !== id && report.newerId !== id);
   localStorage.setItem('jl_comparisons', JSON.stringify(comparisons));
@@ -3815,6 +3858,7 @@ function deleteHistoryItem(id) {
 function clearHistory() {
   if (confirm(tx('Clear all history? This cannot be undone.'))) {
     localStorage.removeItem('jl_history');
+    clearEEHistoryBackup();
     localStorage.removeItem('jl_comparisons');
     selectedComparisonIds.clear();
     renderHistory();
@@ -4013,6 +4057,8 @@ EE_CORE.info('APP', `EasyEnglish v3.0.0 started`, {
 
 // — HANDLE SHORTCUT ACTIONS —
 window.addEventListener('DOMContentLoaded', () => {
+    requestEEPersistentStorage();
+    restoreEEHistoryBackup().catch(e => EE_CORE.error('HISTORY', 'Restore check failed', e.message));
     initTheme();
     initLanguage();
     initPrivacyOcrLanguagePicker();
