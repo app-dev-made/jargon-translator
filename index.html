@@ -1621,6 +1621,7 @@ function splitForSpeech(text) {
   return chunks.filter(c => /[\p{L}\p{N}]/u.test(c));
 }
 function speechVoicePreferenceKey() { return 'ee-speech-voice-' + ((LANGUAGES[currentAnalysis?.lang] ? currentAnalysis.lang : 'en')); }
+// Read Aloud speed uses a versioned preference so the old 0.8× default is not restored.
 function speechRate() {
   const current = localStorage.getItem('ee-speech-rate-v2');
   if (current !== null) {
