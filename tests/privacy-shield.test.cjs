@@ -1767,6 +1767,12 @@ test("read aloud offers free device voice selection, preview, and persistent spe
   assert.ok(html.includes('id="read-aloud-options"'));
   assert.ok(html.includes('id="read-aloud-voice-select"'));
   assert.ok(html.includes('id="read-aloud-rate"'));
+  assert.equal((html.match(/min="0\.5" max="2" step="0\.05" value="1\.00"/g) || []).length, 2,
+    "both speed sliders allow 0.5×–2.0× and default to 1.00×");
+  assert.match(html, /return Number\.isFinite\(value\) \? Math\.min\(2, Math\.max\(0\.5, value\)\) : 1;/,
+    "new users default to 1.00× and saved speeds are clamped to the supported range");
+  assert.match(html, /const parsed = Number\(value\);[\s\S]*?Math\.min\(2, Math\.max\(0\.5, Number\.isFinite\(parsed\) \? parsed : 1\)\)/,
+    "saved speed values use the same supported range");
   assert.ok(html.includes('function toggleReadAloudOptions()'));
   assert.match(html, /aria-controls="read-aloud-options"/);
   assert.match(html, /selects = \['speech-voice-select', 'read-aloud-voice-select'\]/);
