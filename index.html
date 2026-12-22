@@ -508,6 +508,38 @@ body.dark-mode {
     body.simple-mode [data-hard-word] { background:rgba(0,212,170,0.15); border-radius:3px; padding:0 2px; }
     /* Bottom navigation stays at the normal app layer. Privacy Shield dialogs
        use the higher modal layer and hide the tabs while review is active. */
+
+    /* Warm, spacious document comparison and history */
+    .history-compare-controls{margin:28px 0 34px;padding:26px;border-radius:22px;background:#fffdf9;border-color:#e9e2d8;box-shadow:0 8px 28px rgba(80,65,45,.055)}
+    .history-compare-heading{align-items:flex-start;margin-bottom:22px;gap:18px}
+    .history-compare-kicker,.comparison-eyebrow{font-size:.68rem;font-weight:650;letter-spacing:.09em;color:#8a7765}
+    .history-compare-heading h3{font-family:inherit;font-size:1.2rem;font-weight:650;line-height:1.4;color:#39332e;margin:7px 0 8px}
+    .history-compare-heading p{max-width:440px;font-size:.92rem;line-height:1.7;color:#756b62}
+    .history-compare-selected{gap:12px;margin-bottom:20px}
+    .history-compare-empty{padding:17px;line-height:1.6;border-color:#e6ddd1;background:#faf7f1}
+    .history-compare-chip{padding:14px 16px;gap:13px;background:#f6f1e9;color:#51483f;line-height:1.5}
+    .history-compare-chip strong{color:#8b725b;font-weight:650}
+    .history-compare-action{min-height:50px;border-radius:14px;font-size:.95rem}
+    .history-compare-privacy{margin-top:16px;font-size:.78rem;line-height:1.7}
+    #history-list{display:grid;gap:20px}
+    #history-list .history-item{margin:0;padding:21px 22px;border-radius:18px;background:#fffefa;border-color:#ebe5dc}
+    .history-item h4,.saved-comparison-card,.saved-comparison-card *{font-family:inherit!important}
+    .history-item h4{font-size:.98rem;line-height:1.5;font-weight:600;color:#403a34;margin:8px 0 9px}
+    .history-item p{font-size:.86rem;line-height:1.7;color:#71685f}
+    .history-date{margin-top:13px;font-size:.76rem;color:#95897d}
+    #saved-comparisons{margin-top:42px}
+    #saved-comparisons .saved-comparison-list{gap:18px;margin-top:16px}
+    #saved-comparisons .saved-comparison-card{min-height:112px;padding:21px 22px;border-radius:18px;background:#fffefa;border-color:#ebe5dc}
+    .comparison-intro{margin:0 0 22px;color:#756b62;line-height:1.7}
+    .comparison-meaning-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 30px}
+    .comparison-meaning-card{padding:23px;border:1px solid #e9e2d8;border-radius:18px;background:#fffdf9}
+    .comparison-meaning-card h3{margin:9px 0 13px;font-family:inherit;font-size:1rem;font-weight:600;line-height:1.5;color:#403a34}
+    .comparison-meaning-card p{margin:0;color:#62594f;font-size:.91rem;line-height:1.8}
+    .comparison-section-title{margin:28px 0 13px;color:#403a34;font-size:1.08rem;font-weight:650}
+    .comparison-change{margin:0 0 20px;padding:23px;border-radius:18px}
+    .comparison-change p{line-height:1.75;margin:13px 0}
+    @media(max-width:600px){.comparison-meaning-grid{grid-template-columns:1fr}.history-compare-controls{padding:21px}}
+
   </style>
 </head>
 <body>
@@ -692,15 +724,15 @@ body.dark-mode {
     <div class="history-compare-heading">
       <div>
         <span class="history-compare-kicker">DOCUMENT TOOLS</span>
-        <h3>Compare documents</h3>
-        <p>Choose two saved analyses below to see what changed.</p>
+        <h3>Understand two documents</h3>
+        <p>Choose two saved documents. EasyEnglish will explain each one, then show what changed between them.</p>
       </div>
       <span class="history-compare-count" id="history-compare-count">0 / 2</span>
     </div>
     <div id="history-compare-selected" class="history-compare-selected" aria-live="polite">
       <span class="history-compare-empty">Your two selected documents will appear here.</span>
     </div>
-    <button id="history-compare-button" class="btn btn-primary history-compare-action" type="button" onclick="compareSelectedDocuments()" disabled>Choose 2 documents to compare</button>
+    <button id="history-compare-button" class="btn btn-primary history-compare-action" type="button" onclick="compareSelectedDocuments()" disabled>Choose 2 documents to understand</button>
     <p class="history-compare-privacy">After you confirm, both reviewed texts are sent to Google Gemini. Privacy checks must pass first.</p>
   </div>
   <div id="history-list"></div>
@@ -3890,7 +3922,7 @@ function updateHistoryComparisonControls() {
   if (count) count.textContent = selected.length + ' / 2';
   if (button) {
     button.disabled = selected.length !== 2;
-    button.textContent = selected.length === 2 ? 'Compare these 2 documents' : 'Choose ' + (2 - selected.length) + ' more document' + (selected.length === 1 ? '' : 's');
+    button.textContent = selected.length === 2 ? 'Explain both documents' : 'Choose ' + (2 - selected.length) + ' more document' + (selected.length === 1 ? '' : 's');
   }
   if (selectedLabel) {
     selectedLabel.innerHTML = selected.length
@@ -3963,9 +3995,9 @@ async function compareSelectedDocuments() {
       olderLabel: older.headline || older.label || tx('Older document'),
       newerLabel: newer.headline || newer.label || tx('Newer document'),
       date: new Date().toISOString(),
-      summary: changes.length
-        ? changes.slice(0, 4).map(change => change.whatChanged).join(' ')
-        : tx('No meaningful changes could be verified.'),
+      summary: parsed.summary || tx('No meaningful changes could be verified.'),
+      olderMeaning: typeof parsed.olderMeaning === 'string' ? parsed.olderMeaning : '',
+      newerMeaning: typeof parsed.newerMeaning === 'string' ? parsed.newerMeaning : '',
       changes
     };
     const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
@@ -3987,9 +4019,13 @@ function renderComparisonReport(report) {
   if (!modal || !content) return;
   const label = type => tx(type === 'added' ? 'Added' : type === 'removed' ? 'Removed' : 'Changed');
   content.innerHTML = `
+    <p class="comparison-intro">Read what each document means first. Then review the differences supported by the text.</p>
+    <section class="comparison-meaning-grid">
+      <article class="comparison-meaning-card"><span class="comparison-eyebrow">FIRST DOCUMENT</span><h3>${escHtml(report.olderLabel)}</h3><p>${escHtml(report.olderMeaning || 'A plain-language explanation was not saved for this older comparison.')}</p></article>
+      <article class="comparison-meaning-card"><span class="comparison-eyebrow">SECOND DOCUMENT</span><h3>${escHtml(report.newerLabel)}</h3><p>${escHtml(report.newerMeaning || 'A plain-language explanation was not saved for this older comparison.')}</p></article>
+    </section>
+    <h3 class="comparison-section-title">What changed between them</h3>
     <p class="comparison-summary">${escHtml(report.summary || tx('No meaningful changes could be verified.'))}</p>
-    <p><strong>${escHtml(tx('Older document'))}:</strong> ${escHtml(report.olderLabel)}</p>
-    <p><strong>${escHtml(tx('Newer document'))}:</strong> ${escHtml(report.newerLabel)}</p>
     ${report.changes.length ? report.changes.map(change => `
       <article class="evidence-card comparison-change">
         <div class="evidence-card-heading"><strong>${escHtml(change.topic)}</strong><span class="evidence-status">${escHtml(label(change.changeType))}</span></div>
