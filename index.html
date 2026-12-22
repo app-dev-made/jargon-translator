@@ -1672,13 +1672,11 @@ function languageRules() {
 function buildSpeechText(r) {
   const parts = [r.headline, r.bottomLine];
   (r.redFlags || []).forEach(f => parts.push(f.title + '. ' + f.description));
-  return parts.filter(Boolean).join('
-');
+  return parts.filter(Boolean).join('\n');
 }
 function splitForSpeech(text) {
   const clean = text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/[ \t]+/g, ' ').trim();
-  const sentences = clean.match(/[^.!?。！？।
-]+[.!?。！？।]*/g) || [];
+  const sentences = clean.match(/[^.!?。！？।\n]+[.!?。！？।]*/g) || [];
   const chunks = [];
   let cur = '';
   sentences.forEach(s => {
@@ -2145,9 +2143,7 @@ function promptInstall() {
   const sharedText = params.get('text') || '';
   const sharedUrl = params.get('url') || '';
   const sharedQuery = params.get('query') || '';
-  const sharedContent = [sharedTitle, sharedText, sharedUrl, sharedQuery].filter(Boolean).join('
-
-');
+  const sharedContent = [sharedTitle, sharedText, sharedUrl, sharedQuery].filter(Boolean).join('\n\n');
   if (sharedContent) {
     setTimeout(() => {
       openPasteModal();
@@ -2561,13 +2557,10 @@ async function extractPdfTextLocally(file) {
       try {
         const content = await page.getTextContent();
         let pageText = content.items
-          .map(item => String(item.str || '') + (item.hasEOL ? '
-' : ' '))
+          .map(item => String(item.str || '') + (item.hasEOL ? '\n' : ' '))
           .join('')
           .replace(/[ \t]+/g, ' ')
-          .replace(/ *
- */g, '
-')
+          .replace(/ *\n */g, '\n')
           .trim();
         const imageOps = new Set([
           pdfjs.OPS.paintImageXObject,
@@ -2611,8 +2604,7 @@ async function extractPdfTextLocally(file) {
           if (totalCharacters > MAX_PRIVACY_EXTRACTED_CHARS) {
             throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
           }
-          pages.push('[PAGE ' + pageNumber + ']
-' + pageText);
+          pages.push('[PAGE ' + pageNumber + ']\n' + pageText);
         }
       } finally {
         try { page.cleanup(); } catch (_) {}
@@ -2621,9 +2613,7 @@ async function extractPdfTextLocally(file) {
     if (unreadableImagePages.length) {
       throw new Error('Some PDF pages could not be read. Check the original or upload clearer images.');
     }
-    return pages.join('
-
-').trim();
+    return pages.join('\n\n').trim();
   } finally {
     if (ocrWorker) {
       try { await ocrWorker.terminate(); } catch (_) {}
@@ -2687,12 +2677,9 @@ async function extractDocxTextLocally(file) {
       Array.from(paragraph.getElementsByTagNameNS(wordNamespace, 't'))
         .map(node => node.textContent || '')
         .join('')
-    ).filter(Boolean).join('
-');
+    ).filter(Boolean).join('\n');
     if (sectionText) sections.push(sectionText);
-    if (sections.join('
-
-').length > MAX_PRIVACY_EXTRACTED_CHARS) {
+    if (sections.join('\n\n').length > MAX_PRIVACY_EXTRACTED_CHARS) {
       throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
     }
   }
@@ -2721,17 +2708,12 @@ async function extractDocxTextLocally(file) {
     }
     const embeddedImage = new File([mediaBlob], 'embedded-image.' + extension, { type: mimeType });
     const embeddedText = await extractImageTextLocally(embeddedImage);
-    if (embeddedText) sections.push('[Embedded image text]
-' + embeddedText);
-    if (sections.join('
-
-').length > MAX_PRIVACY_EXTRACTED_CHARS) {
+    if (embeddedText) sections.push('[Embedded image text]\n' + embeddedText);
+    if (sections.join('\n\n').length > MAX_PRIVACY_EXTRACTED_CHARS) {
       throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
     }
   }
-  return sections.join('
-
-').trim();
+  return sections.join('\n\n').trim();
 }
 
 async function processImageFile(file) {
@@ -3641,15 +3623,9 @@ function copySection(section) {
   if (!currentAnalysis) return;
   let text = '';
   if (section === 'glossary' && currentAnalysis.glossary) {
-    text = currentAnalysis.glossary.map(g => `"${g.jargon}" = ${g.simple}
-  ${g.explain}`).join('
-
-');
+    text = currentAnalysis.glossary.map(g => `"${g.jargon}" = ${g.simple}\n  ${g.explain}`).join('\n\n');
   } else if (section === 'translations' && currentAnalysis.translations) {
-    text = currentAnalysis.translations.map(t => `Original: ${t.original}
-Plain English: ${t.simple}`).join('
-
-');
+    text = currentAnalysis.translations.map(t => `Original: ${t.original}\nPlain English: ${t.simple}`).join('\n\n');
   }
   navigator.clipboard?.writeText(text).then(() => { showToast('📋 Copied!'); haptic.tap(); });
 }
@@ -3683,18 +3659,11 @@ async function shareResult() {
         }
 
         // Build complete share text including bullets/body if available
-        let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '
-
-';
+        let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '\n\n';
         if (currentAnalysis.bullets && Array.isArray(currentAnalysis.bullets)) {
-            textContent += currentAnalysis.bullets.map(b => '• ' + b).join('
-') + '
-
-';
+            textContent += currentAnalysis.bullets.map(b => '• ' + b).join('\n') + '\n\n';
         }
-        textContent += currentAnalysis.bottomLine + '
-
-Analyzed with EasyEnglish';
+        textContent += currentAnalysis.bottomLine + '\n\nAnalyzed with EasyEnglish';
 
         // Check for Web Share API support
         if (navigator.share) {
@@ -3715,9 +3684,7 @@ Analyzed with EasyEnglish';
             console.error('Share error:', error);
             // Fallback to clipboard if share fails
             try {
-                let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '
-
-' + currentAnalysis.bottomLine;
+                let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '\n\n' + currentAnalysis.bottomLine;
                 await navigator.clipboard.writeText(textContent);
                 showToast('📋 Analysis copied to clipboard!');
             } catch (e) {
@@ -3738,22 +3705,18 @@ function exportAnalysis() {
   tx('— SUMMARY —'),
   '',
   tx('— GLOSSARY —'),
-  ...(currentAnalysis.glossary || []).map(g => '"' + g.jargon + '" = ' + g.simple + '
- ' + g.explain),
+  ...(currentAnalysis.glossary || []).map(g => '"' + g.jargon + '" = ' + g.simple + '\n ' + g.explain),
   '',
   tx('— RED FLAGS —'),
-  ...(currentAnalysis.redFlags?.length ? currentAnalysis.redFlags.map(f => '⚠️ ' + f.title + '
- ' + f.description) : [tx('No red flags found.')]),
+  ...(currentAnalysis.redFlags?.length ? currentAnalysis.redFlags.map(f => '⚠️ ' + f.title + '\n ' + f.description) : [tx('No red flags found.')]),
   '',
   tx('— TRANSLATIONS —'),
-  ...(currentAnalysis.translations || []).map(t => 'Original: ' + t.original + '
-Simple: ' + t.simple),
+  ...(currentAnalysis.translations || []).map(t => 'Original: ' + t.original + '\nSimple: ' + t.simple),
   '',
   tx('— DRAFT EMAIL —'),
   currentAnalysis.draftEmail || '',
 ];
-    const blob = new Blob([lines.join('
-')], { type: 'text/plain' });
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href = url; a.download = 'analysis-' + Date.now() + '.txt'; a.click();
