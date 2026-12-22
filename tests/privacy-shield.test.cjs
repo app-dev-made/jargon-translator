@@ -100,7 +100,7 @@ test("analysis sends the reviewed text separately and the API constructs the pro
 
 test("history comparison uses two explicit document selections and displays their names", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /Tap “Select” on the two saved documents you want to compare/);
+  assert.match(html, /Choose two saved analyses below to see what changed/);
   assert.match(html, /toggleHistoryComparison\(' \+ h\.id \+ ',' \+ \(!selectedComparisonIds\.has\(h\.id\)\)/);
   assert.match(html, /selectedComparisonIds\.size >= 2/);
   assert.match(html, /olderDocumentText: older\.documentContext/);
@@ -1772,10 +1772,21 @@ test("history has an IndexedDB recovery copy and requests persistent browser sto
 test("results separate Read Aloud controls from document type and history comparison explains the workflow", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /justify-content:center;margin-top:12px;margin-bottom:10px;/);
-  assert.match(html, /#history-list \.history-item \{ margin-bottom:12px; \}/);
+  assert.match(html, /#history-list \.history-item \{ margin-bottom:18px; \}/);
   assert.match(html, /Compare two documents/);
   assert.match(html, /Tap “Select” on the two saved documents you want to compare/);
-  assert.match(html, /Both reviewed texts are sent to Google Gemini after you confirm/);
+  assert.match(html, /Both reviewed texts are sent to Google Gemini/);
+});
+
+test("history comparison selection and saved comparison cards have clear spacing and selected-state labels", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /history-compare-kicker/);
+  assert.match(html, /history-compare-count/);
+  assert.match(html, /history-compare-chip/);
+  assert.match(html, /Choose 2 documents to compare/);
+  assert.match(html, /\+ Select for comparison/);
+  assert.match(html, /saved-comparison-list/);
+  assert.match(html, /gap:16px; margin-top:12px/);
 });
 
 test("Read Aloud controls wrap safely on narrow phone screens and refresh the app cache", () => {
