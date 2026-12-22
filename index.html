@@ -397,7 +397,26 @@ body.dark-mode {
       padding:16px; cursor:pointer; transition:all .2s; position:relative;
     }
     .history-item:hover { border-color:var(--primary); transform:translateY(-1px); }
-    #history-list .history-item { margin-bottom:12px; }
+    #history-list .history-item { margin-bottom:18px; }
+    #saved-comparisons { margin-top:30px; }
+    #saved-comparisons .saved-comparison-list { display:grid; gap:16px; margin-top:12px; }
+    #saved-comparisons .saved-comparison-card { margin:0; min-height:92px; padding:18px; border-radius:16px; }
+    .history-compare-controls { margin:18px 0 22px; padding:18px; border:1px solid var(--border); border-radius:18px; background:var(--card); box-shadow:0 4px 18px rgba(30,40,90,.05); }
+    .history-compare-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .history-compare-kicker { display:block; font-size:.65rem; font-weight:800; letter-spacing:.12em; color:var(--primary); margin-bottom:5px; }
+    .history-compare-heading h3 { margin:0 0 4px; font-size:1.08rem; }
+    .history-compare-heading p { margin:0; font-size:.82rem; color:var(--text-muted); }
+    .history-compare-count { flex:0 0 auto; border-radius:999px; padding:7px 11px; background:var(--bg2); color:var(--primary); font-size:.82rem; font-weight:800; }
+    .history-compare-selected { display:grid; gap:7px; margin:0 0 13px; }
+    .history-compare-empty { color:var(--text-muted); font-size:.82rem; padding:12px; border:1px dashed var(--border); border-radius:12px; }
+    .history-compare-chip { display:flex; align-items:center; gap:9px; min-width:0; padding:10px 12px; border-radius:12px; background:var(--bg2); font-size:.82rem; }
+    .history-compare-chip strong { color:var(--primary); }
+    .history-compare-chip span { overflow-wrap:anywhere; }
+    .history-compare-action { width:100%; min-height:46px; }
+    .history-compare-action:disabled { opacity:.55; cursor:not-allowed; }
+    .history-compare-privacy { margin:11px 0 0; color:var(--text-muted); font-size:.72rem; line-height:1.45; }
+    .history-select-compare { min-height:34px; border:1px solid var(--border)!important; border-radius:10px!important; background:var(--bg2)!important; color:var(--text)!important; font-weight:700; }
+    .history-select-compare.is-selected { border-color:var(--primary)!important; background:rgba(108,99,255,.12)!important; color:var(--primary)!important; }
     .history-item h4 { font-size:0.92rem; font-weight:600; margin-bottom:4px; padding-right:32px; }
     .history-item p { font-size:0.78rem; color:var(--text-muted); line-height:1.4; }
     .history-date { font-size:0.72rem; color:var(--text-muted); margin-top:8px; }
@@ -669,12 +688,20 @@ body.dark-mode {
   </div>
   <label class="sr-only" for="history-search">Search your history</label>
   <input id="history-search" class="history-search" type="search" placeholder="Search past documents" oninput="renderHistory()" autocomplete="off"/>
-  <div id="history-compare-controls" class="history-compare-controls" style="margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);">
-    <strong style="display:block;margin-bottom:6px;">Compare two documents</strong>
-    <p style="margin:0 0 8px;font-size:.86rem;line-height:1.45;">Tap “Select” on the two saved documents you want to compare.</p>
-    <div id="history-compare-selected" style="font-size:.82rem;line-height:1.5;margin:0 0 8px;color:var(--text-muted);">No documents selected (0/2)</div>
-    <button id="history-compare-button" class="btn btn-primary" type="button" onclick="compareSelectedDocuments()" disabled>Compare the two documents</button>
-    <p style="margin:8px 0 0;font-size:.78rem;line-height:1.4;color:var(--text-muted);">Both reviewed texts are sent to Google Gemini after you confirm. Personal-information checks must pass first.</p>
+  <div id="history-compare-controls" class="history-compare-controls">
+    <div class="history-compare-heading">
+      <div>
+        <span class="history-compare-kicker">DOCUMENT TOOLS</span>
+        <h3>Compare documents</h3>
+        <p>Choose two saved analyses below to see what changed.</p>
+      </div>
+      <span class="history-compare-count" id="history-compare-count">0 / 2</span>
+    </div>
+    <div id="history-compare-selected" class="history-compare-selected" aria-live="polite">
+      <span class="history-compare-empty">Your two selected documents will appear here.</span>
+    </div>
+    <button id="history-compare-button" class="btn btn-primary history-compare-action" type="button" onclick="compareSelectedDocuments()" disabled>Choose 2 documents to compare</button>
+    <p class="history-compare-privacy">After you confirm, both reviewed texts are sent to Google Gemini. Privacy checks must pass first.</p>
   </div>
   <div id="history-list"></div>
   <section id="saved-comparisons" aria-label="Saved comparisons"></section>
@@ -3825,7 +3852,7 @@ function renderHistory() {
     <div class="history-item" onclick="loadHistoryItem(${h.id})" role="button" tabindex="0"
          onkeydown="if(event.key==='Enter')loadHistoryItem(${h.id})">
       <button class="history-del" onclick="event.stopPropagation();deleteHistoryItem(${h.id})" aria-label="${escHtml(tx('Delete'))}">✕</button>
-      ${canCompare ? '<button type="button" class="btn btn-ghost history-select-compare" onclick="event.stopPropagation();toggleHistoryComparison(' + h.id + ',' + (!selectedComparisonIds.has(h.id)) + ')" style="display:inline-flex;width:auto;margin:0 0 8px;padding:7px 12px;font-size:.8rem;">' + (selectedComparisonIds.has(h.id) ? '✓ Selected' : 'Select') + '</button>' : ''}
+      ${canCompare ? '<button type="button" class="btn btn-ghost history-select-compare ' + (selectedComparisonIds.has(h.id) ? 'is-selected' : '') + '" aria-pressed="' + selectedComparisonIds.has(h.id) + '" onclick="event.stopPropagation();toggleHistoryComparison(' + h.id + ',' + (!selectedComparisonIds.has(h.id)) + ')" style="display:inline-flex;width:auto;margin:0 0 10px;padding:8px 13px;font-size:.8rem;">' + (selectedComparisonIds.has(h.id) ? '✓ Added to comparison' : '+ Select for comparison') + '</button>' : ''}
       <h4>${escHtml(h.emoji || '📋')} ${escHtml(preview.headline || h.label || tx('Analysis'))}</h4>
       <p>${escHtml(preview.bottomLine || tx('Tap to view details'))}</p>
       <div class="history-date">${new Date(h.date).toLocaleDateString(({hi:'hi-IN',zh:'zh-CN',te:'te-IN',ko:'ko-KR',es:'es-ES',ja:'ja-JP'})[getLang()] || undefined, {month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
@@ -3857,13 +3884,18 @@ function toggleHistoryComparison(id, checked) {
 function updateHistoryComparisonControls() {
   const button = document.getElementById('history-compare-button');
   const selectedLabel = document.getElementById('history-compare-selected');
+  const count = document.getElementById('history-compare-count');
   const history = JSON.parse(localStorage.getItem('jl_history') || '[]');
   const selected = [...selectedComparisonIds].map(id => history.find(item => item && item.id === id)).filter(Boolean);
-  if (button) button.disabled = selected.length !== 2;
+  if (count) count.textContent = selected.length + ' / 2';
+  if (button) {
+    button.disabled = selected.length !== 2;
+    button.textContent = selected.length === 2 ? 'Compare these 2 documents' : 'Choose ' + (2 - selected.length) + ' more document' + (selected.length === 1 ? '' : 's');
+  }
   if (selectedLabel) {
-    selectedLabel.textContent = selected.length
-      ? selected.map((item, index) => (index + 1) + '. ' + (item.headline || item.label || tx('Saved document'))).join('   ·   ') + ' (' + selected.length + '/2)'
-      : 'No documents selected (0/2)';
+    selectedLabel.innerHTML = selected.length
+      ? selected.map((item, index) => '<div class="history-compare-chip"><strong>' + (index + 1) + '</strong><span>' + escHtml(item.headline || item.label || tx('Saved document')) + '</span></div>').join('')
+      : '<span class="history-compare-empty">Your two selected documents will appear here.</span>';
   }
 }
 function normalizeComparisonEvidence(value) {
@@ -3980,8 +4012,8 @@ function renderSavedComparisons() {
   if (!target) return;
   const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
   if (!reports.length) { target.innerHTML = ''; return; }
-  target.innerHTML = '<h3 style="font-size:1rem;margin:18px 0 8px;">' + escHtml(tx('Saved comparisons')) + '</h3>' +
-    reports.slice(0,25).map(report => '<button type="button" class="history-item" style="width:100%;text-align:left;" onclick="openSavedComparison(' + Number(report.id) + ')"><strong>' + escHtml(report.olderLabel) + ' ↔ ' + escHtml(report.newerLabel) + '</strong><p>' + escHtml(report.summary) + '</p><small>' + escHtml(new Date(report.date).toLocaleDateString()) + '</small></button>').join('');
+  target.innerHTML = '<h3 style="font-size:1rem;margin:0;">' + escHtml(tx('Saved comparisons')) + '</h3><div class="saved-comparison-list">' +
+    reports.slice(0,25).map(report => '<button type="button" class="history-item saved-comparison-card" style="width:100%;text-align:left;" onclick="openSavedComparison(' + Number(report.id) + ')"><strong>' + escHtml(report.olderLabel) + ' ↔ ' + escHtml(report.newerLabel) + '</strong><p>' + escHtml(report.summary) + '</p><small>' + escHtml(new Date(report.date).toLocaleDateString()) + '</small></button>').join('') + '</div>';
 }
 function openSavedComparison(id) {
   const reports = JSON.parse(localStorage.getItem('jl_comparisons') || '[]');
