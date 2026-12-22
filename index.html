@@ -538,8 +538,16 @@ body.dark-mode {
     .comparison-meaning-card p{margin:0;color:#62594f;font-size:.91rem;line-height:1.8}
     .comparison-section-title{margin:28px 0 13px;color:#403a34;font-size:1.08rem;font-weight:650}
     .comparison-change{margin:0 0 20px;padding:23px;border-radius:18px}
-    .comparison-summary{line-height:1.9;color:#62594f;margin:0 0 18px}
-    .comparison-change p{line-height:1.9;margin:15px 0}
+    .comparison-summary{line-height:1.6;color:#62594f;margin:0 0 14px}
+    .comparison-change p{color:#62594f;line-height:1.6;margin:10px 0}
+    .comparison-change small{color:#62594f}
+    .comparison-change blockquote{color:#62594f;line-height:1.5;margin:8px 0}
+    .comparison-redaction-key{margin-top:14px;padding:11px 12px;border:1px solid #ebe5dc;border-radius:12px;background:#fffefa;text-align:left}
+    .comparison-redaction-key summary{cursor:pointer;color:#62594f;font-size:.86rem;font-weight:650;line-height:1.45}
+    .comparison-redaction-key>p{color:#756b62!important;font-size:.8rem;line-height:1.5;margin:8px 0}
+    .comparison-redaction-key .redaction-key-list{gap:6px;margin:9px 0}
+    .comparison-redaction-key .redaction-key-row{grid-template-columns:auto minmax(70px,.7fr) minmax(0,1.3fr);gap:7px;padding:7px;font-size:.8rem}
+    .comparison-redaction-key .redaction-key-type{color:#756b62}
     @media(max-width:600px){.comparison-meaning-grid{grid-template-columns:1fr}.history-compare-controls{padding:21px}}
 
   </style>
@@ -3925,7 +3933,7 @@ function updateHistoryComparisonControls() {
   if (count) count.textContent = selected.length + ' / 2';
   if (button) {
     button.disabled = selected.length !== 2;
-    button.textContent = selected.length === 2 ? 'Explain both documents' : 'Choose ' + (2 - selected.length) + ' more document' + (selected.length === 1 ? '' : 's');
+    button.textContent = selected.length === 2 ? 'Compare both documents' : 'Choose ' + (2 - selected.length) + ' more document' + (selected.length === 1 ? '' : 's');
   }
   if (selectedLabel) {
     selectedLabel.innerHTML = selected.length
@@ -3999,6 +4007,8 @@ async function compareSelectedDocuments() {
       newerLabel: newer.headline || newer.label || tx('Newer document'),
       date: new Date().toISOString(),
       summary: parsed.summary || tx('No meaningful changes could be verified.'),
+      olderRedactionMap: Array.isArray(older.redactionMap) ? older.redactionMap : [],
+      newerRedactionMap: Array.isArray(newer.redactionMap) ? newer.redactionMap : [],
       olderMeaning: typeof parsed.olderMeaning === 'string' ? parsed.olderMeaning : '',
       newerMeaning: typeof parsed.newerMeaning === 'string' ? parsed.newerMeaning : '',
       changes
@@ -4021,11 +4031,23 @@ function renderComparisonReport(report) {
   const content = document.getElementById('document-comparison-content');
   if (!modal || !content) return;
   const label = type => tx(type === 'added' ? 'Added' : type === 'removed' ? 'Removed' : 'Changed');
+  const renderComparisonKey = (items, documentName) => Array.isArray(items) && items.length ? `
+    <details class="comparison-redaction-key">
+      <summary>🔐 Redaction key for ${escHtml(documentName)} (${items.length})</summary>
+      <p>These labels replaced personal information before analysis. This key is stored in your on-device history and was not sent to Gemini.</p>
+      <div class="redaction-key-list">${items.map(item => `
+        <div class="redaction-key-row">
+          <span class="redaction-key-placeholder">${escHtml(item.placeholder || '')}</span>
+          <span class="redaction-key-type">${escHtml(tx(item.typeLabel || 'Personal information'))}</span>
+          <strong>${escHtml(item.value || '')}</strong>
+        </div>`).join('')}
+      </div>
+    </details>` : '';
   content.innerHTML = `
     <p class="comparison-intro">Read what each document means first. Then review the differences supported by the text.</p>
     <section class="comparison-meaning-grid">
-      <article class="comparison-meaning-card"><span class="comparison-eyebrow">FIRST DOCUMENT</span><h3>${escHtml(report.olderLabel)}</h3><p>${escHtml(report.olderMeaning || 'A plain-language explanation was not saved for this older comparison.')}</p></article>
-      <article class="comparison-meaning-card"><span class="comparison-eyebrow">SECOND DOCUMENT</span><h3>${escHtml(report.newerLabel)}</h3><p>${escHtml(report.newerMeaning || 'A plain-language explanation was not saved for this older comparison.')}</p></article>
+      <article class="comparison-meaning-card"><span class="comparison-eyebrow">FIRST DOCUMENT</span><h3>${escHtml(report.olderLabel)}</h3><p>${escHtml(report.olderMeaning || 'A plain-language explanation was not saved for this older comparison.')}</p>${renderComparisonKey(report.olderRedactionMap, report.olderLabel)}</article>
+      <article class="comparison-meaning-card"><span class="comparison-eyebrow">SECOND DOCUMENT</span><h3>${escHtml(report.newerLabel)}</h3><p>${escHtml(report.newerMeaning || 'A plain-language explanation was not saved for this older comparison.')}</p>${renderComparisonKey(report.newerRedactionMap, report.newerLabel)}</article>
     </section>
     <h3 class="comparison-section-title">What changed between them</h3>
     <p class="comparison-summary">${escHtml(report.summary || tx('No meaningful changes could be verified.'))}</p>
