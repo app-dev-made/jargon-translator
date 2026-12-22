@@ -105,7 +105,7 @@ test("history comparison uses two explicit document selections and displays thei
   assert.match(html, /selectedComparisonIds\.size >= 2/);
   assert.match(html, /olderDocumentText: older\.documentContext/);
   assert.match(html, /newerDocumentText: newer\.documentContext/);
-  assert.match(html, /Explain both documents/);
+  assert.match(html, /Compare both documents/);
 });
 
 test("saved-document comparison requires consent, sends reviewed texts, and verifies both source quotations", () => {
