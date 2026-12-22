@@ -1780,7 +1780,7 @@ test("results separate Read Aloud controls from document type and history compar
 
 test("history comparison selection and saved comparison cards have clear spacing and selected-state labels", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /history-compare-kicker/);
+  assert.match(html, /history-compare-kicker/);\n  assert.match(html, /Past analyses/);
   assert.match(html, /history-compare-count/);
   assert.match(html, /history-compare-chip/);
   assert.match(html, /selected.length === 2 \? 'Explain both documents' : 'Choose '/);
