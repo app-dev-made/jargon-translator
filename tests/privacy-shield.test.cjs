@@ -1782,7 +1782,7 @@ test("history comparison selection and saved comparison cards have clear spacing
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /history-compare-kicker/);
   assert.match(html, /\.history-section-title\{margin:30px 0 14px/);
-  assert.match(html, /\.comparison-change p\{color:#62594f;line-height:1\.6;margin:10px 0\}/);
+  assert.match(html, /\.evidence-card\.comparison-change p,\s*\.evidence-card\.comparison-change small,\s*\.evidence-card\.comparison-change blockquote\{color:#62594f!important;line-height:1\.35!important;margin:5px 0!important\}/);
   assert.match(html, /Past analyses/);
   assert.match(html, /Compare both documents/);
   assert.match(html, /renderComparisonKey\(report\.olderRedactionMap, report\.olderLabel\)/);
