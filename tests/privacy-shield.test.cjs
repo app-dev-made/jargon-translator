@@ -1774,7 +1774,7 @@ test("results separate Read Aloud controls from document type and history compar
   assert.match(html, /justify-content:center;margin-top:12px;margin-bottom:10px;/);
   assert.match(html, /#history-list \.history-item \{ margin-bottom:18px; \}/);
   assert.match(html, /Compare documents/);
-  assert.match(html, /Tap “Select” on the two saved documents you want to compare/);
+  assert.match(html, /Choose two saved documents\. EasyEnglish will explain each one, then show what changed between them\./);
   assert.match(html, /Both reviewed texts are sent to Google Gemini/);
 });
 
