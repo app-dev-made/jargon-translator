@@ -1782,11 +1782,15 @@ test("history comparison selection and saved comparison cards have clear spacing
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /history-compare-kicker/);
   assert.match(html, /\.history-section-title\{margin:30px 0 14px/);
-  assert.match(html, /\.comparison-change p\{line-height:1\.9;margin:15px 0\}/);
+  assert.match(html, /\.comparison-change p\{color:#62594f;line-height:1\.6;margin:10px 0\}/);
   assert.match(html, /Past analyses/);
+  assert.match(html, /Compare both documents/);
+  assert.match(html, /renderComparisonKey\(report\.olderRedactionMap, report\.olderLabel\)/);
+  assert.match(html, /renderComparisonKey\(report\.newerRedactionMap, report\.newerLabel\)/);
+  assert.match(html, /not sent to Gemini/);
   assert.match(html, /history-compare-count/);
   assert.match(html, /history-compare-chip/);
-  assert.match(html, /selected.length === 2 \? 'Explain both documents' : 'Choose '/);
+  assert.match(html, /selected.length === 2 \? 'Compare both documents' : 'Choose '/);
   assert.match(html, /\+ Select for comparison/);
   assert.match(html, /saved-comparison-list/);
   assert.match(html, /gap:16px; margin-top:12px/);
