@@ -1783,7 +1783,7 @@ test("history comparison selection and saved comparison cards have clear spacing
   assert.match(html, /history-compare-kicker/);
   assert.match(html, /history-compare-count/);
   assert.match(html, /history-compare-chip/);
-  assert.match(html, /Choose 2 documents to compare/);
+  assert.match(html, /selected.length === 2 \? 'Compare these 2 documents' : 'Choose '/);
   assert.match(html, /\+ Select for comparison/);
   assert.match(html, /saved-comparison-list/);
   assert.match(html, /gap:16px; margin-top:12px/);
