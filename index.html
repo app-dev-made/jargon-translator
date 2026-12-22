@@ -521,7 +521,7 @@ body.dark-mode {
     .history-compare-chip strong{color:#8b725b;font-weight:650}
     .history-compare-action{min-height:50px;border-radius:14px;font-size:.95rem}
     .history-compare-privacy{margin-top:16px;font-size:.78rem;line-height:1.7}
-    #history-list{display:grid;gap:20px}
+    .history-section-title{margin:30px 0 14px;font-family:inherit;font-size:1.08rem;font-weight:650;line-height:1.45;color:#403a34}\n    #history-list{display:grid;gap:20px}
     #history-list .history-item{margin:0;padding:21px 22px;border-radius:18px;background:#fffefa;border-color:#ebe5dc}
     .history-item h4,.saved-comparison-card,.saved-comparison-card *{font-family:inherit!important}.saved-comparison-card strong{font-weight:600;color:#403a34;line-height:1.55;display:block;margin-bottom:9px}
     .history-item h4{font-size:.98rem;line-height:1.5;font-weight:600;color:#403a34;margin:8px 0 9px}
@@ -537,7 +537,7 @@ body.dark-mode {
     .comparison-meaning-card p{margin:0;color:#62594f;font-size:.91rem;line-height:1.8}
     .comparison-section-title{margin:28px 0 13px;color:#403a34;font-size:1.08rem;font-weight:650}
     .comparison-change{margin:0 0 20px;padding:23px;border-radius:18px}
-    .comparison-change p{line-height:1.75;margin:13px 0}
+    .comparison-summary{line-height:1.9;color:#62594f;margin:0 0 18px}\n    .comparison-change p{line-height:1.9;margin:15px 0}
     @media(max-width:600px){.comparison-meaning-grid{grid-template-columns:1fr}.history-compare-controls{padding:21px}}
 
   </style>
@@ -735,7 +735,7 @@ body.dark-mode {
     <button id="history-compare-button" class="btn btn-primary history-compare-action" type="button" onclick="compareSelectedDocuments()" disabled>Choose 2 documents to understand</button>
     <p class="history-compare-privacy">After you confirm, both reviewed texts are sent to Google Gemini. Privacy checks must pass first.</p>
   </div>
-  <div id="history-list"></div>
+  <h3 class="history-section-title">Past analyses</h3>\n  <div id="history-list"></div>
   <section id="saved-comparisons" aria-label="Saved comparisons"></section>
 </section>
 
