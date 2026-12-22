@@ -1773,9 +1773,9 @@ test("results separate Read Aloud controls from document type and history compar
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /justify-content:center;margin-top:12px;margin-bottom:10px;/);
   assert.match(html, /#history-list \.history-item \{ margin-bottom:12px; \}/);
-  assert.match(html, /Compare two versions of a document/);
-  assert.match(html, /tick the boxes on both saved analyses, then press Compare selected/i);
-  assert.match(html, /both reviewed texts are sent to Google Gemini again/i);
+  assert.match(html, /Compare two documents/);
+  assert.match(html, /Tap “Select” on the two saved documents you want to compare/);
+  assert.match(html, /Both reviewed texts are sent to Google Gemini after you confirm/);
 });
 
 test("Read Aloud controls wrap safely on narrow phone screens and refresh the app cache", () => {
