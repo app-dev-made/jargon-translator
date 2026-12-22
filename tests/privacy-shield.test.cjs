@@ -100,7 +100,7 @@ test("analysis sends the reviewed text separately and the API constructs the pro
 
 test("history comparison uses two explicit document selections and displays their names", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /Choose two saved documents\\. EasyEnglish will explain each one, then show what changed between them\\./);
+  assert.match(html, /Choose two saved documents\. EasyEnglish will explain each one, then show what changed between them\./);
   assert.match(html, /toggleHistoryComparison\(' \+ h\.id \+ ',' \+ \(!selectedComparisonIds\.has\(h\.id\)\)/);
   assert.match(html, /selectedComparisonIds\.size >= 2/);
   assert.match(html, /olderDocumentText: older\.documentContext/);
@@ -1775,7 +1775,7 @@ test("results separate Read Aloud controls from document type and history compar
   assert.match(html, /#history-list \.history-item \{ margin-bottom:18px; \}/);
   assert.match(html, /Understand two documents/);
   assert.match(html, /Choose two saved documents\. EasyEnglish will explain each one, then show what changed between them\./);
-  assert.match(html, /Both reviewed texts are sent to Google Gemini/);
+  assert.match(html, /both reviewed texts are sent to Google Gemini/);
 });
 
 test("history comparison selection and saved comparison cards have clear spacing and selected-state labels", () => {
@@ -1783,7 +1783,7 @@ test("history comparison selection and saved comparison cards have clear spacing
   assert.match(html, /history-compare-kicker/);
   assert.match(html, /history-compare-count/);
   assert.match(html, /history-compare-chip/);
-  assert.match(html, /selected.length === 2 \? 'Compare these 2 documents' : 'Choose '/);
+  assert.match(html, /selected.length === 2 \? 'Explain both documents' : 'Choose '/);
   assert.match(html, /\+ Select for comparison/);
   assert.match(html, /saved-comparison-list/);
   assert.match(html, /gap:16px; margin-top:12px/);
