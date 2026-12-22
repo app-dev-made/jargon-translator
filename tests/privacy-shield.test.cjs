@@ -1762,8 +1762,8 @@ test("history has an IndexedDB recovery copy and requests persistent browser sto
 test("Read Aloud controls wrap safely on narrow phone screens and refresh the app cache", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const worker = fs.readFileSync(require("node:path").join(__dirname, "..", "sw.js"), "utf8");
-  assert.match(html, /display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:12px;/);
-  assert.match(html, /flex:1 1 150px;min-width:0;/);
+  assert.match(html, /display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px;/);
+  assert.match(html, /flex:0 1 220px;min-width:0;padding:11px 14px;font-size:0\.9rem/);
   assert.match(worker, /const CACHE_NAME = 'easyenglish-v67'/);
 });
 
