@@ -1759,6 +1759,15 @@ test("history has an IndexedDB recovery copy and requests persistent browser sto
 });
 
 
+test("results separate Read Aloud controls from document type and history comparison explains the workflow", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /justify-content:center;margin-top:12px;margin-bottom:10px;/);
+  assert.match(html, /#history-list \.history-item \{ margin-bottom:12px; \}/);
+  assert.match(html, /Compare two versions of a document/);
+  assert.match(html, /tick the boxes on both saved analyses, then press Compare selected/i);
+  assert.match(html, /both reviewed texts are sent to Google Gemini again/i);
+});
+
 test("Read Aloud controls wrap safely on narrow phone screens and refresh the app cache", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const worker = fs.readFileSync(require("node:path").join(__dirname, "..", "sw.js"), "utf8");
