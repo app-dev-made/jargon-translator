@@ -98,6 +98,16 @@ test("analysis sends the reviewed text separately and the API constructs the pro
   assert.doesNotMatch(privacy, /body: JSON\.stringify\(\{ prompt, privacyShieldApproved: true \}\)/);
 });
 
+test("history comparison uses two explicit document selections and displays their names", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /Tap “Select” on the two saved documents you want to compare/);
+  assert.match(html, /toggleHistoryComparison\(' \+ h\.id \+ ',' \+ \(!selectedComparisonIds\.has\(h\.id\)\)/);
+  assert.match(html, /selectedComparisonIds\.size >= 2/);
+  assert.match(html, /olderDocumentText: older\.documentContext/);
+  assert.match(html, /newerDocumentText: newer\.documentContext/);
+  assert.match(html, /Compare the two documents/);
+});
+
 test("saved-document comparison requires consent, sends reviewed texts, and verifies both source quotations", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const proxy = fs.readFileSync(require("node:path").join(__dirname, "..", "api", "translate.js"), "utf8");
