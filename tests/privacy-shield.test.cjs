@@ -100,12 +100,12 @@ test("analysis sends the reviewed text separately and the API constructs the pro
 
 test("history comparison uses two explicit document selections and displays their names", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /Choose two saved analyses below to see what changed/);
+  assert.match(html, /Choose two saved documents\\. EasyEnglish will explain each one, then show what changed between them\\./);
   assert.match(html, /toggleHistoryComparison\(' \+ h\.id \+ ',' \+ \(!selectedComparisonIds\.has\(h\.id\)\)/);
   assert.match(html, /selectedComparisonIds\.size >= 2/);
   assert.match(html, /olderDocumentText: older\.documentContext/);
   assert.match(html, /newerDocumentText: newer\.documentContext/);
-  assert.match(html, /Compare the two documents/);
+  assert.match(html, /Explain both documents/);
 });
 
 test("saved-document comparison requires consent, sends reviewed texts, and verifies both source quotations", () => {
@@ -1773,7 +1773,7 @@ test("results separate Read Aloud controls from document type and history compar
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /justify-content:center;margin-top:12px;margin-bottom:10px;/);
   assert.match(html, /#history-list \.history-item \{ margin-bottom:18px; \}/);
-  assert.match(html, /Compare documents/);
+  assert.match(html, /Understand two documents/);
   assert.match(html, /Choose two saved documents\. EasyEnglish will explain each one, then show what changed between them\./);
   assert.match(html, /Both reviewed texts are sent to Google Gemini/);
 });
