@@ -521,7 +521,8 @@ body.dark-mode {
     .history-compare-chip strong{color:#8b725b;font-weight:650}
     .history-compare-action{min-height:50px;border-radius:14px;font-size:.95rem}
     .history-compare-privacy{margin-top:16px;font-size:.78rem;line-height:1.7}
-    .history-section-title{margin:30px 0 14px;font-family:inherit;font-size:1.08rem;font-weight:650;line-height:1.45;color:#403a34}\n    #history-list{display:grid;gap:20px}
+    .history-section-title{margin:30px 0 14px;font-family:inherit;font-size:1.08rem;font-weight:650;line-height:1.45;color:#403a34}
+    #history-list{display:grid;gap:20px}
     #history-list .history-item{margin:0;padding:21px 22px;border-radius:18px;background:#fffefa;border-color:#ebe5dc}
     .history-item h4,.saved-comparison-card,.saved-comparison-card *{font-family:inherit!important}.saved-comparison-card strong{font-weight:600;color:#403a34;line-height:1.55;display:block;margin-bottom:9px}
     .history-item h4{font-size:.98rem;line-height:1.5;font-weight:600;color:#403a34;margin:8px 0 9px}
@@ -537,7 +538,8 @@ body.dark-mode {
     .comparison-meaning-card p{margin:0;color:#62594f;font-size:.91rem;line-height:1.8}
     .comparison-section-title{margin:28px 0 13px;color:#403a34;font-size:1.08rem;font-weight:650}
     .comparison-change{margin:0 0 20px;padding:23px;border-radius:18px}
-    .comparison-summary{line-height:1.9;color:#62594f;margin:0 0 18px}\n    .comparison-change p{line-height:1.9;margin:15px 0}
+    .comparison-summary{line-height:1.9;color:#62594f;margin:0 0 18px}
+    .comparison-change p{line-height:1.9;margin:15px 0}
     @media(max-width:600px){.comparison-meaning-grid{grid-template-columns:1fr}.history-compare-controls{padding:21px}}
 
   </style>
@@ -735,7 +737,8 @@ body.dark-mode {
     <button id="history-compare-button" class="btn btn-primary history-compare-action" type="button" onclick="compareSelectedDocuments()" disabled>Choose 2 documents to understand</button>
     <p class="history-compare-privacy">After you confirm, both reviewed texts are sent to Google Gemini. Privacy checks must pass first.</p>
   </div>
-  <h3 class="history-section-title">Past analyses</h3>\n  <div id="history-list"></div>
+  <h3 class="history-section-title">Past analyses</h3>
+  <div id="history-list"></div>
   <section id="saved-comparisons" aria-label="Saved comparisons"></section>
 </section>
 
@@ -1669,11 +1672,13 @@ function languageRules() {
 function buildSpeechText(r) {
   const parts = [r.headline, r.bottomLine];
   (r.redFlags || []).forEach(f => parts.push(f.title + '. ' + f.description));
-  return parts.filter(Boolean).join('\n');
+  return parts.filter(Boolean).join('
+');
 }
 function splitForSpeech(text) {
   const clean = text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/[ \t]+/g, ' ').trim();
-  const sentences = clean.match(/[^.!?。！？।\n]+[.!?。！？।]*/g) || [];
+  const sentences = clean.match(/[^.!?。！？।
+]+[.!?。！？।]*/g) || [];
   const chunks = [];
   let cur = '';
   sentences.forEach(s => {
@@ -2140,7 +2145,9 @@ function promptInstall() {
   const sharedText = params.get('text') || '';
   const sharedUrl = params.get('url') || '';
   const sharedQuery = params.get('query') || '';
-  const sharedContent = [sharedTitle, sharedText, sharedUrl, sharedQuery].filter(Boolean).join('\n\n');
+  const sharedContent = [sharedTitle, sharedText, sharedUrl, sharedQuery].filter(Boolean).join('
+
+');
   if (sharedContent) {
     setTimeout(() => {
       openPasteModal();
@@ -2554,10 +2561,13 @@ async function extractPdfTextLocally(file) {
       try {
         const content = await page.getTextContent();
         let pageText = content.items
-          .map(item => String(item.str || '') + (item.hasEOL ? '\n' : ' '))
+          .map(item => String(item.str || '') + (item.hasEOL ? '
+' : ' '))
           .join('')
           .replace(/[ \t]+/g, ' ')
-          .replace(/ *\n */g, '\n')
+          .replace(/ *
+ */g, '
+')
           .trim();
         const imageOps = new Set([
           pdfjs.OPS.paintImageXObject,
@@ -2601,7 +2611,8 @@ async function extractPdfTextLocally(file) {
           if (totalCharacters > MAX_PRIVACY_EXTRACTED_CHARS) {
             throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
           }
-          pages.push('[PAGE ' + pageNumber + ']\n' + pageText);
+          pages.push('[PAGE ' + pageNumber + ']
+' + pageText);
         }
       } finally {
         try { page.cleanup(); } catch (_) {}
@@ -2610,7 +2621,9 @@ async function extractPdfTextLocally(file) {
     if (unreadableImagePages.length) {
       throw new Error('Some PDF pages could not be read. Check the original or upload clearer images.');
     }
-    return pages.join('\n\n').trim();
+    return pages.join('
+
+').trim();
   } finally {
     if (ocrWorker) {
       try { await ocrWorker.terminate(); } catch (_) {}
@@ -2674,9 +2687,12 @@ async function extractDocxTextLocally(file) {
       Array.from(paragraph.getElementsByTagNameNS(wordNamespace, 't'))
         .map(node => node.textContent || '')
         .join('')
-    ).filter(Boolean).join('\n');
+    ).filter(Boolean).join('
+');
     if (sectionText) sections.push(sectionText);
-    if (sections.join('\n\n').length > MAX_PRIVACY_EXTRACTED_CHARS) {
+    if (sections.join('
+
+').length > MAX_PRIVACY_EXTRACTED_CHARS) {
       throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
     }
   }
@@ -2705,12 +2721,17 @@ async function extractDocxTextLocally(file) {
     }
     const embeddedImage = new File([mediaBlob], 'embedded-image.' + extension, { type: mimeType });
     const embeddedText = await extractImageTextLocally(embeddedImage);
-    if (embeddedText) sections.push('[Embedded image text]\n' + embeddedText);
-    if (sections.join('\n\n').length > MAX_PRIVACY_EXTRACTED_CHARS) {
+    if (embeddedText) sections.push('[Embedded image text]
+' + embeddedText);
+    if (sections.join('
+
+').length > MAX_PRIVACY_EXTRACTED_CHARS) {
       throw new Error('The document contains too much text to review safely. Split it into smaller sections.');
     }
   }
-  return sections.join('\n\n').trim();
+  return sections.join('
+
+').trim();
 }
 
 async function processImageFile(file) {
@@ -3620,9 +3641,15 @@ function copySection(section) {
   if (!currentAnalysis) return;
   let text = '';
   if (section === 'glossary' && currentAnalysis.glossary) {
-    text = currentAnalysis.glossary.map(g => `"${g.jargon}" = ${g.simple}\n  ${g.explain}`).join('\n\n');
+    text = currentAnalysis.glossary.map(g => `"${g.jargon}" = ${g.simple}
+  ${g.explain}`).join('
+
+');
   } else if (section === 'translations' && currentAnalysis.translations) {
-    text = currentAnalysis.translations.map(t => `Original: ${t.original}\nPlain English: ${t.simple}`).join('\n\n');
+    text = currentAnalysis.translations.map(t => `Original: ${t.original}
+Plain English: ${t.simple}`).join('
+
+');
   }
   navigator.clipboard?.writeText(text).then(() => { showToast('📋 Copied!'); haptic.tap(); });
 }
@@ -3656,11 +3683,18 @@ async function shareResult() {
         }
 
         // Build complete share text including bullets/body if available
-        let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '\n\n';
+        let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '
+
+';
         if (currentAnalysis.bullets && Array.isArray(currentAnalysis.bullets)) {
-            textContent += currentAnalysis.bullets.map(b => '• ' + b).join('\n') + '\n\n';
+            textContent += currentAnalysis.bullets.map(b => '• ' + b).join('
+') + '
+
+';
         }
-        textContent += currentAnalysis.bottomLine + '\n\nAnalyzed with EasyEnglish';
+        textContent += currentAnalysis.bottomLine + '
+
+Analyzed with EasyEnglish';
 
         // Check for Web Share API support
         if (navigator.share) {
@@ -3681,7 +3715,9 @@ async function shareResult() {
             console.error('Share error:', error);
             // Fallback to clipboard if share fails
             try {
-                let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '\n\n' + currentAnalysis.bottomLine;
+                let textContent = currentAnalysis.emoji + ' ' + currentAnalysis.headline + '
+
+' + currentAnalysis.bottomLine;
                 await navigator.clipboard.writeText(textContent);
                 showToast('📋 Analysis copied to clipboard!');
             } catch (e) {
@@ -3702,18 +3738,22 @@ function exportAnalysis() {
   tx('— SUMMARY —'),
   '',
   tx('— GLOSSARY —'),
-  ...(currentAnalysis.glossary || []).map(g => '"' + g.jargon + '" = ' + g.simple + '\n ' + g.explain),
+  ...(currentAnalysis.glossary || []).map(g => '"' + g.jargon + '" = ' + g.simple + '
+ ' + g.explain),
   '',
   tx('— RED FLAGS —'),
-  ...(currentAnalysis.redFlags?.length ? currentAnalysis.redFlags.map(f => '⚠️ ' + f.title + '\n ' + f.description) : [tx('No red flags found.')]),
+  ...(currentAnalysis.redFlags?.length ? currentAnalysis.redFlags.map(f => '⚠️ ' + f.title + '
+ ' + f.description) : [tx('No red flags found.')]),
   '',
   tx('— TRANSLATIONS —'),
-  ...(currentAnalysis.translations || []).map(t => 'Original: ' + t.original + '\nSimple: ' + t.simple),
+  ...(currentAnalysis.translations || []).map(t => 'Original: ' + t.original + '
+Simple: ' + t.simple),
   '',
   tx('— DRAFT EMAIL —'),
   currentAnalysis.draftEmail || '',
 ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+    const blob = new Blob([lines.join('
+')], { type: 'text/plain' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href = url; a.download = 'analysis-' + Date.now() + '.txt'; a.click();
