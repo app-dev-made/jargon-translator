@@ -397,6 +397,7 @@ body.dark-mode {
       padding:16px; cursor:pointer; transition:all .2s; position:relative;
     }
     .history-item:hover { border-color:var(--primary); transform:translateY(-1px); }
+    #history-list .history-item { margin-bottom:12px; }
     .history-item h4 { font-size:0.92rem; font-weight:600; margin-bottom:4px; padding-right:32px; }
     .history-item p { font-size:0.78rem; color:var(--text-muted); line-height:1.4; }
     .history-date { font-size:0.72rem; color:var(--text-muted); margin-top:8px; }
@@ -669,8 +670,11 @@ body.dark-mode {
   <label class="sr-only" for="history-search">Search your history</label>
   <input id="history-search" class="history-search" type="search" placeholder="Search past documents" oninput="renderHistory()" autocomplete="off"/>
   <div id="history-compare-controls" class="history-compare-controls" style="margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);">
-    <p id="history-compare-help" style="margin:0 0 8px;">Select two saved documents with available reviewed text to compare them.</p>
+    <strong style="display:block;margin-bottom:6px;">Compare two versions of a document</strong>
+    <p style="margin:0 0 8px;font-size:.86rem;line-height:1.45;">Use this when you have an older and a newer version of the same document, such as a revised lease or policy. Tick the boxes on both saved analyses, then press Compare selected.</p>
+    <p id="history-compare-help" style="margin:0 0 8px;font-size:.82rem;color:var(--text-muted);">Select two saved documents with available reviewed text to compare them.</p>
     <button id="history-compare-button" class="btn btn-primary" type="button" onclick="compareSelectedDocuments()" disabled>Compare selected</button>
+    <p style="margin:8px 0 0;font-size:.78rem;line-height:1.4;color:var(--text-muted);">After you confirm, both reviewed texts are sent to Google Gemini again. EasyEnglish checks for meaningful changes to dates, amounts, fees, deadlines, responsibilities, and other important terms. Personal-information checks must pass first. It is not a legal review.</p>
   </div>
   <div id="history-list"></div>
   <section id="saved-comparisons" aria-label="Saved comparisons"></section>
@@ -3326,7 +3330,7 @@ function renderResult(r) {
       <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
       <h2>${escHtml(r.headline)}</h2>
       <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px;margin-bottom:10px;">
         <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:0;width:auto;flex:0 1 220px;min-width:0;padding:11px 14px;font-size:0.9rem;" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
         <button type="button" class="action-btn action-secondary" id="read-aloud-options-btn" style="margin-top:0;width:auto;flex:0 0 auto;padding:11px 14px;font-size:0.9rem;" onclick="toggleReadAloudOptions()" aria-expanded="false" aria-controls="read-aloud-options" aria-label="Voice options">⚙️ Voice</button>
       </div>
