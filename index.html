@@ -1623,17 +1623,24 @@ function splitForSpeech(text) {
 function speechVoicePreferenceKey() { return 'ee-speech-voice-' + ((LANGUAGES[currentAnalysis?.lang] ? currentAnalysis.lang : 'en')); }
 // Read Aloud speed uses a versioned preference so the old 0.8× default is not restored.
 function speechRate() {
-  const current = localStorage.getItem('ee-speech-rate-v2');
+  const current = localStorage.getItem('ee-speech-rate-v3');
   if (current !== null) {
     const value = Number(current);
     return Number.isFinite(value) ? Math.min(2, Math.max(0.5, value)) : 1;
   }
-  // The old key stored 0.8× as the previous default. Do not mistake it for a user preference.
+  // Migrate only actual prior choices. Earlier app versions could initialize the slider at 0.5×.
+  const previous = localStorage.getItem('ee-speech-rate-v2');
+  const previousValue = Number(previous);
+  if (previous !== null && Number.isFinite(previousValue) && previousValue !== 0.5) {
+    const migrated = Math.min(2, Math.max(0.5, previousValue));
+    localStorage.setItem('ee-speech-rate-v3', String(migrated));
+    return migrated;
+  }
   const legacyRaw = localStorage.getItem('ee-speech-rate');
   const legacy = Number(legacyRaw);
-  if (legacyRaw !== null && Number.isFinite(legacy) && legacy !== 0.8) {
+  if (legacyRaw !== null && Number.isFinite(legacy) && legacy !== 0.8 && legacy !== 0.5) {
     const migrated = Math.min(2, Math.max(0.5, legacy));
-    localStorage.setItem('ee-speech-rate-v2', String(migrated));
+    localStorage.setItem('ee-speech-rate-v3', String(migrated));
     return migrated;
   }
   return 1;
@@ -1713,7 +1720,7 @@ function updateSpeechRateLabel(value) {
 function saveSpeechRate(value) {
   const parsed = Number(value);
   const rate = Math.min(2, Math.max(0.5, Number.isFinite(parsed) ? parsed : 1));
-  localStorage.setItem('ee-speech-rate-v2', String(rate));
+  localStorage.setItem('ee-speech-rate-v3', String(rate));
 }
 function previewReadAloudVoice() {
   if (!('speechSynthesis' in window)) return;
@@ -3319,9 +3326,9 @@ function renderResult(r) {
       <div class="emoji">${escHtml(typeof r.emoji === 'string' ? r.emoji : '📋')}</div>
       <h2>${escHtml(r.headline)}</h2>
       <p class="bottom-line"><strong>What this actually means for you:</strong> ${escHtml(r.bottomLine)}</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:12px;">
-        <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:0;flex:1 1 150px;min-width:0;" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
-        <button type="button" class="action-btn action-secondary" id="read-aloud-options-btn" style="margin-top:0;width:auto;flex:0 0 auto;padding:12px 14px;" onclick="toggleReadAloudOptions()" aria-expanded="false" aria-controls="read-aloud-options" aria-label="Voice options">⚙️ Voice</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px;">
+        <button type="button" class="action-btn action-secondary" id="read-aloud-btn" style="margin-top:0;width:auto;flex:0 1 220px;min-width:0;padding:11px 14px;font-size:0.9rem;" onclick="toggleReadAloud(); haptic.tap();" aria-label="Read results aloud">🔊 Read Aloud</button>
+        <button type="button" class="action-btn action-secondary" id="read-aloud-options-btn" style="margin-top:0;width:auto;flex:0 0 auto;padding:11px 14px;font-size:0.9rem;" onclick="toggleReadAloudOptions()" aria-expanded="false" aria-controls="read-aloud-options" aria-label="Voice options">⚙️ Voice</button>
       </div>
       <div id="read-aloud-options" hidden style="margin-top:10px;padding:13px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;">
         <label for="read-aloud-voice-select" class="settings-label">Reading voice</label>
