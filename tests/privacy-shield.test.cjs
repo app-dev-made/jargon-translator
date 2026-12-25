@@ -36,6 +36,16 @@ vm.runInNewContext(source, context);
 const { scan, getDetectionGroups, maskUncheckedSuggestions, getResidualMatch, getResidualMatches, replaceResidualsWithPlaceholders, redact, redactCustomPhrase, replaceWholePhrase, buildRedactionMap, countWords, retainVisibleRedactions, preserveUncheckedSelections, mergePrivacyPdfOcrText } = window.__privacyShieldTest;
 
 
+test("app metadata describes document understanding rather than only translation", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(require("node:path").join(__dirname, "..", "manifest.json"), "utf8"));
+  assert.match(html, /EasyEnglish – Understand Any Scary Document/);
+  assert.match(html, /source-backed findings and practical next steps/);
+  assert.equal(manifest.name, "EasyEnglish – Understand Any Scary Document");
+  assert.match(manifest.description, /source-backed findings/);
+  assert.equal(manifest.shortcuts[1].name, "Paste Text");
+});
+
 test("privacy review overlay renders above the fixed bottom navigation", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   assert.ok(css.includes(".modal-overlay.privacy-overlay { z-index: 2147483001 !important;"));
