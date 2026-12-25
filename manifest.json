@@ -1,8 +1,8 @@
 {
-  "name": "EasyEnglish – Plain English Translator",
+  "name": "EasyEnglish – Understand Any Scary Document",
   "short_name": "EasyEnglish",
   "version": "1.0.1",
-  "description": "Instantly translate legal jargon, complex contracts, and business terms into plain English. Spot red flags and understand your rights with AI intelligence.",
+  "description": "Understand leases, bills, work contracts, insurance notices, and other confusing documents in plain language. Review privacy redactions, see source-backed findings, and get practical next steps.",
   "id": "./",
   "start_url": "./index.html?utm_source=pwa&utm_medium=homescreen",
   "scope": "./",
@@ -62,14 +62,14 @@
       "sizes": "1290x2796",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Deep Jargon Analysis on Mobile"
+      "label": "Understand a confusing document on mobile"
     },
     {
       "src": "./screenshots/desktop-home.png",
       "sizes": "1920x860",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Enterprise Contract Review on Desktop"
+      "label": "Review document findings on desktop"
     }
   ],
   "shortcuts": [
@@ -87,9 +87,9 @@
       ]
     },
     {
-      "name": "Paste Jargon",
+      "name": "Paste Text",
       "short_name": "Paste",
-      "description": "Instantly translate clipboard text",
+      "description": "Paste confusing text and review it before analysis",
       "url": "./index.html?action=paste",
       "icons": [
         {
@@ -102,7 +102,7 @@
     {
       "name": "View History",
       "short_name": "History",
-      "description": "Access your previous translations",
+      "description": "Open your saved document analyses",
       "url": "./index.html?action=history",
       "icons": [
         {
