@@ -46,6 +46,13 @@ test("app metadata describes document understanding rather than only translation
   assert.equal(manifest.shortcuts[1].name, "Paste Text");
 });
 
+test("capture screen explains single-document analysis and where to compare saved documents", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /Upload one document to understand what it means, its key dates and fees, possible concerns, and next steps\. To compare two saved documents, open History\./);
+  assert.match(html, /To compare two saved documents, open History/);
+  assert.match(html, /Historial/);
+});
+
 test("privacy review overlay renders above the fixed bottom navigation", () => {
   const css = fs.readFileSync(require("node:path").join(__dirname, "..", "privacy-shield.css"), "utf8");
   assert.ok(css.includes(".modal-overlay.privacy-overlay { z-index: 2147483001 !important;"));
