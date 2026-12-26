@@ -1813,6 +1813,12 @@ test("history comparison selection and saved comparison cards have clear spacing
   assert.match(html, /gap:16px; margin-top:12px/);
 });
 
+test("legacy image analysis cannot send raw image data to the API", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /else if \(input\.type === 'image'\) \{\s*throw new Error\('Image files must go through local text extraction and Privacy Shield review before analysis\.'\);/);
+  assert.doesNotMatch(html, /else if \(apiKey && input\.type === 'image'\)\s*\{\s*result = await callGeminiImage/);
+});
+
 test("Read Aloud controls wrap safely on narrow phone screens and refresh the app cache", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   const worker = fs.readFileSync(require("node:path").join(__dirname, "..", "sw.js"), "utf8");
