@@ -2335,9 +2335,8 @@ document.getElementById('file-input').addEventListener('change', function() {
   if (this.files[0]) processImageFile(this.files[0]);
 });
 
-// Privacy Shield file intake: image uploads can be explicitly shared with Gemini
-// for handwriting transcription; the returned text always enters the existing review/redaction flow.
-// PDFs and text files remain local during extraction. The original image is not redacted.
+// Privacy Shield file intake: images, PDFs, Word documents, and text files are extracted locally.
+// The original file is never sent to Gemini; only text approved after redaction is sent.
 const MAX_PRIVACY_FILE_BYTES = 15 * 1024 * 1024;
 const MAX_PRIVACY_EXTRACTED_CHARS = 90_000;
 const MAX_PRIVACY_IMAGE_PIXELS = 20_000_000;
@@ -3038,8 +3037,8 @@ async function runAnalysis(input) {
       result = await window.callGeminiText(input.text, input.privacyApprovedFalsePositives || []);
     } else if (apiKey && input.type === 'text') {
       result = await callGeminiText(input.text, apiKey);
-    } else if (apiKey && input.type === 'image') {
-      result = await callGeminiImage(input.base64, input.mimeType, apiKey);
+    } else if (input.type === 'image') {
+      throw new Error('Image files must go through local text extraction and Privacy Shield review before analysis.');
     } else {
       await delay(600);
       result = getDemoResult(input.label);
