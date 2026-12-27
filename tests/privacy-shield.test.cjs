@@ -1813,6 +1813,20 @@ test("history comparison selection and saved comparison cards have clear spacing
   assert.match(html, /gap:16px; margin-top:12px/);
 });
 
+test("saved-result translation covers explanation fields but preserves source evidence and personal names", () => {
+  const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /function collectSavedAnalysisTranslationFields\(analysis\)/);
+  assert.match(html, /add\(item, "whatItMeans"\)/);
+  assert.match(html, /add\(item, "context"\)/);
+  assert.match(html, /add\(item, "action"\); add\(item, "reason"\)/);
+  assert.match(html, /translationComplete: true/);
+  assert.match(html, /localizedFull\?\.translationComplete === true/);
+  assert.match(html, /version\?\.translationComplete === true/);
+  const collector = html.slice(html.indexOf("function collectSavedAnalysisTranslationFields"), html.indexOf("async function requestSavedAnalysisTranslation"));
+  assert.doesNotMatch(collector, /add\(item, "(?:name|sourceQuote|value|original|jargon)"\)/);
+  assert.doesNotMatch(collector, /documentContext/);
+});
+
 test("legacy image analysis cannot send raw image data to the API", () => {
   const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /else if \(input\.type === 'image'\) \{\s*throw new Error\('Image files must go through local text extraction and Privacy Shield review before analysis\.'\);/);
