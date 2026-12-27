@@ -3327,12 +3327,12 @@ async function requestSavedAnalysisTranslation(analysis, target) {
   if (!targetName) throw new Error("Unsupported explanation language.");
   const { translated, paths } = collectSavedAnalysisTranslationFields(analysis);
   if (!paths.length) throw new Error("No saved explanation fields were available to translate.");
+  if (paths.some(path => path.value.length > 3000)) {
+    throw new Error("A saved explanation field is too long to translate safely.");
+  }
   const batchSize = 30;
   for (let offset = 0; offset < paths.length; offset += batchSize) {
     const batch = paths.slice(offset, offset + batchSize);
-    if (batch.some(path => path.value.length > 3000)) {
-      throw new Error("A saved explanation field is too long to translate safely.");
-    }
     const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3877,7 +3877,7 @@ function historyPreviewNotice(analysis) {
     .replace("{targetLanguage}", LANGUAGES[target].name);
   return '<div class="saved-translation-notice" style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);font-size:.78rem;line-height:1.45;" onclick="event.stopPropagation()">' +
     '<p>' + escHtml(message) + '</p>' +
-    '<button type="button" class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="event.stopPropagation();translateHistoryPreview(' + analysis.id + ')">' + escHtml(tx("Translate saved result")) + '</button></div>';
+    '<button type="button" id="history-translate-' + analysis.id + '" class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="event.stopPropagation();translateHistoryPreview(' + analysis.id + ')">' + escHtml(tx("Translate saved result")) + '</button></div>';
 }
 
 async function translateHistoryPreview(id) {
@@ -3892,6 +3892,8 @@ async function translateHistoryPreview(id) {
     .replace("{sourceLanguage}", LANGUAGES[source].name)
     .replace("{targetLanguage}", LANGUAGES[target].name);
   if (!window.confirm(disclosure)) return;
+  const button = document.getElementById("history-translate-" + id);
+  if (button) { button.disabled = true; button.textContent = tx("Loading…"); }
   try {
     const version = await requestSavedAnalysisTranslation(saved, target);
     const versions = { ...(saved.translatedVersions || {}), [target]: version };
@@ -3902,6 +3904,7 @@ async function translateHistoryPreview(id) {
     showToast(tx("Saved result translated."));
   } catch (error) {
     EE_CORE.error("HISTORY", "Preview translation failed", error.message);
+    if (button) { button.disabled = false; button.textContent = tx("Translate saved result"); }
     showToast(tx("Could not translate this saved result."));
   }
 }
