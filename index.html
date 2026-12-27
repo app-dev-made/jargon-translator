@@ -3298,6 +3298,79 @@ Best,
 // ═══════════════════════════════════════════════════════════
 // ── RENDER RESULT ──
 // ═══════════════════════════════════════════════════════════
+function collectSavedAnalysisTranslationFields(analysis) {
+  const translated = JSON.parse(JSON.stringify(analysis));
+  const paths = [];
+  const add = (object, key) => {
+    if (object && typeof object[key] === "string" && object[key].trim()) {
+      paths.push({ object, key, value: object[key] });
+    }
+  };
+  add(translated, "headline");
+  add(translated, "bottomLine");
+  add(translated, "documentType");
+  (translated.parties || []).forEach(item => add(item, "role"));
+  (translated.glossary || []).forEach(item => { add(item, "simple"); add(item, "explain"); });
+  (translated.redFlags || []).forEach(item => { add(item, "title"); add(item, "description"); });
+  (translated.translations || []).forEach(item => add(item, "simple"));
+  (translated.keyFindings || []).forEach(item => {
+    add(item, "title"); add(item, "whatItMeans"); add(item, "category");
+  });
+  (translated.importantNumbers || []).forEach(item => { add(item, "label"); add(item, "context"); });
+  (translated.nextSteps || []).forEach(item => { add(item, "action"); add(item, "reason"); });
+  add(translated, "draftEmail");
+  return { translated, paths };
+}
+
+async function requestSavedAnalysisTranslation(analysis, target) {
+  const targetName = LANGUAGES[target]?.name;
+  if (!targetName) throw new Error("Unsupported explanation language.");
+  const { translated, paths } = collectSavedAnalysisTranslationFields(analysis);
+  if (!paths.length) throw new Error("No saved explanation fields were available to translate.");
+  const batchSize = 30;
+  for (let offset = 0; offset < paths.length; offset += batchSize) {
+    const batch = paths.slice(offset, offset + batchSize);
+    if (batch.some(path => path.value.length > 3000)) {
+      throw new Error("A saved explanation field is too long to translate safely.");
+    }
+    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        savedResultTranslation: true,
+        privacyShieldApproved: true,
+        language: targetName,
+        strings: batch.map(path => path.value),
+        confirmedFalsePositives: analysis.privacyApprovedFalsePositives || []
+      }),
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("API " + response.status);
+    const data = await response.json();
+    const raw = data.candidates?.[0]?.content?.parts?.find(part => typeof part.text === "string")?.text || "";
+    const values = JSON.parse(raw.replace(/^```json\s*/, "").replace(/\s*```$/, "").trim());
+    if (!Array.isArray(values) || values.length !== batch.length ||
+        values.some(value => typeof value !== "string" || !value.trim())) {
+      throw new Error("Invalid translation response");
+    }
+    batch.forEach((path, index) => { path.object[path.key] = values[index]; });
+  }
+  return {
+    translationComplete: true,
+    headline: translated.headline,
+    bottomLine: translated.bottomLine,
+    documentType: translated.documentType,
+    parties: translated.parties,
+    glossary: translated.glossary,
+    redFlags: translated.redFlags,
+    translations: translated.translations,
+    keyFindings: translated.keyFindings,
+    importantNumbers: translated.importantNumbers,
+    nextSteps: translated.nextSteps,
+    draftEmail: translated.draftEmail
+  };
+}
+
 function savedTranslationBanner(analysis) {
   const source = LANGUAGES[analysis.lang] ? analysis.lang : "en";
   const target = getLang();
@@ -3313,50 +3386,31 @@ function savedTranslationBanner(analysis) {
 async function translateCurrentSavedResult() {
   if (!currentAnalysis) return;
   const target = getLang();
-  const targetName = LANGUAGES[target]?.name;
-  if (!targetName) return;
   const source = LANGUAGES[currentAnalysis.lang] ? currentAnalysis.lang : "en";
-  const sourceName = LANGUAGES[source].name;
+  if (source === target) return;
   const disclosure = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
-    .replace("{sourceLanguage}", sourceName).replace("{targetLanguage}", targetName);
+    .replace("{sourceLanguage}", LANGUAGES[source].name)
+    .replace("{targetLanguage}", LANGUAGES[target].name);
   if (!window.confirm(disclosure)) return;
-  const base = currentAnalysis;
-  const translated = { ...base };
-  const paths = [];
-  const add = (obj, key) => { if (obj && typeof obj[key] === "string" && obj[key].trim()) paths.push({obj,key,value:obj[key]}); };
-  add(translated,"headline"); add(translated,"bottomLine");
-  (translated.parties || []).forEach(p => add(p,"role"));
-  (translated.glossary || []).forEach(g => { add(g,"simple"); add(g,"explain"); });
-  (translated.redFlags || []).forEach(f => { add(f,"title"); add(f,"description"); });
-  (translated.translations || []).forEach(t => add(t,"simple"));
-  add(translated,"draftEmail");
-  if (!paths.length) return;
   const button = document.querySelector(".saved-translation-notice button");
   if (button) { button.disabled = true; button.textContent = tx("Loading…"); }
   try {
-    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:targetName,strings:paths.map(p=>p.value),confirmedFalsePositives:currentAnalysis.privacyApprovedFalsePositives || []})
-    });
-    if (!response.ok) throw new Error("API " + response.status);
-    const data = await response.json();
-    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const values = JSON.parse(raw.replace(/^```json\s*/,"").replace(/\s*```$/,"").trim());
-    if (!Array.isArray(values) || values.length !== paths.length || values.some(v=>typeof v!=="string" || !v.trim())) throw new Error("Invalid translation response");
-    paths.forEach((p,i)=>{p.obj[p.key]=values[i];});
-    const version = { headline:translated.headline,bottomLine:translated.bottomLine,parties:translated.parties,glossary:translated.glossary,redFlags:translated.redFlags,translations:translated.translations,draftEmail:translated.draftEmail };
+    const version = await requestSavedAnalysisTranslation(currentAnalysis, target);
     const history = JSON.parse(localStorage.getItem("jl_history") || "[]");
-    const index = history.findIndex(item=>item.id===base.id);
-    if (index>=0) {
-      history[index] = {...history[index],translatedVersions:{...(history[index].translatedVersions||{}),[target]:version}};
-      localStorage.setItem("jl_history",JSON.stringify(history));
-       writeEEHistoryBackup(history).catch(e => EE_CORE.error("HISTORY", "Backup failed", e.message));
+    const index = history.findIndex(item => item && item.id === currentAnalysis.id);
+    if (index >= 0) {
+      history[index] = {
+        ...history[index],
+        translatedVersions: { ...(history[index].translatedVersions || {}), [target]: version }
+      };
+      localStorage.setItem("jl_history", JSON.stringify(history));
+      writeEEHistoryBackup(history).catch(e => EE_CORE.error("HISTORY", "Backup failed", e.message));
     }
-    currentAnalysis = {...translated,lang:target};
+    currentAnalysis = { ...currentAnalysis, ...version, lang: target };
     renderResult(currentAnalysis);
     showToast(tx("Saved result translated."));
   } catch (error) {
-    EE_CORE.error("LANG","Saved result translation failed",error.message);
+    EE_CORE.error("LANG", "Saved result translation failed", error.message);
     if (button) { button.disabled = false; button.textContent = tx("Translate saved result"); }
     showToast(tx("Could not translate this saved result."));
   }
@@ -3816,9 +3870,8 @@ function saveToHistory(analysis) {
 function historyPreviewNotice(analysis) {
   const source = LANGUAGES[analysis.lang] ? analysis.lang : "en";
   const target = getLang();
-  const localizedPreview = analysis.translatedPreviews && analysis.translatedPreviews[target];
   const localizedFull = analysis.translatedVersions && analysis.translatedVersions[target];
-  if (source === target || (localizedPreview && localizedPreview.headline && localizedPreview.bottomLine) || (localizedFull && localizedFull.headline && localizedFull.bottomLine)) return "";
+  if (source === target || localizedFull?.translationComplete === true) return "";
   const message = tx("This saved analysis was created in {sourceLanguage}. To display it in {targetLanguage}, EasyEnglish will send its explanation fields to Google Gemini again. They may contain personal information. Continue only if you approve.")
     .replace("{sourceLanguage}", LANGUAGES[source].name)
     .replace("{targetLanguage}", LANGUAGES[target].name);
@@ -3839,27 +3892,12 @@ async function translateHistoryPreview(id) {
     .replace("{sourceLanguage}", LANGUAGES[source].name)
     .replace("{targetLanguage}", LANGUAGES[target].name);
   if (!window.confirm(disclosure)) return;
-  const strings = [saved.headline || saved.label || "", saved.bottomLine || ""];
-  const fields = strings.map((value, i) => ({key: i === 0 ? "headline" : "bottomLine", value})).filter(item => item.value.trim());
-  if (!fields.length) return;
   try {
-    const response = await fetch(window.EASYENGLISH_API_ENDPOINT || "/api/translate", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({savedResultTranslation:true,privacyShieldApproved:true,language:LANGUAGES[target].name,strings:fields.map(item=>item.value),confirmedFalsePositives:saved.privacyApprovedFalsePositives || []})
-    });
-    if (!response.ok) throw new Error("API " + response.status);
-    const data = await response.json();
-    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const values = JSON.parse(raw.replace(/^```json\s*/,"").replace(/\s*```$/,"").trim());
-    if (!Array.isArray(values) || values.length !== fields.length || values.some(value => typeof value !== "string" || !value.trim())) throw new Error("Invalid translation response");
-    const versions = {...(saved.translatedPreviews || {})};
-    const translated = {...(versions[target] || {})};
-    fields.forEach((field, i) => { translated[field.key] = values[i]; });
-    versions[target] = translated;
-    history[index] = {...saved, translatedPreviews:versions};
+    const version = await requestSavedAnalysisTranslation(saved, target);
+    const versions = { ...(saved.translatedVersions || {}), [target]: version };
+    history[index] = { ...saved, translatedVersions: versions };
     localStorage.setItem("jl_history", JSON.stringify(history));
-     writeEEHistoryBackup(history).catch(e => EE_CORE.error("HISTORY", "Backup failed", e.message));
+    writeEEHistoryBackup(history).catch(e => EE_CORE.error("HISTORY", "Backup failed", e.message));
     renderHistory();
     showToast(tx("Saved result translated."));
   } catch (error) {
@@ -3888,9 +3926,8 @@ function renderHistory() {
     return;
   }
   el.innerHTML = history.map(h => {
-    const localizedPreview = h.translatedPreviews && h.translatedPreviews[getLang()];
     const localizedFull = h.translatedVersions && h.translatedVersions[getLang()];
-    const preview = localizedPreview || localizedFull || h;
+    const preview = localizedFull?.translationComplete === true ? localizedFull : h;
     const canCompare = typeof h.documentContext === 'string' && h.documentContext.trim().length >= 5;
     return `
     <div class="history-item" onclick="loadHistoryItem(${h.id})" role="button" tabindex="0"
@@ -4089,7 +4126,7 @@ function loadHistoryItem(id) {
   if (item) {
     const target = getLang();
     const version = item.translatedVersions && item.translatedVersions[target];
-    currentAnalysis = version ? { ...item, ...version, lang: target } : item;
+    currentAnalysis = version?.translationComplete === true ? { ...item, ...version, lang: target } : item;
     renderResult(currentAnalysis);
     navTo('result','nav-result');
   }
